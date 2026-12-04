@@ -16,11 +16,11 @@
   <h1>Five Fields in 2D</h1>
   <p class="sub">Does a layered design for "learning on the job" beat the classic learners? An interactive paper with live simulations.</p>
   <div class="meta">V.S. with Claude · December 4, 2026 · follows the perspective <em>Plastic Robots</em> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
-  <div class="status">All planned tests run · no whiff for the idea as written · one lead</div>
+  <div class="status">All planned tests run, plus one follow-up · no whiff for the idea as written</div>
 </header>
 
 <div class="abstract">
-<b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
+<b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. A follow-up that helped the agent recognise situations better still did not gain it food, because the cost lies in noticing the change at all. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
 </div>
 
 <h2 id="design">The design at a glance</h2>
@@ -129,10 +129,10 @@
 <p><b>No whiff for the idea as written.</b></p>
 <ul>
 <li><b>Fast learner:</b> works, exactly as classic adaptive control predicts (<a href="#stage1">Stage 1</a>). That is good news for the simulation, but it is not new.</li>
-<li><b>Memory:</b> did not help where re-learning is cheap (<a href="#stage2">Stage 2</a>). Where re-learning is expensive, memory <em>would</em> help a lot, but neither our field-based memory nor a textbook Bayesian memory could tell which situation the agent was in (<a href="#stage3">Stage 2b</a>, <a href="#stage2c">Stage 2c</a>).</li>
+<li><b>Memory:</b> did not help where re-learning is cheap (<a href="#stage2">Stage 2</a>). Where re-learning is expensive, memory <em>would</em> help a lot, but neither our field-based memory nor a textbook Bayesian memory could tell which situation the agent was in (<a href="#stage3">Stage 2b</a>, <a href="#stage2c">Stage 2c</a>). A slow memory used only for recognising seasons recognised them better, but too late to gain food (<a href="#stage5">Stage 5</a>).</li>
 <li><b>Hunger-driven gate:</b> never beat a well-chosen constant learning rate (<a href="#stage3">Stage 3</a>).</li>
 </ul>
-<p><b>The lead.</b> In the foraging world, an agent told the season eats 60% more after a season returns and starves a quarter as often. Everything that failed, failed at one step: <b>working out which situation it is in, from its own sparse experience, while learning fast.</b> Learning fast makes each stored model noisy. And because the agent goes where it already expects food, it rarely collects the evidence that would correct it. That is a hypothesis drawn from these results, not a finding, and it is not what the survey proposed.</p>
+<p><b>The lead.</b> In the foraging world, an agent told the season eats 60% more after a season returns and starves a quarter as often. Everything that failed, failed at one step: <b>working out which situation it is in, from its own sparse experience, while learning fast.</b> Learning fast makes each stored model noisy. And because the agent goes where it already expects food, it rarely collects the evidence that would correct it. That is a hypothesis drawn from these results, not a finding, and it is not what the survey proposed. <a href="#stage5">Stage 5</a> tested the most obvious fix for it and found the remaining cost sits in the first minute after a change: noticing it at all.</p>
 </div>
 <div class="table-wrap"><table>
 <tr><th>Stage</th><th>Question</th><th>Answer</th></tr>
@@ -141,6 +141,7 @@
 <tr><td><a href="#stage3">3</a></td><td>Does a hunger gate beat a constant learning rate?</td><td><b>Kill.</b> It never did.</td></tr>
 <tr><td><a href="#stage2b-results">2b</a></td><td>Does memory help when re-learning is costly?</td><td><b>Kill</b> for our memory, but perfect memory would help a lot.</td></tr>
 <tr><td><a href="#stage2c">2c</a></td><td>Does a Bayesian memory do better?</td><td><b>Kill.</b> Slightly worse than no memory.</td></tr>
+<tr><td><a href="#stage5">5</a></td><td>Does a slow memory just for recognising seasons help?</td><td><b>Kill.</b> Recognition improves (50% → 68%), food barely does.</td></tr>
 <tr><td><a href="#stage4">4</a></td><td>Do all layers together pay off?</td><td>Not run: the plan said to stop once memory and gate both failed.</td></tr>
 </table></div>
 
@@ -344,6 +345,7 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <li><b>The cost of re-learning.</b> With the constant gate and one table, watch a season change. The agent keeps going back to the old good site, energy falls, and it takes many visits to find the new one.</li>
 <li><b>Memory that knows the season.</b> Choose <em>oracle</em> memory. After a change it goes straight to the right site and almost never starves. That is what memory could win.</li>
 <li><b>Memory that has to guess.</b> Choose <em>field bank</em>. It switches tables, often to the wrong one, because a few visits of food/no-food are weak evidence about the season.</li>
+<li><b>Memory with a slow summary.</b> Choose <em>two-speed bank</em> (<a href="#stage5">Stage 5</a>). It settles on the right table more often, but watch the first minute after a season changes: it keeps using the old table until enough empty visits pile up.</li>
 <li><b>The hunger gate.</b> Choose <em>homeostatic</em>. Learning nearly stops while the agent is full and speeds up as it gets hungry. After a season change it keeps eating at the old site while full, and starts re-learning only once hungry.</li>
 </ol></div>
 <details class="more"><summary>Stage 3 details: what was written down in advance, and all numbers</summary>
@@ -461,7 +463,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 </details>
 
 <h3 id="stage5">Stage 5 · Telling seasons apart with a slow memory</h3>
-<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> Stage 2c failed because the agent's stored tables kept changing too fast to be recognised. If each stored season keeps a second, <em>slow</em> summary used only for recognising it, while a fast table still drives action, does memory finally pay? <b>Answer:</b> pending. The test was written down before any code; results will appear here.</div>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> Stage 2c failed because the agent's stored tables kept changing too fast to be recognised. If each stored season keeps a second, <em>slow</em> summary used only for recognising it, while a fast table still drives action, does memory finally pay? <b>Answer: kill.</b> The slow summary did what it was meant to: the agent now picks the right season 68% of the time, up from 50% in Stage 2c, and starves less (12% of the time instead of 15%). But food after a season returns rose by only 0.25 per minute, and that is not distinguishable from zero. A perfect memory adds 7.5. The field-fed version did a little better (+0.45) and is also not distinguishable from zero. Per the plan, this line of tests stops here.</div>
 <p><b>The idea in plain words.</b> Think of recognising a friend's face versus guessing their mood. The face changes slowly and is good for recognising who it is; the mood changes fast and is good for deciding what to do now. Here each stored season gets both: a slow summary of how often each site gave food ("which season is this?") and a fast table ("where should I go next?"). One empty visit then barely moves the slow summary, so the season stays recognisable.</p>
 <details class="more"><summary>Stage 5 details: what was written down in advance</summary>
 <p class="note">Written and committed before any Stage 5 code. Same world, seeds (tuning 101 to 110, evaluation 1 to 30), measures and four conditions as Stages 2b and 2c. Constant gate with the tuned α = 0.4. Bounded: one stage, one tuned knob with four values, then stop and report.</p>
@@ -475,13 +477,28 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <div class="cell box-whiff"><span class="tag">Whiff for memory, pre-registered</span>In the plain condition, the two-speed bank's intake in the first 60 s after a returning season recovers at least half of the oracle's advantage over one table, with the paired 95% interval against one table above zero. The field-fed arm is then judged by the same test.</div>
 <div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The two-speed bank's paired interval against one table includes zero or favours one table. Then separating "recognise" from "act" is not enough in this world, and this line of tests stops.</div>
 <p class="note">Also reported, not judged: how often the table in use matches the season, overall intake and time starving.</p>
+<p class="note">Tuning picked β = 0.01, the slowest value tried; all four values scored within 4% of each other. Code frozen in the commit "Stage 5: two-speed bank and field-fed arm, runner; tuned beta=0.01 on tuning seeds; frozen before evaluation seeds". The runner is <code>tools/stage5.js</code>; raw numbers are in <code>site/data/stage5.json</code>.</p>
+<p>Food per minute in the first 60 s after a season returns, mean over 30 seeds. The brackets are the paired 95% range of the difference from one table.</p>
+<div class="table-wrap"><table>
+<tr><th>Condition</th><th>One table</th><th>Oracle</th><th>Two-speed bank</th><th>Field fed with belief</th><th>Matches season (two-speed / field)</th><th>Time starving (one table / two-speed / field)</th></tr>
+<tr><td>No blights</td><td>12.4</td><td>19.9</td><td>12.6 <span class="ci">[−0.27, +0.77]</span></td><td>12.8 <span class="ci">[−0.16, +1.06]</span></td><td>0.68 / 0.75</td><td>15% / 12% / 12%</td></tr>
+<tr><td>Blights</td><td>11.5</td><td>17.9</td><td>11.6 <span class="ci">[−0.53, +0.71]</span></td><td>11.9 <span class="ci">[−0.31, +1.04]</span></td><td>0.64 / 0.71</td><td>20% / 19% / 18%</td></tr>
+</table></div>
+<p class="note">With a constant gate the irrelevant z channel changes nothing, so those two conditions repeat the rows above and are left out.</p>
+<p><b>Why recognising better did not turn into food (exploratory, not pre-registered).</b> We measured how often the agent used the returning season's own table during the first 60 s after the return. Two-speed bank: 47% of that time; field: 50%; the Stage 2c bank: 31%. So it does recognise the season eventually, but the first minute is spent noticing that the season changed and collecting enough visits to say which one it is. That first minute is exactly where the oracle's advantage lies.</p>
 </details>
+<div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The two-speed bank's paired interval against one table includes zero in every condition (plain: +0.25 [−0.27, +0.77]). Separating "recognise" from "act" makes recognition clearly better, but not enough to pay in food. This line of tests stops here, as written in advance.</div>
 
 <h3 id="stage4">Stage 4 · All layers together (not run)</h3>
 <p>The plan ended with a long test comparing four agents, each adding one layer: classic retraining, plus the fast learner, plus memory, plus the gate. The plan also said: if memory and the gate both fail, stop, because the combination then reduces to known methods. Both failed, so Stage 4 was not run. Its original design is in the <a href="#original-plan">original plan</a>.</p>
 
 <h2 id="verdicts">What would come next</h2>
-<p>The one solid lead is that memory pays when the agent knows its situation, and every method we tried failed at working it out. A natural next test, not yet run or approved: keep a <b>slow, careful model of each season</b> just for recognising seasons, separate from the <b>fast learner that acts</b>. That is the survey's slow/fast split, applied to recognising situations rather than to learning itself. It would get its own whiff and kill written down first.</p>
+<p>The one solid lead was that memory pays when the agent knows its situation. <a href="#stage5">Stage 5</a> tried the obvious fix (a slow memory used only for recognising seasons). Recognition got clearly better but food did not, because the cost sits in the first minute after a change, before the agent can tell anything changed. What remains open, none of it run or approved:</p>
+<ul>
+<li><b>Looking on purpose.</b> The agent mostly visits the site it already believes in, so it learns little about the others. An agent that sometimes checks other sites to find out which season it is (active inference, or an information bonus) could notice changes sooner.</li>
+<li><b>Hunger as a drive to act.</b> Every test here used hunger only to set the learning rate. Letting hunger change <em>what</em> the agent does, for example exploring more when hungry, was never tested and connects to the point above.</li>
+<li><b>Worlds with richer cues.</b> Here a season shows itself only through food or no food. A world where situations leave a clearer trace (a smell, a colour) would make recognition cheap, and memory might then pay.</li>
+</ul>
 
 <h2 id="original-plan">The original plan</h2>
 <p>For the record, this is the plan as approved on December 4, before any results. Parts of it were not built (the unicycle, payloads, friction patches, stations) because the plan's stop rule ended the work first.</p>

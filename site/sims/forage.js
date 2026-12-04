@@ -13,7 +13,7 @@
     el('div', { class: 'sim-views' }, world, strip), readout, panel);
 
   let seed = 1, speed = 4;
-  const prm = { gate: 'const', mem: 'single', alpha: 0.4, A0: 0.5, d0: 0.3, metaRate: 0.02, theta: 0.3, novelty: 0.3, transients: false, irrelevant: false, nSeasons: 100000 };
+  const prm = { gate: 'const', mem: 'single', alpha: 0.4, A0: 0.5, d0: 0.3, metaRate: 0.02, theta: 0.3, novelty: 0.3, transients: false, irrelevant: false, nSeasons: 100000, betaS: 0.01 };
   let sim = ForageModel.create(seed, prm);
   const rebuild = () => { sim = ForageModel.create(seed, prm); chart.clear(); eats.length = 0; };
 
@@ -24,7 +24,7 @@
     ['const', 'constant'], ['homeo', 'homeostatic (hunger)'], ['homeoph', 'hunger × surprise'], ['ph', 'surprise, global'],
     ['phc', 'surprise, per channel'], ['idbd', 'IDBD, per prediction'], ['dead', 'dead zone']] });
   select(g1, { label: 'memory', value: prm.mem, onInput: v => { prm.mem = v; rebuild(); }, options: [
-    ['single', 'one table'], ['oracle', 'oracle: one table per season'], ['field', 'field bank']] });
+    ['single', 'one table'], ['oracle', 'oracle: one table per season'], ['field', 'field bank'], ['bayes', 'Bayesian bank (Stage 2c)'], ['twospeed', 'two-speed bank (Stage 5)']] });
   slider(g1, { label: 'learning rate α', min: 0.02, max: 0.8, step: 0.02, value: prm.alpha, onInput: v => { prm.alpha = v; sim.P.alpha = v; } });
   g2.append(el('div', { class: 'ctl-head' }, 'World'));
   check(g2, { label: 'transient blights', value: prm.transients, onInput: v => { prm.transients = v; sim.P.transients = v; } });
