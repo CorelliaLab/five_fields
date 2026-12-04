@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Fields in 2D</title>
+<meta name="description" content="A staged plan, with live simulations, for testing whether a layered plasticity design produces online learning in 2D agents.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="toc" aria-label="Contents"></nav>
+<main>
+
+<header class="title">
+  <h1>Five Fields in 2D</h1>
+  <p class="sub">Can a layered plasticity design make a small agent learn online? A plan, and the first simulation.</p>
+  <div class="meta">V.S. with Claude · notebook started December 4, 2026 · follows the perspective <em>Plastic Robots</em> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
+  <div class="status">Draft plan · awaiting go-ahead</div>
+</header>
+
+<details id="toc-mobile"><summary>Contents</summary></details>
+
+<div class="abstract">
+<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Stage 1's simulation is live below. Nothing here is a result yet.
+</div>
+
+<h2 id="question">The question</h2>
+<p>Every field the survey covered splits plasticity into a slow process that builds a prior and a fast process that moves within it, and every field hits the same instability when the fast process runs unchecked. The survey's claim was that the unsolved part is not <em>how</em> to change but <em>when</em>, and <em>from what signal</em>. It proposed one equation for the fast layer:</p>
+$$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\theta}_f), \qquad g(t)=\mathrm{sat}\big(h(t),\,\|e\|\big)$$
+<p>Here \(\theta_f\) are fast parameters, \(\phi\) a feature map from the slow prior, \(z\) a persistent state, \(e\) an error the agent computes itself, \(\Gamma\) a gain, \(\sigma\) a leak back to a reference, and \(g\) a gate computed from internal variables \(h\) (a homeostatic deficit, surprise) and the size of the error. Around it sit four layers:</p>
+<div class="cell">
+<span class="tag">The four layers</span>
+<ol>
+<li><b>Slow prior.</b> Something trained offline over many conditions (on a robot, a large behavior model; here, a small network or a fixed feature map).</li>
+<li><b>Fast adapter.</b> The equation above, which inherits adaptive control's stability tools.</li>
+<li><b>Persistent state.</b> A field-like state \(z\) that holds the current context without touching weights <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>.</li>
+<li><b>Gate and consolidation.</b> \(g\) decides when to adapt, after the neuromodulation hypothesis <sup class="cite"><a href="#ref-doya">[6]</a></sup>; what was learned is folded into the prior offline, with replay <sup class="cite"><a href="#ref-kumaran">[12]</a></sup>.</li>
+</ol>
+</div>
+<p><b>The question for this notebook:</b> in a 2D world with scheduled changes, does each added layer earn its place against a fair baseline, and in particular does a gate driven by the agent's internal state beat the simpler ways of deciding when to learn?</p>
+
+<h2 id="scope">What 2D can and cannot show</h2>
+<p>It is worth being plain about this before building anything, because a 2D world is easy to design so that the favoured method wins.</p>
+<div class="table-wrap"><table>
+<tr><th>2D can show</th><th>2D cannot show</th></tr>
+<tr><td>Whether the layers interact as claimed: does the leak bound drift, does the state make returning conditions cheap, does the gate avoid learning from transients?</td><td>Anything about large behavior models or VLAs. Our "slow prior" is a toy stand-in; it says nothing about whether a fast head on a real foundation model behaves the same.</td></tr>
+<tr><td>Whether an internal-state gate beats <em>classical</em> answers to "when should I learn": a tuned constant rate, error dead zones, meta-learned step sizes <sup class="cite"><a href="#ref-idbd">[9]</a></sup>, change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>, uncertainty-weighted rates <sup class="cite"><a href="#ref-yudayan">[7]</a>,<a href="#ref-behrens">[8]</a></sup>.</td><td>Hardware: contact, sensor noise that is not Gaussian, wear, wall-clock weeks. The survey's gap G1 (learning on hardware, from its own signal, for long, while keeping old skills) needs a robot.</td></tr>
+<tr><td>The conditions under which each layer pays off (how often contexts recur, how big and how lasting the changes are), mapped with sliders and sweeps.</td><td>The survey's "human minutes" measure. We replace it with an honest proxy (offline compute and oracle labels used), which is not the same thing.</td></tr>
+<tr><td>Hundreds of seeded lifetimes, cheaply, with confidence intervals.</td><td>That a win here transfers. A win in 2D is a reason to try a robot, not a finding about robots.</td></tr>
+</table></div>
+<p>So the most a 2D study can deliver is a <em>whiff</em>: evidence that the layered design does something the simple baselines do not, under conditions we can describe. It can also deliver a clean kill, which would be cheaper to learn here than on a robot.</p>
+
+<h2 id="world">The testbed</h2>
+<p>One continuous 2D arena, one agent, and a schedule of changes that the agent is not told about. The agent is a point mass (later a unicycle) that must track targets, forage for food and carry items to a nest. It has an <b>energy reserve</b> that drains with time and effort and refills when it eats; this is the homeostatic variable \(h\) that the gate may read. The schedule draws from five kinds of change, chosen to mirror the survey's robot test:</p>
+<div class="table-wrap"><table>
+<tr><th>Survey (robot)</th><th>2D stand-in</th><th>Kind</th></tr>
+<tr><td>payload</td><td>carried mass changes the dynamics</td><td>persistent, recurring</td></tr>
+<tr><td>friction</td><td>patches of the floor with different drag</td><td>persistent, location-bound</td></tr>
+<tr><td>(not in survey)</td><td>wind field; gusts</td><td>persistent / transient</td></tr>
+<tr><td>a new object</td><td>a new food type with a different reward and look</td><td>novel</td></tr>
+<tr><td>a re-ordered task</td><td>the order of stations to visit changes (ties to the skill-chaining perspective)</td><td>structural</td></tr>
+</table></div>
+<p><b>Measures</b>, fixed before any comparison is run:</p>
+<ul>
+<li><b>Adaptation latency:</b> sim-seconds after a change until rolling performance is back within 10% of its pre-change level.</li>
+<li><b>Retention:</b> performance on the first minute of a <em>returning</em> condition, as a fraction of its level at the end of its previous exposure.</li>
+<li><b>Supervision cost</b> (stand-in for human minutes): oracle labels used (for example, being told "the condition changed") and offline retraining steps.</li>
+</ul>
+
+<h2 id="baselines">Baselines, and how to keep them fair</h2>
+<p>A gate that only beats "no gate" proves little. Each stage includes the strongest simple method we know for its job, and every method gets the same hyperparameter-tuning budget, tuned on one set of change schedules and scored on held-out schedules.</p>
+<div class="table-wrap"><table>
+<tr><th>Job</th><th>Proposed layer</th><th>Baselines it must beat</th></tr>
+<tr><td>Adapt to a change</td><td>Leaky fast adapter (Eq. above)</td><td>no adaptation; textbook adaptive law <sup class="cite"><a href="#ref-slotine">[3]</a></sup>; recursive least squares; periodic offline refit with replay</td></tr>
+<tr><td>Remember a context</td><td>Field-like persistent state</td><td>single head that re-adapts; oracle context label (upper bound); bank of models selected by change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup></td></tr>
+<tr><td>Decide when to learn</td><td>Gate from internal state \(h\) and error</td><td>tuned constant rate; error dead zone <sup class="cite"><a href="#ref-ioannou">[4]</a></sup>; surprise / uncertainty-scaled rate <sup class="cite"><a href="#ref-yudayan">[7]</a>,<a href="#ref-behrens">[8]</a></sup>; meta-learned step size (IDBD) <sup class="cite"><a href="#ref-idbd">[9]</a></sup></td></tr>
+<tr><td>Keep old skills</td><td>Offline consolidation with replay</td><td>fine-tuning without replay; EWC <sup class="cite"><a href="#ref-ewc">[13]</a></sup></td></tr>
+</table></div>
+<p class="note">An honest prior: the uncertainty-scaled baselines are strong, and the neuroscience behind the gate (acetylcholine and noradrenaline as expected and unexpected uncertainty <sup class="cite"><a href="#ref-yudayan">[7]</a></sup>) already formalises much of "surprise" as Bayesian statistics. If the gate wins, the most likely reason is a part those baselines do not have: an internal variable that says which errors <em>matter to the agent</em>. Stage 3 is designed around that one difference.</p>
+
+<h2 id="plan">The plan, in stages</h2>
+<p>Each stage answers one question, can stop the project on its own, and ends with a short written verdict on this page, including when the verdict is negative. Results come from a headless runner that executes the same JavaScript as the page over 30 seeds and reports means with 95% intervals; the sliders are for intuition, not for evidence.</p>
+
+<h3 id="stage0">Stage 0 · Harness</h3>
+<p>This page, the simulation helpers, a headless runner that replays any simulation for many seeds and writes JSON, and a pre-registration block for each stage (measures, thresholds and baselines written down before the run). <b>Done when</b> a sweep of Sim 1 reproduces identically from its seed.</p>
+
+<h3 id="stage1">Stage 1 · The fast adapter alone</h3>
+<p><b>Question.</b> In our world, does the leaky adapter behave the way the adaptive-control literature says it should? This stage is a calibration, not evidence for the direction: the law with \(g=1\) is the textbook Lyapunov adaptive law <sup class="cite"><a href="#ref-slotine">[3]</a></sup>, and the leak is σ-modification <sup class="cite"><a href="#ref-ioannou">[4]</a></sup>. If our simulation cannot reproduce known behaviour (convergence with enough excitation, drift without it, bounded parameters with the leak, nothing learned for forces outside the feature span), the harness is wrong and nothing later can be trusted.</p>
+<p>A unit point mass tracks a target moving on a circle, in a wind field it does not know. Its slow prior is fixed: 25 Gaussian bumps over the arena plus a constant, so it can represent smooth position-dependent wind but not drag that depends on velocity. The fast layer learns a wind estimate \(\hat w = \Theta^\top \phi(x)\) and cancels it.</p>
+
+<div class="sim" id="sim-adapter"></div>
+<p class="sim-caption"><b>Sim 1. Fast adapter in a wind field.</b> Left: arena, with the true wind (grey) and the agent's current estimate (colour) on a grid; the dashed circle is the target's path. Right: the last 20 s of tracking error, size of the fast parameters, and gate. </p>
+<div class="cell"><span class="tag">Things to try (each checked in a headless run, one seed)</span>
+<ol>
+<li><b>Learning works.</b> Set the gate to <em>off</em>: tracking error sits near 0.11. Switch it back on: within a few seconds it drops to about 0.03, and the coloured arrows line up with the grey ones along the circle (and only there; elsewhere the agent has learned nothing). Press <em>Shift the wind</em> to watch it re-adapt.</li>
+<li><b>Drift you cannot see in the error.</b> Set excitation to 0 and sensor noise to 0.3, leak σ = 0. The error stays small (about 0.014), but ‖Θ‖ keeps climbing: 44 after 300 s and still rising. The parameters wander in directions the error does not penalise. This is the classic failure the leak exists for.</li>
+<li><b>The leak bounds it, at a price.</b> Same setting with σ = 0.5: ‖Θ‖ stays under 2, but the error roughly doubles (about 0.025), because the leak keeps pulling the estimate away from the truth. With full excitation, σ = 1 raises error from about 0.035 to 0.046. Stability is bought with accuracy.</li>
+<li><b>“Unmodeled” is relative to the trajectory.</b> Add drag 2: without learning, error rises to about 0.12; with learning it falls to about 0.03, although the features cannot express velocity. On a fixed circle, velocity is a function of position, so the adapter learns a fix that is only right for this path. Change the excitation radius afterwards and the fix is wrong. This is the survey's “fast layer only reaches what the slow layer covered”, in miniature.</li>
+<li><b>An error-sized gate cannot tell a gust from a change.</b> Turn on gusts and compare gate <em>always on</em> with <em>error-sized</em>: the results are practically identical, and if anything the error gate is most open during gusts, because gusts are large errors. Deciding which errors to learn from needs a signal the error size does not carry. That is Stage 3.</li>
+</ol></div>
+
+<div class="cell box-whiff"><span class="tag">Counts as working</span>Tracking error falls after a wind shift within a few target laps; with excitation near zero and sensor noise up, the leak keeps ‖Θ‖ bounded where σ = 0 lets it wander; unmodeled drag leaves a residual error no gain removes. Replicating these is the pass mark.</div>
+<div class="cell box-kill"><span class="tag">Stops the project</span>The simulation does not reproduce these textbook behaviours after debugging. Then the harness, not the idea, is at fault, and we fix it before going on.</div>
+
+<h3 id="stage2">Stage 2 · Persistent state: does memory make returning conditions cheap?</h3>
+<p><b>Question.</b> When conditions come back (wind A, then B, then A again, then C, then B), does a field-like context state cut re-adaptation latency and keep old adaptations, compared with one head that simply re-adapts?</p>
+<p><b>Setup.</b> A bank of fast heads, one per remembered context, and a dynamic neural field over contexts (self-sustaining peak, winner-take-all) driven by which head currently predicts best <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>. Only the selected head adapts. Recurrence statistics (how often, how long, how similar) are sliders.</p>
+<p><b>Baselines.</b> Single head; single head with leak; oracle context label (upper bound); model bank selected by Bayesian change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>.</p>
+<div class="cell box-whiff"><span class="tag">Whiff</span>On returning conditions, the field state halves re-adaptation latency against the best single head and reaches at least 80% of the oracle's retention, using no oracle labels. Matching the change-point bank is enough here; the field's argument is that it is a dynamical state usable by the rest of the agent, not that it is a better detector.</div>
+<div class="cell box-kill"><span class="tag">Kill for layer iii</span>A well-tuned single head matches it across the recurrence settings we pre-register. We would then report the narrow range, if any, where state pays.</div>
+<div class="placeholder">Sim 2 goes here once Stage 1 passes.</div>
+
+<h3 id="stage3">Stage 3 · The gate: the survey's central claim</h3>
+<p><b>Question.</b> Does a gate that reads the agent's internal state learn from the right errors at the right times better than the classical rules for when to learn?</p>
+<p><b>Setup.</b> The agent now forages with an energy reserve. The change schedule mixes three kinds of error on purpose:</p>
+<ul>
+<li><b>persistent shifts</b> it should learn (new wind, heavier payload);</li>
+<li><b>transients</b> it should not learn (gusts, a brief shove);</li>
+<li><b>irrelevant errors</b> that are real and persistent but do not affect its survival (a drifting sensor channel that no behaviour depends on), alongside relevant ones of the same size.</li>
+</ul>
+<p>The third kind is where an internal, homeostatic signal could carry information that surprise alone does not: surprise says the world changed, the energy deficit says the change is costing the agent. That is the gap a homeostatic gate would have to fill to be worth having.</p>
+<p><b>Gates compared.</b> Constant (tuned); error dead zone; surprise (error relative to its running variance); uncertainty-weighted rate <sup class="cite"><a href="#ref-behrens">[8]</a></sup>; IDBD <sup class="cite"><a href="#ref-idbd">[9]</a></sup>; change-point reset <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>; homeostatic deficit alone; homeostatic × surprise. Same tuning budget for all, scored on held-out schedules, 30 seeds.</p>
+<div class="cell box-whiff"><span class="tag">Whiff</span>A gate that uses \(h\) beats the best of {tuned constant, surprise, uncertainty-weighted, IDBD, change-point} on a pre-registered score (latency and retention combined) by a margin outside the 95% interval, on held-out schedules, and the gain comes from the irrelevant-error or transient conditions, as the argument predicts.</div>
+<div class="cell box-kill"><span class="tag">Kill (the survey's own criterion)</span>No gate beats a tuned constant rate: the gate is dead in 2D. A weaker outcome is also informative: surprise-type gates beat the constant rate but \(h\) adds nothing. Then gating is real but it is classical statistics, and the emotion and neuromodulation framing adds nothing we could measure.</div>
+<p class="note">My expectation going in: the uncertainty-based baselines will be hard to beat on persistent shifts and transients. If the homeostatic gate has an edge anywhere, it is on irrelevant errors. That is one condition, and a win there could look built-in, so the irrelevant-error setups are fixed and published before the gate is tuned.</p>
+<div class="placeholder">Sim 3 goes here.</div>
+
+<h3 id="stage4">Stage 4 · The ladder: a 2D version of the four-week test</h3>
+<p><b>Question.</b> Over one long lifetime with scheduled changes, does each layer pay for itself?</p>
+<p><b>Setup.</b> Four "weeks" of sim time, each with scheduled changes from the testbed table, including returns to earlier conditions and a re-ordered station sequence. The slow prior is a small network pretrained offline over a distribution of conditions that deliberately leaves some changes out, to test the survey's claim that the fast layer can only reach what the slow one covered <sup class="cite"><a href="#ref-oconnell">[2]</a>,<a href="#ref-cully">[16]</a></sup>.</p>
+<div class="table-wrap"><table>
+<tr><th>Arm</th><th>What it has</th></tr>
+<tr><td>A</td><td>Prior, refit offline once per "week" with replay of everything seen</td></tr>
+<tr><td>B</td><td>A + fast adapter</td></tr>
+<tr><td>C</td><td>B + persistent state</td></tr>
+<tr><td>D</td><td>C + gate</td></tr>
+<tr><td>E</td><td>D without the weekly refit (is consolidation needed at all?)</td></tr>
+</table></div>
+<div class="cell box-whiff"><span class="tag">Whiff</span>Each step A→B→C→D improves at least one of latency, retention or supervision cost without worsening another beyond its interval, and D beats A on latency at equal or lower supervision cost.</div>
+<div class="cell box-kill"><span class="tag">Kill (the survey's criterion, translated)</span>A matches D on latency and retention within the same supervision budget, or D is no better than C with the gate replaced by a constant rate.</div>
+<div class="placeholder">Sim 4 goes here.</div>
+
+<h2 id="verdicts">Decision points</h2>
+<p>After each stage the verdict is written here before the next stage starts. If Stage 3 kills the gate, Stage 4 still runs (layers i to iii may stand on their own) but without arm D, and the page says so. If Stage 2 and Stage 3 both fail, we stop: the direction reduces to adaptive control plus replay, which is known.</p>
+<div class="table-wrap"><table>
+<tr><th>Stage</th><th>Status</th><th>Verdict</th></tr>
+<tr><td>0 Harness</td><td>in progress</td><td>–</td></tr>
+<tr><td>1 Fast adapter</td><td>simulation live; sweeps not run</td><td>–</td></tr>
+<tr><td>2 Persistent state</td><td>not started</td><td>–</td></tr>
+<tr><td>3 Gate</td><td>not started</td><td>–</td></tr>
+<tr><td>4 Ladder</td><td>not started</td><td>–</td></tr>
+</table></div>
+
+<section class="refs">
+<h2 id="references">References</h2>
+<p class="note">Read status follows the survey's rules. "Survey" means the source was read for the survey and its use is recorded in that paper's audit. "Memory" means it is cited from prior knowledge for a standard result; bibliographic details were checked by web search on December 4, 2026, but the text was not re-read for this page.</p>
+<ol>
+<li id="ref-survey">V.S. and Claude. <em>Plastic Robots: five fields that let a robot change itself, and the one question none of them has settled.</em> Open Perspective draft, December 4, 2026 (not yet public). <span class="rs">[own work]</span></li>
+<li id="ref-oconnell">M. O'Connell et al. Neural-Fly enables rapid learning for agile flight in strong winds. <em>Science Robotics</em>, 2022. <a href="https://doi.org/10.1126/scirobotics.abm6597">doi:10.1126/scirobotics.abm6597</a> <span class="rs">[survey]</span></li>
+<li id="ref-slotine">J.-J. E. Slotine and W. Li. <em>Applied Nonlinear Control.</em> Prentice Hall, 1991. <span class="rs">[memory]</span></li>
+<li id="ref-ioannou">P. A. Ioannou and J. Sun. <em>Robust Adaptive Control.</em> Prentice Hall, 1996. <span class="rs">[memory]</span></li>
+<li id="ref-anderson">B. D. O. Anderson. Failures of adaptive control theory and their resolution. <em>Communications in Information and Systems</em>, 2005. <span class="rs">[survey]</span></li>
+<li id="ref-doya">K. Doya. Metalearning and neuromodulation. <em>Neural Networks</em>, 2002. <a href="https://doi.org/10.1016/S0893-6080(02)00044-8">doi:10.1016/S0893-6080(02)00044-8</a> <span class="rs">[survey]</span></li>
+<li id="ref-yudayan">A. J. Yu and P. Dayan. Uncertainty, neuromodulation, and attention. <em>Neuron</em> 46(4), 2005. <span class="rs">[memory]</span></li>
+<li id="ref-behrens">T. E. J. Behrens, M. W. Woolrich, M. E. Walton and M. F. S. Rushworth. Learning the value of information in an uncertain world. <em>Nature Neuroscience</em> 10, 2007. <a href="https://www.nature.com/articles/nn1954">doi:10.1038/nn1954</a> <span class="rs">[memory]</span></li>
+<li id="ref-idbd">R. S. Sutton. Adapting bias by gradient descent: an incremental version of delta-bar-delta. <em>AAAI</em>, 1992. <a href="https://mlanthology.org/aaai/1992/sutton1992aaai-adapting">record</a> <span class="rs">[memory]</span></li>
+<li id="ref-bocpd">R. P. Adams and D. J. C. MacKay. Bayesian online changepoint detection. arXiv:0710.3742, 2007. <span class="rs">[memory]</span></li>
+<li id="ref-sandamirskaya">Y. Sandamirskaya. Dynamic neural fields as a step toward cognitive neuromorphic architectures. <em>Frontiers in Neuroscience</em>, 2014. <a href="https://doi.org/10.3389/fnins.2013.00276">doi:10.3389/fnins.2013.00276</a> <span class="rs">[survey]</span></li>
+<li id="ref-kumaran">D. Kumaran, D. Hassabis and J. L. McClelland. What learning systems do intelligent agents need? Complementary learning systems theory updated. <em>Trends in Cognitive Sciences</em>, 2016. <a href="https://doi.org/10.1016/j.tics.2016.05.004">doi:10.1016/j.tics.2016.05.004</a> <span class="rs">[survey]</span></li>
+<li id="ref-ewc">J. Kirkpatrick et al. Overcoming catastrophic forgetting in neural networks. <em>PNAS</em>, 2017. <a href="https://doi.org/10.1073/pnas.1611835114">doi:10.1073/pnas.1611835114</a> <span class="rs">[survey]</span></li>
+<li id="ref-dohare">S. Dohare et al. Loss of plasticity in deep continual learning. <em>Nature</em>, 2024. <a href="https://doi.org/10.1038/s41586-024-07711-7">doi:10.1038/s41586-024-07711-7</a> <span class="rs">[survey]</span></li>
+<li id="ref-savery">R. Savery and G. Weinberg. A survey of robotics and emotion: classifications and models of emotional interaction. 2020. <span class="rs">[survey]</span></li>
+<li id="ref-cully">A. Cully, J. Clune, D. Tarapore and J.-B. Mouret. Robots that can adapt like animals. <em>Nature</em>, 2015. <a href="https://doi.org/10.1038/nature14422">doi:10.1038/nature14422</a> <span class="rs">[survey]</span></li>
+</ol>
+</section>
+
+<footer>Written with Claude (Anthropic). Simulations are plain JavaScript in <code>site/sims/</code>; every run is seeded and repeatable.</footer>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="lib/nb.js"></script>
+<script src="lib/toc.js"></script>
+<script src="sims/adapter.js"></script>
+<script>
+  addEventListener('load', () => window.renderMathInElement && renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] }));
+</script>
+</body>
+</html>
