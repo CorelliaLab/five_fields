@@ -489,6 +489,37 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 </details>
 <div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The two-speed bank's paired interval against one table includes zero in every condition (plain: +0.25 [−0.27, +0.77]). Separating "recognise" from "act" makes recognition clearly better, but not enough to pay in food. This line of tests stops here, as written in advance.</div>
 
+<h3 id="stage6">Stage 6 · Gusts, then rocks, then gusts again</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> can one model, changing only its plastic connections and with no built-in model of the world, learn a <em>new kind</em> of dynamics (rocks to steer around, not just wind to push against), keep it, and switch back when the wind returns? And does the survey's memory help it switch? <b>Answer:</b> pending. The rules below were written down before any code.</div>
+<p><b>Why this test.</b> Every earlier test changed the world in only one way: a different wind, or a different good food site. Here the world changes in <em>kind</em>. Wind needs the agent to push harder in some places. Rocks need it to change its path. A classic adaptive controller only knows how to push, so it should fail on rocks. That makes this a fairer test of whether the new ideas add anything.</p>
+<details class="more"><summary>Stage 6 details: what was written down in advance</summary>
+<p class="note">Written and committed before any Stage 6 code. Tuning seeds 101 to 110, evaluation seeds 1 to 30, 95% paired intervals. Bounded: one stage, then stop and report.</p>
+<div class="cell"><span class="tag">The world</span>
+<p>The Stage 1 agent (a point mass chasing a target round a circle) lives through three kinds of world:</p>
+<ul>
+<li><b>Wind:</b> a steady wind pattern plus random gusts. The pattern is fixed per seed, so it is the same wind each time it returns.</li>
+<li><b>Rocks:</b> no wind; three rocks sit on the path (fixed per seed). Touching a rock pushes the agent back. The agent has a bump sensor that reports the push.</li>
+<li><b>Both:</b> the wind and the rocks together.</li>
+</ul>
+<p><b>Random cycling</b> (used for all results): after each period the world switches to one of the other two kinds, chosen at random, and each period lasts a random 40 to 120 s. So there is no pattern in the order or timing for the agent to learn. Each lifetime has 16 periods and starts with wind. The live sim also offers a fixed order (wind, rocks, wind, both) and manual switching.</p>
+<p class="note">World constants (rock size and stiffness, gust strength, the agent's feature grid) are set while building, on tuning seeds only, and frozen with the code.</p></div>
+<div class="cell"><span class="tag">Agents (same body, same controller, same features)</span>
+<ol>
+<li><b>No learning.</b></li>
+<li><b>Classic adaptive control</b> (the 1980s gradient law with a small leak): learns only from its tracking error. Tuned knob: gain Γ.</li>
+<li><b>One plastic model:</b> the same law, but its error also includes the bump sensor ("that hurt, push the other way next time here"). One set of plastic connections for everything; nothing else changes. Tuned knob: how much a bump counts, κ. It uses the classic agent's tuned Γ. This is the direct answer to "can one model learn it with plastic connections only?"</li>
+<li><b>Layered (the survey's memory):</b> up to three copies of the plastic model's connections. A persistent winner-take-all state (the steady behaviour of the survey's field) keeps one copy in use. It remembers how well each copy did when last used, switches when the copy in use is doing worse than another copy's record, and starts a fresh copy when every copy is doing worse than a "novelty" level. It is not told which world it is in. Tuned knob: the novelty level.</li>
+<li><b>Oracle memory:</b> one copy per kind of world, told which world it is in. Upper bound for memory; tunes nothing.</li>
+</ol>
+<p>Each tuned agent gets four values of its one knob, chosen by mean cost over the whole lifetime on tuning seeds.</p></div>
+<div class="cell"><span class="tag">Measures</span>
+<p><b>Cost</b> at each moment: distance from the target, plus 0.5 while touching a rock. Reported per kind of world: average cost, and the share of time touching a rock. <b>Return cost:</b> average cost in the first 20 s after the world switches to a kind already seen earlier in that lifetime.</p></div>
+<div class="cell box-whiff"><span class="tag">Test A, pre-registered: does one plastic model learn a new kind of dynamics?</span><b>Pass</b> if, in rocks periods, the one plastic model touches rocks at most half as much as classic adaptive control (paired interval of the difference below zero), and in wind periods its cost is no more than 20% above classic's. <b>Fail</b> otherwise. Classic adaptive control already learns wind, so a pass here would show something classic control does not do. But it would come from an old law given one extra signal, not from the survey's new layers.</div>
+<div class="cell box-whiff"><span class="tag">Test B, pre-registered: whiff for the survey's memory</span>The layered agent's return cost is lower than the one plastic model's (paired interval above zero) and recovers at least half of the oracle's advantage over the one plastic model.</div>
+<div class="cell box-kill"><span class="tag">Kill for memory, pre-registered</span>The layered agent's paired interval against the one plastic model includes zero or favours the one plastic model.</div>
+<p class="note">Also reported, not judged: forgetting (return cost compared with the cost at the end of the previous period of the same kind), and how often the layered agent's copy in use matches the world.</p>
+</details>
+
 <h3 id="stage4">Stage 4 · All layers together (not run)</h3>
 <p>The plan ended with a long test comparing four agents, each adding one layer: classic retraining, plus the fast learner, plus memory, plus the gate. The plan also said: if memory and the gate both fail, stop, because the combination then reduces to known methods. Both failed, so Stage 4 was not run. Its original design is in the <a href="#original-plan">original plan</a>.</p>
 
