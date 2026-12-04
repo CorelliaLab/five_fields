@@ -13,12 +13,14 @@
   let seed = 1, speed = 2, schedule = 'random';
   const W = { noise: 0.02, gusts: true };
   const agents = [
-    { name: 'classic adaptive control', col: '--c2', prm: { learner: 'classic' } },
-    { name: 'one plastic model (+ bump sensor)', col: '--c1', prm: { learner: 'plastic' } },
-    { name: 'layered (memory of copies)', col: '--c3', prm: { learner: 'bank' } },
+    { name: 'classic adaptive control', col: '--c2', prm: { learner: 'classic' }, show: false },
+    { name: 'one plastic model (+ bump sensor)', col: '--c1', prm: { learner: 'plastic' }, show: true },
+    { name: 'layered (memory of copies)', col: '--c3', prm: { learner: 'bank' }, show: false },
   ];
   const BAND = { wind: '--b-fast', rocks: '--b-world', both: '--b-gate' };
   const colorKey = legend(agents.map(a => ['line', a.col, a.name]), 'Colors (both panels)');
+  const syncKey = () => colorKey.querySelectorAll('span').forEach((sp, i) => { sp.style.display = agents[i].show ? '' : 'none'; });
+  syncKey();
   const shapeKey = legend([['dot', '--ink', 'agent (its color says which)'], ['trail', '--ink', 'its recent path'], ['ring', '--ink', 'target all three chase'],
     ['disc', '--muted', 'rock'], ['arrow', '--muted-2', 'wind (when on)']], 'Left panel');
   const bandKey = legend([['bar', BAND.wind, 'wind'], ['bar', BAND.rocks, 'rocks'], ['bar', BAND.both, 'both']], 'Right panel, shading = kind of world');
@@ -34,6 +36,9 @@
 
   const g1 = el('div', { class: 'ctl-group' }), g2 = el('div', { class: 'ctl-group' });
   panel.append(g1, g2);
+  const g0 = el('div', { class: 'ctl-group', style: 'grid-column: 1 / -1' }); panel.prepend(g0);
+  g0.append(el('div', { class: 'ctl-head' }, 'Agents shown (all three always run in the same world)'));
+  agents.forEach(a => check(g0, { label: a.name, value: a.show, onInput: v => { a.show = v; syncKey(); } }));
   g1.append(el('div', { class: 'ctl-head' }, 'How the world changes'));
   select(g1, { label: 'schedule', value: schedule, onInput: v => { schedule = v; build(); }, options: [
     ['random', 'random order and timing (as in the test)'], ['fixed', 'fixed: wind, rocks, wind, both (90 s each)'], ['manual', 'manual: use the button']] });
@@ -43,7 +48,7 @@
   slider(g2, { label: 'sim speed', min: 0.5, max: 16, step: 0.5, value: speed, fmt: v => `${(+v).toFixed(1)}×`, onInput: v => speed = v });
   const btns = el('div', { class: 'ctl-buttons' }); panel.append(btns);
   button(btns, 'Next world now (random)', () => {
-    if (schedule !== 'manual') { schedule = 'manual'; root.querySelector('select').value = 'manual'; agents.forEach(a => a.sim.P.schedule = 'manual'); }
+    if (schedule !== 'manual') { schedule = 'manual'; root.querySelector('.sim-panel select').value = 'manual'; agents.forEach(a => a.sim.P.schedule = 'manual'); }
     const k0 = agents[0].sim.kind, others = RegimesModel.KINDS.filter(k => k !== k0), k = others[Math.floor(Math.random() * 2)];
     agents.forEach(a => a.sim.setRegime(k));
   });
@@ -64,7 +69,7 @@
     }
     ctx.strokeStyle = css('--muted-2'); ctx.setLineDash([4, 4]); ctx.lineWidth = 1 * d; ctx.beginPath(); ctx.arc(X(0), Y(0), 0.6 * S, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     if (s0.kind !== 'wind') { ctx.fillStyle = css('--muted'); for (const c of s0.rocks()) { ctx.beginPath(); ctx.arc(X(c[0]), Y(c[1]), s0.P.rockR * S, 0, 7); ctx.fill(); } }
-    agents.forEach(a => {
+    agents.filter(a => a.show).forEach(a => {
       ctx.strokeStyle = css(a.col); ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5 * d; ctx.beginPath();
       a.trail.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.stroke(); ctx.globalAlpha = 1;
       const p = a.sim.p; ctx.fillStyle = css(a.col); ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5 * d, 0, 7); ctx.fill();
@@ -87,7 +92,7 @@
     ctx.strokeStyle = css('--rule'); ctx.lineWidth = 1; ctx.fillStyle = css('--muted'); ctx.font = `${11 * d}px system-ui`;
     for (const v of [0, 0.1, 0.2, 0.3, 0.4]) { ctx.beginPath(); ctx.moveTo(L, Yv(v)); ctx.lineTo(Wd, Yv(v)); ctx.stroke(); ctx.fillText(v.toFixed(1), 4 * d, Yv(v) + 4 * d); }
     ctx.fillText('cost, last 2 minutes (lower is better)', 4 * d, 14 * d);
-    agents.forEach(a => {
+    agents.filter(a => a.show).forEach(a => {
       ctx.strokeStyle = css(a.col); ctx.lineWidth = 2 * d; ctx.beginPath();
       a.hist.forEach(([t, v], i) => i ? ctx.lineTo(Xt(t), Yv(v)) : ctx.moveTo(Xt(t), Yv(v))); ctx.stroke();
     });
@@ -107,10 +112,10 @@
     if (!last || last.kind !== s0.kind) { if (last) last.end = s0.t; bands.push({ kind: s0.kind, start: s0.t }); }
     while (bands.length > 1 && bands[1].start < s0.t - 120) bands.shift();
     drawWorld(); drawPlot();
-    const L = agents[2].sim;
-    readout.textContent = `seed ${seed} · t = ${s0.t.toFixed(0)} s · time touching rocks so far: ` +
-      agents.map(a => `${a.name.split(' (')[0]} ${(100 * a.touches / Math.max(1, a.n)).toFixed(0)}%`).join(' · ') +
-      ` · layered agent uses copy ${L.head + 1} of ${L.used.filter(Boolean).length}`;
+    const L = agents[2].sim, vis = agents.filter(a => a.show);
+    readout.textContent = `seed ${seed} · t = ${s0.t.toFixed(0)} s` + (vis.length ? ' · time touching rocks so far: ' : '') +
+      vis.map(a => `${a.name.split(' (')[0]} ${(100 * a.touches / Math.max(1, a.n)).toFixed(0)}%`).join(' · ') +
+      (agents[2].show ? ` · layered agent uses copy ${L.head + 1} of ${L.used.filter(Boolean).length}` : '');
     raf = requestAnimationFrame(frame);
   }
   function resize() { fit(world); fit(plot); }
