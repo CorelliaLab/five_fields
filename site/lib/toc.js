@@ -25,6 +25,10 @@
 
   function build() {
     const ol = document.createElement('ol');
+    const top = document.createElement('li'), ta = document.createElement('a');
+    top.className = 'toc-top'; ta.href = '#top'; ta.textContent = '↑ Back to top';
+    ta.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); history.replaceState(null, '', location.pathname); });
+    top.append(ta); ol.append(top);
     for (const it of items) {
       const li = document.createElement('li'), a = document.createElement('a');
       li.className = `toc-l${it.level}${it.sim ? ' toc-sim' : ''}`;

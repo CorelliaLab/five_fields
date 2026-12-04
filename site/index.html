@@ -12,7 +12,7 @@
 <nav id="toc" aria-label="Contents"></nav>
 <main>
 
-<header class="title">
+<header class="title" id="top">
   <h1>Five Fields in 2D</h1>
   <p class="sub">Does a layered design for "learning on the job" beat the classic learners? An interactive paper with live simulations.</p>
   <div class="meta">Von Simmons with Claude · December 4, 2026 · follows the perspective <a href="survey/plasticity_survey.pdf"><em>Plastic Robots</em></a> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
@@ -22,6 +22,16 @@
 <div class="abstract">
 <b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. A follow-up that helped the agent recognise situations better still did not gain it food, because the cost lies in noticing the change at all. Last, a world that changes in kind (wind, then rocks to steer around): one model with plastic connections learned both and handled both together, a real plasticity result, but it came from the classic learning law given a bump sensor, not from the survey's new layers. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
 </div>
+
+<div class="cell takeaways" id="takeaways"><span class="tag">Key takeaways</span>
+<ul>
+<li><b>The classic learners are hard to beat.</b> Adaptive control from the 1980s already learns on the job, quickly and safely. Most of the survey's new parts did not beat it.</li>
+<li><b>What the agent learns <em>from</em> mattered most.</b> Give the classic learning law a bump sensor, and one model learns to steer around rocks, keeps its wind skill, and handles both together. Same rule, new teaching signal. This is the one clear pass on the page (<a href="#stage6">Stage 6</a>).</li>
+<li><b>Memory would pay, but nothing we built could use it.</b> An agent <em>told</em> which situation it is in does much better (60% more food in the foraging world). Every memory that had to work this out on its own gained nothing.</li>
+<li><b>The hard moment is right after a change.</b> Recognising situations better did not help, because the cost lands in the first moments, before the agent has even noticed that the world changed.</li>
+<li><b>Hunger as a gate on learning did not help.</b> It never beat a well-chosen fixed learning rate. Hunger as a drive to <em>act</em> was not tested.</li>
+</ul>
+<p class="note">The full discussion is in <a href="#learned">What we learned</a>, near the end of the page.</p></div>
 
 <h2 id="design">The design at a glance</h2>
 <p>One picture of the agent the survey proposed, drawn the way control engineers draw an adaptive controller. Each box is one part; each arrow is a signal, labeled with what it carries. Colors show each part's role (key below the picture).</p>
@@ -548,6 +558,42 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 
 <h3 id="stage4">Stage 4 · All layers together (not run)</h3>
 <p>The plan ended with a long test comparing four agents, each adding one layer: classic retraining, plus the fast learner, plus memory, plus the gate. The plan also said: if memory and the gate both fail, stop, because the combination then reduces to known methods. Both failed, so Stage 4 was not run. Its original design is in the <a href="#original-plan">original plan</a>.</p>
+
+<h2 id="learned">What we learned</h2>
+<p class="note">This is a discussion, not a final verdict: small 2D worlds, our own versions of each method, one working day. It says what the evidence on this page supports and how strongly.</p>
+<h3 id="learned-set-out">What we set out to test</h3>
+<p>The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed four layers for a robot that keeps learning while it works: a slow part trained in advance, a fast learner, a memory of situations, and a gate that decides when to learn (see <a href="#design">the diagram</a>). The bar was not "does the agent learn?" (the classic learners already do) but "does each new layer beat a well-tuned classic learner?" Every test had its pass and fail rules written down before any code.</p>
+<h3 id="learned-held">What held up</h3>
+<p><b>The fast learner works, as theory says it should</b> (<a href="#stage1">Stage 1</a>). That is reassuring for the simulations but not new.</p>
+<p><b>Learning a new kind of dynamics works, if the learner has the right signal</b> (<a href="#stage6">Stage 6</a>). Classic adaptive control learns only from "how far am I from where I should be?". That is enough for wind, which just needs a push. Rocks need a change of path, and that error alone teaches the agent to push harder <em>into</em> the rock. Adding one more signal, a bump sensor ("that hurt, push the other way next time here"), let the very same rule learn to steer around the rocks. One set of plastic connections held the wind skill and the rock skill at once, and nothing in it was a built-in model of wind or rocks. This fits one of the survey's own points: <em>what</em> a robot can learn alone depends on the teaching signals it has, more than on the learning rule.</p>
+<h3 id="learned-failed">What did not hold up</h3>
+<p><b>Memory of situations</b> failed five times in three worlds (<a href="#stage2">Stage 2</a>, <a href="#stage2b-results">2b</a>, <a href="#stage2c">2c</a>, <a href="#stage5">5</a>, <a href="#stage6">6</a>). The pattern was the same every time:</p>
+<ul>
+<li>When re-learning is quick, memory has little to win: the fast learner catches up before a memory can even tell what changed.</li>
+<li>When re-learning is slow or costly, memory would win a lot. An agent that is <em>told</em> the situation eats 60% more food after a season returns, and does 16% better right after a world returns in Stage 6.</li>
+<li>But every memory that had to work out the situation itself (a neural field, a textbook Bayesian guess, a slow "recognise" summary, a winner-take-all switch) gained nothing. The best of them recognised the situation two-thirds to three-quarters of the time overall. In the foraging world, where we measured it, that fell to about half the time in the moments that matter, right after a change.</li>
+</ul>
+<p><b>A hunger-driven gate</b> on learning (<a href="#stage3">Stage 3</a>) never beat simply choosing a good fixed learning rate. Hunger says that things are going badly, but late, and not what to fix.</p>
+<h3 id="learned-why">Why, in one sentence each</h3>
+<ul>
+<li><b>Fast learning is a strong rival.</b> Any new part has to beat a learner that already adapts within seconds.</li>
+<li><b>Noticing a change is the bottleneck.</b> A memory is only as good as its guess of which situation it is in, and that guess is worst exactly when it is needed.</li>
+<li><b>Agents gather biased evidence.</b> They go where they already expect success, so they rarely see the evidence that would tell them the world has changed.</li>
+</ul>
+<h3 id="learned-means">What it suggests</h3>
+<p>If these results carry over to real robots, the most useful next work is not a new learning rule or a bigger memory, but:</p>
+<ol>
+<li><b>Better teaching signals</b>: senses that tell the learner what went wrong (bumps, strain, energy), so an old, safe learning rule can learn new behaviour.</li>
+<li><b>Fast change detection</b>: noticing within a second or two that the world is different, before a memory is asked to pick a stored skill.</li>
+<li><b>Looking on purpose</b>: an agent that sometimes checks instead of always exploiting, so it gathers the evidence change detection needs.</li>
+</ol>
+<p>The survey's layered design, as written, got no whiff of support here. Its idea that the teaching signal decides what a robot can learn alone did. Ideas for the next tests are in <a href="#verdicts">What would come next</a>.</p>
+<h3 id="learned-limits">How far to trust this</h3>
+<ul>
+<li>Small 2D worlds with simple bodies. A real robot has richer senses, which could make recognising situations easier (memory might then pay) or harder.</li>
+<li>Our own versions of each method, each with one knob tuned on separate seeds. A cleverer memory design could succeed where ours failed.</li>
+<li>Each verdict holds for the world it was tested in. A "kill" here means "did not help in this world", not "can never help".</li>
+</ul>
 
 <h2 id="verdicts">What would come next</h2>
 <p>The one solid lead was that memory pays when the agent knows its situation. <a href="#stage5">Stage 5</a> tried the obvious fix (a slow memory used only for recognising seasons). Recognition got clearly better but food did not, because the cost sits in the first minute after a change, before the agent can tell anything changed. What remains open, none of it run or approved:</p>

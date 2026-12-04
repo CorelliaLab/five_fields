@@ -164,3 +164,7 @@ svg.diag .bs { fill: var(--ink); font-size: 12px; }
 svg.diag .lab { fill: var(--ink); font-size: 11.5px; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
 svg.diag .tag-s { fill: var(--accent); font-size: 11px; font-style: italic; }
 .diag-key .sw { display: inline-block; width: 16px; height: 12px; border: 1.5px solid var(--ink); border-radius: 3px; }
+
+.toc-top { border-bottom: 1px solid var(--rule); margin-bottom: 4px; padding-bottom: 2px; }
+.takeaways { border-left-color: var(--accent); }
+.takeaways li { margin: .3em 0; }
