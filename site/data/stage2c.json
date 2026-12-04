@@ -1,0 +1,402 @@
+{
+ "generated": "2026-12-04",
+ "tuning": {
+  "hazard": 0.025,
+  "grid": [
+   {
+    "hazard": 0.1,
+    "intake": 13.811
+   },
+   {
+    "hazard": 0.05,
+    "intake": 14.658
+   },
+   {
+    "hazard": 0.025,
+    "intake": 14.848
+   },
+   {
+    "hazard": 0.0125,
+    "intake": 14.495
+   }
+  ]
+ },
+ "conds": {
+  "10": {
+   "summ": {
+    "single": {
+     "intake": {
+      "mean": 14.946,
+      "lo": 14.585,
+      "hi": 15.307
+     },
+     "starve": {
+      "mean": 0.196,
+      "lo": 0.179,
+      "hi": 0.212
+     },
+     "ret": {
+      "mean": 11.494,
+      "lo": 11.137,
+      "hi": 11.851
+     },
+     "agree": 0.4
+    },
+    "oracle": {
+     "intake": {
+      "mean": 18.094,
+      "lo": 17.737,
+      "hi": 18.451
+     },
+     "starve": {
+      "mean": 0.094,
+      "lo": 0.082,
+      "hi": 0.105
+     },
+     "ret": {
+      "mean": 17.935,
+      "lo": 17.497,
+      "hi": 18.373
+     },
+     "agree": 1
+    },
+    "bayes": {
+     "intake": {
+      "mean": 14.257,
+      "lo": 13.833,
+      "hi": 14.68
+     },
+     "starve": {
+      "mean": 0.204,
+      "lo": 0.187,
+      "hi": 0.221
+     },
+     "ret": {
+      "mean": 10.908,
+      "lo": 10.391,
+      "hi": 11.425
+     },
+     "agree": 0.523
+    },
+    "fieldbayes": {
+     "intake": {
+      "mean": 14.112,
+      "lo": 13.581,
+      "hi": 14.642
+     },
+     "starve": {
+      "mean": 0.226,
+      "lo": 0.203,
+      "hi": 0.248
+     },
+     "ret": {
+      "mean": 10.343,
+      "lo": 9.737,
+      "hi": 10.949
+     },
+     "agree": 0.551
+    }
+   },
+   "oracle_minus_single_ret": {
+    "mean": 6.441,
+    "lo": 5.89,
+    "hi": 6.993
+   },
+   "bayes_minus_single_ret": {
+    "mean": -0.586,
+    "lo": -1.239,
+    "hi": 0.067
+   },
+   "fieldbayes_minus_single_ret": {
+    "mean": -1.151,
+    "lo": -1.845,
+    "hi": -0.457
+   },
+   "whiff_bayes": false,
+   "whiff_field": false,
+   "kill": true
+  },
+  "11": {
+   "summ": {
+    "single": {
+     "intake": {
+      "mean": 14.946,
+      "lo": 14.585,
+      "hi": 15.307
+     },
+     "starve": {
+      "mean": 0.196,
+      "lo": 0.179,
+      "hi": 0.212
+     },
+     "ret": {
+      "mean": 11.494,
+      "lo": 11.137,
+      "hi": 11.851
+     },
+     "agree": 0.4
+    },
+    "oracle": {
+     "intake": {
+      "mean": 18.094,
+      "lo": 17.737,
+      "hi": 18.451
+     },
+     "starve": {
+      "mean": 0.094,
+      "lo": 0.082,
+      "hi": 0.105
+     },
+     "ret": {
+      "mean": 17.935,
+      "lo": 17.497,
+      "hi": 18.373
+     },
+     "agree": 1
+    },
+    "bayes": {
+     "intake": {
+      "mean": 14.257,
+      "lo": 13.833,
+      "hi": 14.68
+     },
+     "starve": {
+      "mean": 0.204,
+      "lo": 0.187,
+      "hi": 0.221
+     },
+     "ret": {
+      "mean": 10.908,
+      "lo": 10.391,
+      "hi": 11.425
+     },
+     "agree": 0.523
+    },
+    "fieldbayes": {
+     "intake": {
+      "mean": 14.112,
+      "lo": 13.581,
+      "hi": 14.642
+     },
+     "starve": {
+      "mean": 0.226,
+      "lo": 0.203,
+      "hi": 0.248
+     },
+     "ret": {
+      "mean": 10.343,
+      "lo": 9.737,
+      "hi": 10.949
+     },
+     "agree": 0.551
+    }
+   },
+   "oracle_minus_single_ret": {
+    "mean": 6.441,
+    "lo": 5.89,
+    "hi": 6.993
+   },
+   "bayes_minus_single_ret": {
+    "mean": -0.586,
+    "lo": -1.239,
+    "hi": 0.067
+   },
+   "fieldbayes_minus_single_ret": {
+    "mean": -1.151,
+    "lo": -1.845,
+    "hi": -0.457
+   },
+   "whiff_bayes": false,
+   "whiff_field": false,
+   "kill": true
+  },
+  "00": {
+   "summ": {
+    "single": {
+     "intake": {
+      "mean": 16.266,
+      "lo": 15.917,
+      "hi": 16.615
+     },
+     "starve": {
+      "mean": 0.154,
+      "lo": 0.142,
+      "hi": 0.166
+     },
+     "ret": {
+      "mean": 12.371,
+      "lo": 11.817,
+      "hi": 12.924
+     },
+     "agree": 0.4
+    },
+    "oracle": {
+     "intake": {
+      "mean": 20.166,
+      "lo": 19.945,
+      "hi": 20.387
+     },
+     "starve": {
+      "mean": 0.035,
+      "lo": 0.03,
+      "hi": 0.041
+     },
+     "ret": {
+      "mean": 19.888,
+      "lo": 19.572,
+      "hi": 20.204
+     },
+     "agree": 1
+    },
+    "bayes": {
+     "intake": {
+      "mean": 15.438,
+      "lo": 15.141,
+      "hi": 15.736
+     },
+     "starve": {
+      "mean": 0.16,
+      "lo": 0.147,
+      "hi": 0.174
+     },
+     "ret": {
+      "mean": 11.512,
+      "lo": 11.168,
+      "hi": 11.855
+     },
+     "agree": 0.496
+    },
+    "fieldbayes": {
+     "intake": {
+      "mean": 15.523,
+      "lo": 15.043,
+      "hi": 16.002
+     },
+     "starve": {
+      "mean": 0.165,
+      "lo": 0.144,
+      "hi": 0.186
+     },
+     "ret": {
+      "mean": 10.655,
+      "lo": 10.111,
+      "hi": 11.199
+     },
+     "agree": 0.569
+    }
+   },
+   "oracle_minus_single_ret": {
+    "mean": 7.518,
+    "lo": 6.903,
+    "hi": 8.132
+   },
+   "bayes_minus_single_ret": {
+    "mean": -0.859,
+    "lo": -1.501,
+    "hi": -0.217
+   },
+   "fieldbayes_minus_single_ret": {
+    "mean": -1.716,
+    "lo": -2.397,
+    "hi": -1.034
+   },
+   "whiff_bayes": false,
+   "whiff_field": false,
+   "kill": true
+  },
+  "01": {
+   "summ": {
+    "single": {
+     "intake": {
+      "mean": 16.266,
+      "lo": 15.917,
+      "hi": 16.615
+     },
+     "starve": {
+      "mean": 0.154,
+      "lo": 0.142,
+      "hi": 0.166
+     },
+     "ret": {
+      "mean": 12.371,
+      "lo": 11.817,
+      "hi": 12.924
+     },
+     "agree": 0.4
+    },
+    "oracle": {
+     "intake": {
+      "mean": 20.166,
+      "lo": 19.945,
+      "hi": 20.387
+     },
+     "starve": {
+      "mean": 0.035,
+      "lo": 0.03,
+      "hi": 0.041
+     },
+     "ret": {
+      "mean": 19.888,
+      "lo": 19.572,
+      "hi": 20.204
+     },
+     "agree": 1
+    },
+    "bayes": {
+     "intake": {
+      "mean": 15.438,
+      "lo": 15.141,
+      "hi": 15.736
+     },
+     "starve": {
+      "mean": 0.16,
+      "lo": 0.147,
+      "hi": 0.174
+     },
+     "ret": {
+      "mean": 11.512,
+      "lo": 11.168,
+      "hi": 11.855
+     },
+     "agree": 0.496
+    },
+    "fieldbayes": {
+     "intake": {
+      "mean": 15.523,
+      "lo": 15.043,
+      "hi": 16.002
+     },
+     "starve": {
+      "mean": 0.165,
+      "lo": 0.144,
+      "hi": 0.186
+     },
+     "ret": {
+      "mean": 10.655,
+      "lo": 10.111,
+      "hi": 11.199
+     },
+     "agree": 0.569
+    }
+   },
+   "oracle_minus_single_ret": {
+    "mean": 7.518,
+    "lo": 6.903,
+    "hi": 8.132
+   },
+   "bayes_minus_single_ret": {
+    "mean": -0.859,
+    "lo": -1.501,
+    "hi": -0.217
+   },
+   "fieldbayes_minus_single_ret": {
+    "mean": -1.716,
+    "lo": -2.397,
+    "hi": -1.034
+   },
+   "whiff_bayes": false,
+   "whiff_field": false,
+   "kill": true
+  }
+ }
+}

@@ -16,13 +16,13 @@
   <h1>Five Fields in 2D</h1>
   <p class="sub">Can a layered plasticity design make a small agent learn online? A plan, and the first simulation.</p>
   <div class="meta">V.S. with Claude · notebook started December 4, 2026 · follows the perspective <em>Plastic Robots</em> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
-  <div class="status">Stage 1 passes · Stage 2 killed in its world · next step awaiting decision</div>
+  <div class="status">All planned tests run · no whiff for the direction as written · one lead</div>
 </header>
 
 <details id="toc-mobile"><summary>Contents</summary></details>
 
 <div class="abstract">
-<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Stage 1 (calibration) passes. Stage 2 (memory) met its kill criterion: in a world where relearning is nearly free, memory cannot pay, and the safe fast law makes contexts hard to tell apart.
+<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Results: Stage 1 (calibration) passes; the memory layer (Stages 2, 2b, 2c) and the hunger gate (Stage 3) met their kill criteria. The one robust positive is that memory would pay a lot if the agent knew its context, which points at context inference as the real bottleneck. See <a href="#verdicts">where the direction stands</a>.
 </div>
 
 <h2 id="question">The question</h2>
@@ -368,7 +368,20 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 </ol></div>
 <div class="cell box-whiff"><span class="tag">Whiff for memory, pre-registered</span>In the plain condition, the Bayesian bank's intake in the first 60 s after a returning season recovers at least half of the oracle's advantage over one table, with the paired interval against one table above zero. If so, the field-fed arm is judged by the same test; if it passes too, the field is a workable carrier of the inference, and if not, the memory layer survives in a classical form only.</div>
 <div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The Bayesian bank's paired interval against one table includes zero or favours one table. Then memory does not pay even with proper inference from sparse outcomes, in this world.</div>
-<div class="placeholder">Stage 2c results go here.</div>
+<p class="note">Tuning picked a hazard of 1/40 per visit, which is close to the true rate (a season lasts about 40 visits). Code frozen in the commit "Stage 2c: Bayesian bank and field-fed arm, runner; frozen before evaluation seeds".</p>
+<p>Food intake per minute in the first 60 s after a season returns (30 evaluation seeds); the last column is how often the table in use matches the season (one table scores 0.40 by construction).</p>
+<div class="table-wrap"><table>
+<tr><th>Condition</th><th>One table</th><th>Oracle</th><th>Bayesian bank</th><th>Field fed with belief</th><th>Matches season (Bayes / field)</th></tr>
+<tr><td>No transients, no z</td><td>12.4</td><td>19.9</td><td>11.5 <span class="ci">[11.2, 11.9]</span></td><td>10.7 <span class="ci">[10.1, 11.2]</span></td><td>0.50 / 0.57</td></tr>
+<tr><td>Transients</td><td>11.5</td><td>17.9</td><td>10.9 <span class="ci">[10.4, 11.4]</span></td><td>10.3 <span class="ci">[9.7, 10.9]</span></td><td>0.52 / 0.55</td></tr>
+<tr><td>Irrelevant z</td><td>12.4</td><td>19.9</td><td>11.5 <span class="ci">[11.2, 11.9]</span></td><td>10.7 <span class="ci">[10.1, 11.2]</span></td><td>0.50 / 0.57</td></tr>
+<tr><td>Both</td><td>11.5</td><td>17.9</td><td>10.9 <span class="ci">[10.4, 11.4]</span></td><td>10.3 <span class="ci">[9.7, 10.9]</span></td><td>0.52 / 0.55</td></tr>
+</table></div>
+<div class="cell box-kill"><span class="tag">Stage 2c verdict: kill</span>
+<p><b>Proper Bayesian inference did not rescue memory here; it made things slightly worse.</b> In the plain condition the Bayesian bank ate 0.9 per minute <em>less</em> than one table after a returning season (interval −1.5 to −0.2), and the field fed with its belief 1.7 less. They picked the right table only about half the time.</p>
+<p><b>What goes wrong, from watching runs on tuning seeds:</b> the bank keeps deciding that a new season has started in the middle of an unchanged one. With the learning rate the single table needs (α = 0.4), one miss at the good site drags that site's prediction from about 0.8 to about 0.5, so the stored table stops predicting well and a "new season" looks likelier. Lowering α makes the stored tables steadier but makes fresh tables learn too slowly, and the bank ate less, not more (checked at α = 0.05, 0.1 and 0.2 on tuning seeds). On top of that, the agent mostly visits the site it already believes is good, so it rarely collects the evidence that would tell seasons apart.</p>
+</div>
+
 
 <h3 id="stage4">Stage 4 · The ladder: a 2D version of the four-week test</h3>
 <p><b>Question.</b> Over one long lifetime with scheduled changes, does each layer pay for itself?</p>
@@ -386,6 +399,11 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <div class="placeholder">Sim 4 goes here.</div>
 
 <h2 id="verdicts">Decision points</h2>
+<div class="cell"><span class="tag">Where the direction stands (December 4, 2026)</span>
+<p><b>No whiff for the survey's direction as written.</b> The fast adapter behaves as adaptive control says (Stage 1). The persistent state did not pay where relearning is cheap (Stage 2), and the field could not find the right memory where relearning is costly (2b), nor could a Bayesian bank (2c). The hunger gate never beat a constant learning rate (Stage 3).</p>
+<p><b>One robust positive, and the bottleneck it points to.</b> In the foraging world, an agent <em>told</em> the season eats 60% more after a season returns and starves a quarter as often. Memory would pay. Everything that failed, failed at the same step: <b>working out which situation it is in, from its own sparse and self-chosen experience, while learning fast enough to cope.</b> Fast learning makes each stored model noisy, and acting on current beliefs means the agent seldom gathers the evidence that would correct them. The survey named "when and from what signal to learn" as the open problem; these runs suggest the sharper version is "which context am I in", and that it cannot be separated from how fast the agent learns and where it chooses to look.</p>
+<p>That is a hypothesis drawn from these results, not a finding, and it is not what the survey proposed.</p>
+</div>
 <p>After each stage the verdict is written here before the next stage starts. If Stage 3 kills the gate, Stage 4 still runs (layers i to iii may stand on their own) but without arm D, and the page says so. If Stage 2 and Stage 3 both fail, we stop: the direction reduces to adaptive control plus replay, which is known.</p>
 <div class="table-wrap"><table>
 <tr><th>Stage</th><th>Status</th><th>Verdict</th></tr>
@@ -394,7 +412,8 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <tr><td>2 Persistent state</td><td>done (Dec 4)</td><td><b>Kill in this world.</b> Field bank equals a single head (ratio 1.000); even perfect memory cuts return cost only 20 to 26% because relearning is nearly free, and the safe fast law makes heads too poor at prediction to tell winds apart. <a href="#stage2-results">Details</a>.</td></tr>
 <tr><td>3 Gate</td><td>done (Dec 4)</td><td><b>Kill.</b> The hunger gate never beat a tuned constant learning rate, and lost to the best classical rule. <a href="#stage3-results">Details</a>.</td></tr>
 <tr><td>2b Memory, costly world</td><td>done (Dec 4)</td><td><b>Kill for the field bank,</b> but perfect memory would raise post-return intake 60% and cut starvation from 15% to 3.5%. The missing piece is inferring the context. <a href="#stage2b-results">Details</a>.</td></tr>
-<tr><td>4 Ladder</td><td>not started</td><td>–</td></tr>
+<tr><td>2c Memory, Bayesian inference</td><td>done (Dec 4)</td><td><b>Kill.</b> A Bayesian bank did slightly worse than one table: fast learning makes stored tables noisy, and the agent's own choices starve the inference of evidence. <a href="#stage2c">Details</a>.</td></tr>
+<tr><td>4 Ladder</td><td>not run</td><td>By the plan's own rule (Stages 2 and 3 both failed), the ladder is not run: with layers iii and iv killed, it reduces to adaptive control plus replay.</td></tr>
 </table></div>
 
 <section class="refs">
@@ -418,7 +437,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <li id="ref-savery">R. Savery and G. Weinberg. A survey of robotics and emotion: classifications and models of emotional interaction. 2020. <span class="rs">[survey]</span></li>
 <li id="ref-cully">A. Cully, J. Clune, D. Tarapore and J.-B. Mouret. Robots that can adapt like animals. <em>Nature</em>, 2015. <a href="https://doi.org/10.1038/nature14422">doi:10.1038/nature14422</a> <span class="rs">[survey]</span></li>
 <li id="ref-pearcehall">J. M. Pearce and G. Hall. A model for Pavlovian learning: variations in the effectiveness of conditioned but not of unconditioned stimuli. <em>Psychological Review</em> 87(6), 1980. <span class="rs">[memory]</span></li>
-<li id="ref-coin">J. B. Heald, M. Lengyel and D. M. Wolpert. Contextual inference underlies the learning of sensorimotor repertoires. <em>Nature</em> 600, 2021. <span class="rs">[memory]</span></li>
+<li id="ref-coin">J. B. Heald, M. Lengyel and D. M. Wolpert. Contextual inference underlies the learning of sensorimotor repertoires. <em>Nature</em> 600, 2021. <a href="https://doi.org/10.1038/s41586-021-04129-3">doi:10.1038/s41586-021-04129-3</a> <span class="rs">[memory]</span></li>
 </ol>
 </section>
 
