@@ -1,0 +1,268 @@
+\begin{thebibliography}{44}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Simmons and {Claude Opus 5.5}(2026)}]{perspectivetemplate}
+Von Simmons and {Claude Opus 5.5}.
+The Open Perspective: a template.
+2026.
+\url{https://github.com/CorelliaLab/slugbot/blob/main/PERSPECTIVE_TEMPLATE.md}.
+
+\bibitem[{{\AA}str{\"o}m(2020)}]{astrom2020slides}
+Karl Johan {\AA}str{\"o}m.
+Adaptive Control (lecture slides, Control Systems Synthesis course).
+Department of Automatic Control, Lund University, October 23, 2020, 2020.
+\url{https://www.control.lth.se/fileadmin/control/Education/DoctorateProgram/ControlSystemsSynthesis/2020/AdaptiveControleight.pdf}.
+
+\bibitem[{Dydek et~al.(2010)}]{dydek2010}
+Zachary T. Dydek, Anuradha M. Annaswamy, and Eugene Lavretsky.
+Adaptive Control and the {NASA} {X-15-3} Flight Revisited.
+\emph{IEEE Control Systems Magazine}, 30(3):32--48, 2010.
+\href{https://doi.org/10.1109/MCS.2010.936292}{doi:10.1109/MCS.2010.936292}.
+
+\bibitem[{Anderson(2005)}]{anderson2005}
+Brian D. O. Anderson.
+Failures of adaptive control theory and their resolution.
+\emph{Communications in Information and Systems}, 5(1):1--20, 2005.
+\url{https://projecteuclid.org/euclid.cis/1149698471}.
+
+\bibitem[{Rohrs et~al.(1983)}]{rohrs1983}
+Charles E. Rohrs, Lena Valavani, Michael Athans, and Gunter Stein.
+Robustness of Continuous-Time Adaptive Control Algorithms in the Presence of Unmodeled Dynamics.
+MIT Laboratory for Information and Decision Systems, LIDS-P-1302, 1983.
+\url{https://dspace.mit.edu/handle/1721.1/2861}.
+
+\bibitem[{O'Connell et~al.(2022)}]{oconnell2022}
+Michael O'Connell, Guanya Shi, Xichen Shi, Kamyar Azizzadenesheli, Anima Anandkumar, Yisong Yue, and Soon-Jo Chung.
+Neural-Fly enables rapid learning for agile flight in strong winds.
+\emph{Science Robotics}, 7(66):eabm6597, 2022.
+\href{https://doi.org/10.1126/scirobotics.abm6597}{doi:10.1126/scirobotics.abm6597}.
+
+\bibitem[{Kumar et~al.(2021)}]{kumar2021rma}
+Ashish Kumar, Zipeng Fu, Deepak Pathak, and Jitendra Malik.
+{RMA}: Rapid Motor Adaptation for Legged Robots.
+In \emph{Robotics: Science and Systems XVII}, 2021.
+\url{https://www.roboticsproceedings.org/rss17/p011.html}.
+
+\bibitem[{Nagabandi et~al.(2019)}]{nagabandi2019}
+Anusha Nagabandi, Ignasi Clavera, Simin Liu, Ronald S. Fearing, Pieter Abbeel, Sergey Levine, and Chelsea Finn.
+Learning to Adapt in Dynamic, Real-World Environments through Meta-Reinforcement Learning.
+In \emph{International Conference on Learning Representations (ICLR)}, 2019.
+\url{https://arxiv.org/abs/1803.11347}.
+
+\bibitem[{Cully et~al.(2015)}]{cully2015}
+Antoine Cully, Jeff Clune, Danesh Tarapore, and Jean-Baptiste Mouret.
+Robots that can adapt like animals.
+\emph{Nature}, 521(7553):503--507, 2015.
+\href{https://doi.org/10.1038/nature14422}{doi:10.1038/nature14422}.
+
+\bibitem[{Amari(1977)}]{amari1977}
+Shun-ichi Amari.
+Dynamics of pattern formation in lateral-inhibition type neural fields.
+\emph{Biological Cybernetics}, 27(2):77--87, 1977.
+\href{https://doi.org/10.1007/BF00337259}{doi:10.1007/BF00337259}.
+
+\bibitem[{Sandamirskaya(2014)}]{sandamirskaya2013}
+Yulia Sandamirskaya.
+Dynamic neural fields as a step toward cognitive neuromorphic architectures.
+\emph{Frontiers in Neuroscience}, 7:276, 2014.
+\href{https://doi.org/10.3389/fnins.2013.00276}{doi:10.3389/fnins.2013.00276}.
+
+\bibitem[{Sandamirskaya and Sch{\"o}ner(2010)}]{sandamirskaya2010}
+Yulia Sandamirskaya and Gregor Sch{\"o}ner.
+An embodied account of serial order: How instabilities drive sequence generation.
+\emph{Neural Networks}, 23(10):1164--1179, 2010.
+\href{https://doi.org/10.1016/j.neunet.2010.07.012}{doi:10.1016/j.neunet.2010.07.012}.
+
+\bibitem[{Tek{\"u}lve et~al.(2019)}]{tekulve2019}
+Jan Tek{\"u}lve, Adrien Fois, Yulia Sandamirskaya, and Gregor Sch{\"o}ner.
+Autonomous Sequence Generation for a Neural Dynamic Robot: Scene Perception, Serial Order, and Object-Oriented Movement.
+\emph{Frontiers in Neurorobotics}, 13:95, 2019.
+\href{https://doi.org/10.3389/fnbot.2019.00095}{doi:10.3389/fnbot.2019.00095}.
+
+\bibitem[{Richter et~al.(2012)}]{richter2012}
+Mathis Richter, Yulia Sandamirskaya, and Gregor Sch{\"o}ner.
+A robotic architecture for action selection and behavioral organization inspired by human cognition.
+In \emph{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, 2457--2464, 2012.
+\url{https://www.ini.rub.de/upload/file/1470692848_2e624764c35d318fcba0/RichterEtAl2012.pdf}.
+
+\bibitem[{Kazerounian et~al.(2012)}]{kazerounian2012}
+Sohrob Kazerounian, Matthew Luciw, Mathis Richter, and Yulia Sandamirskaya.
+Autonomous Reinforcement of Behavioral Sequences in Neural Dynamics.
+arXiv:1210.3569, 2012.
+\url{https://arxiv.org/abs/1210.3569}.
+
+\bibitem[{Hauser et~al.(2011)}]{hauser2011}
+Helmut Hauser, Auke J. Ijspeert, Rudolf M. F{\"u}chslin, Rolf Pfeifer, and Wolfgang Maass.
+Towards a theoretical foundation for morphological computation with compliant bodies.
+\emph{Biological Cybernetics}, 105:355--370, 2011.
+\href{https://doi.org/10.1007/s00422-012-0471-0}{doi:10.1007/s00422-012-0471-0}.
+
+\bibitem[{Nakajima et~al.(2014)}]{nakajima2014}
+Kohei Nakajima, Tao Li, Helmut Hauser, and Rolf Pfeifer.
+Exploiting short-term memory in soft body dynamics as a computational resource.
+\emph{Journal of the Royal Society Interface}, 11(100):20140437, 2014.
+\href{https://doi.org/10.1098/rsif.2014.0437}{doi:10.1098/rsif.2014.0437}.
+
+\bibitem[{M{\"u}ller and Hoffmann(2017)}]{muller2017}
+Vincent C. M{\"u}ller and Matej Hoffmann.
+What Is Morphological Computation? On How the Body Contributes to Cognition and Control.
+\emph{Artificial Life}, 23(1):1--24, 2017.
+\href{https://doi.org/10.1162/ARTL_a_00219}{doi:10.1162/ARTL\_a\_00219}.
+
+\bibitem[{Floreano and Urzelai(2000)}]{floreano2000}
+Dario Floreano and Joseba Urzelai.
+Evolutionary robots with on-line self-organization and behavioral fitness.
+\emph{Neural Networks}, 13(4--5):431--443, 2000.
+\href{https://doi.org/10.1016/S0893-6080(00)00032-0}{doi:10.1016/S0893-6080(00)00032-0}.
+
+\bibitem[{Najarro and Risi(2020)}]{najarro2020}
+Elias Najarro and Sebastian Risi.
+Meta-Learning through {Hebbian} Plasticity in Random Networks.
+In \emph{Advances in Neural Information Processing Systems 33 (NeurIPS)}, 2020.
+\url{https://arxiv.org/abs/2007.02686}.
+
+\bibitem[{Leung et~al.(2025)}]{leung2025}
+Binggwong Leung, Worasuchad Haomachai, Joachim Winther Pedersen, Sebastian Risi, and Poramate Manoonpong.
+Bio-Inspired Plastic Neural Networks for Zero-Shot Out-of-Distribution Generalization in Complex Animal-Inspired Robots.
+arXiv:2503.12406, 2025.
+\url{https://arxiv.org/abs/2503.12406}.
+
+\bibitem[{Miconi et~al.(2018)}]{miconi2018}
+Thomas Miconi, Jeff Clune, and Kenneth O. Stanley.
+Differentiable plasticity: training plastic neural networks with backpropagation.
+In \emph{Proceedings of the 35th International Conference on Machine Learning (ICML)}, 2018.
+\url{https://arxiv.org/abs/1804.02464}.
+
+\bibitem[{Miconi et~al.(2019)}]{miconi2019}
+Thomas Miconi, Aditya Rawal, Jeff Clune, and Kenneth O. Stanley.
+Backpropamine: training self-modifying neural networks with differentiable neuromodulated plasticity.
+In \emph{International Conference on Learning Representations (ICLR)}, 2019.
+\url{https://arxiv.org/abs/2002.10585}.
+
+\bibitem[{Soltoggio et~al.(2018)}]{soltoggio2018}
+Andrea Soltoggio, Kenneth O. Stanley, and Sebastian Risi.
+Born to learn: The inspiration, progress, and future of evolved plastic artificial neural networks.
+\emph{Neural Networks}, 108:48--67, 2018.
+\href{https://doi.org/10.1016/j.neunet.2018.07.013}{doi:10.1016/j.neunet.2018.07.013}.
+
+\bibitem[{Kirkpatrick et~al.(2017)}]{kirkpatrick2017}
+James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desjardins, et~al..
+Overcoming catastrophic forgetting in neural networks.
+\emph{Proceedings of the National Academy of Sciences}, 114(13):3521--3526, 2017.
+\href{https://doi.org/10.1073/pnas.1611835114}{doi:10.1073/pnas.1611835114}.
+
+\bibitem[{Dohare et~al.(2024)}]{dohare2024}
+Shibhansh Dohare, J. Fernando Hernandez-Garcia, Qingfeng Lan, Parash Rahman, A. Rupam Mahmood, and Richard S. Sutton.
+Loss of plasticity in deep continual learning.
+\emph{Nature}, 632(8026):768--774, 2024.
+\href{https://doi.org/10.1038/s41586-024-07711-7}{doi:10.1038/s41586-024-07711-7}.
+
+\bibitem[{Kudithipudi et~al.(2022)}]{kudithipudi2022}
+Dhireesha Kudithipudi, Mario Aguilar-Simon, Jonathan Babb, Maxim Bazhenov, Douglas Blackiston, et~al..
+Biological underpinnings for lifelong learning machines.
+\emph{Nature Machine Intelligence}, 4:196--210, 2022.
+\href{https://doi.org/10.1038/s42256-022-00452-0}{doi:10.1038/s42256-022-00452-0}.
+
+\bibitem[{Lesort et~al.(2020)}]{lesort2020}
+Timoth{\'e}e Lesort, Vincenzo Lomonaco, Andrei Stoian, Davide Maltoni, David Filliat, and Natalia D{\'i}az-Rodr{\'i}guez.
+Continual learning for robotics: Definition, framework, learning strategies, opportunities and challenges.
+\emph{Information Fusion}, 58:52--68, 2020.
+\href{https://doi.org/10.1016/j.inffus.2019.12.004}{doi:10.1016/j.inffus.2019.12.004}.
+
+\bibitem[{Kumaran et~al.(2016)}]{kumaran2016}
+Dharshan Kumaran, Demis Hassabis, and James L. McClelland.
+What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated.
+\emph{Trends in Cognitive Sciences}, 20(7):512--534, 2016.
+\href{https://doi.org/10.1016/j.tics.2016.05.004}{doi:10.1016/j.tics.2016.05.004}.
+
+\bibitem[{Grossberg(2013)}]{grossberg2013}
+Stephen Grossberg.
+Adaptive Resonance Theory.
+\emph{Scholarpedia}, 8(5):1569, 2013.
+\href{https://doi.org/10.4249/scholarpedia.1569}{doi:10.4249/scholarpedia.1569}.
+
+\bibitem[{Doya(2002)}]{doya2002}
+Kenji Doya.
+Metalearning and neuromodulation.
+\emph{Neural Networks}, 15(4--6):495--506, 2002.
+\href{https://doi.org/10.1016/S0893-6080(02)00044-8}{doi:10.1016/S0893-6080(02)00044-8}.
+
+\bibitem[{Lee et~al.(2024)}]{lee2024neuromod}
+Sebastian Lee, Samuel Liebana, Claudia Clopath, and Will Dabney.
+Lifelong Reinforcement Learning via Neuromodulation.
+arXiv:2408.08446, 2024.
+\url{https://arxiv.org/abs/2408.08446}.
+
+\bibitem[{Moerland et~al.(2018)}]{moerland2018}
+Thomas M. Moerland, Joost Broekens, and Catholijn M. Jonker.
+Emotion in reinforcement learning agents and robots: a survey.
+\emph{Machine Learning}, 107:443--480, 2018.
+\href{https://doi.org/10.1007/s10994-017-5666-0}{doi:10.1007/s10994-017-5666-0}.
+
+\bibitem[{Ca{\~n}amero(2019)}]{canamero2019}
+Lola Ca{\~n}amero.
+Embodied Robot Models for Interdisciplinary Emotion Research.
+\emph{IEEE Transactions on Affective Computing}, 2019.
+\href{https://doi.org/10.1109/TAFFC.2019.2908162}{doi:10.1109/TAFFC.2019.2908162}.
+
+\bibitem[{Lewis and Ca{\~n}amero(2016)}]{lewis2016}
+Matthew Lewis and Lola Ca{\~n}amero.
+Hedonic quality or reward? {A} study of basic pleasure in homeostasis and decision making of a motivated autonomous robot.
+\emph{Adaptive Behavior}, 24(5):267--291, 2016.
+\href{https://doi.org/10.1177/1059712316666331}{doi:10.1177/1059712316666331}.
+
+\bibitem[{Krichmar and R{\"o}hrbein(2013)}]{krichmar2013}
+Jeffrey L. Krichmar and Florian R{\"o}hrbein.
+Value and reward based learning in neurorobots.
+\emph{Frontiers in Neurorobotics}, 7:13, 2013.
+\href{https://doi.org/10.3389/fnbot.2013.00013}{doi:10.3389/fnbot.2013.00013}.
+
+\bibitem[{Man and Damasio(2019)}]{mandamasio2019}
+Kingson Man and Antonio Damasio.
+Homeostasis and soft robotics in the design of feeling machines.
+\emph{Nature Machine Intelligence}, 1:446--452, 2019.
+\href{https://doi.org/10.1038/s42256-019-0103-7}{doi:10.1038/s42256-019-0103-7}.
+
+\bibitem[{Savery and Weinberg(2020)}]{savery2020}
+Richard Savery and Gil Weinberg.
+A Survey of Robotics and Emotion: Classifications and Models of Emotional Interaction.
+arXiv:2007.14838, 2020.
+\url{https://arxiv.org/abs/2007.14838}.
+
+\bibitem[{{TRI LBM Team} et~al.(2025)}]{tri2025lbm}
+{TRI LBM Team}, Jose Barreiros, and Russ Tedrake.
+A Careful Examination of Large Behavior Models for Multitask Dexterous Manipulation.
+arXiv:2507.05331; project page lists Science Robotics, 2026, 2025.
+\url{https://arxiv.org/abs/2507.05331}.
+
+\bibitem[{{Gemini Robotics Team} et~al.(2025)}]{gemini2025robotics}
+{Gemini Robotics Team}, Saminda Abeyruwan, et~al..
+Gemini Robotics: Bringing {AI} into the Physical World.
+arXiv:2503.20020, 2025.
+\url{https://arxiv.org/abs/2503.20020}.
+
+\bibitem[{{Physical Intelligence} et~al.(2025)}]{pi2025star}
+{Physical Intelligence}, Ali Amin, et~al..
+$\pi^{*}_{0.6}$: a {VLA} That Learns From Experience.
+arXiv:2511.14759, 2025.
+\url{https://arxiv.org/abs/2511.14759}.
+
+\bibitem[{Liu et~al.(2026)}]{liu2026resistant}
+Huihan Liu, Changyeon Kim, Bo Liu, Minghuan Liu, and Yuke Zhu.
+Pretrained Vision-Language-Action Models are Surprisingly Resistant to Forgetting in Continual Learning.
+arXiv:2603.03818, 2026.
+\url{https://arxiv.org/abs/2603.03818}.
+
+\bibitem[{Zhu et~al.(2026)}]{zhu2026realcl}
+Jiarun Zhu, Yijun Hong, Xiaoquan Sun, Zetian Xu, Qijun He, et~al..
+Can Vision-Language-Action Models Learn from Real-World Data Continually without Forgetting?.
+arXiv:2605.26820, 2026.
+\url{https://arxiv.org/abs/2605.26820}.
+
+\bibitem[{Zeng and others(2026)}]{zeng2026crlvla}
+Qixin Zeng, et~al..
+{CRL-VLA}: Continual Vision-Language-Action Learning.
+arXiv:2602.03445, 2026.
+\url{https://arxiv.org/abs/2602.03445}.
+
+\end{thebibliography}

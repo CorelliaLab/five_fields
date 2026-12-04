@@ -1,0 +1,494 @@
+% refs.bib for "Plastic Robots: Five Fields, One Dilemma" (Open Perspective, December 4, 2026).
+% Every entry carries a `readstatus` field (ignored by BibTeX, enforced by tools/check_refs.py):
+%   full     = full text read
+%   partial  = a substantial part of the full text read (sections named in REFERENCES_AUDIT.md)
+%   abstract = abstract / landing page only
+%   metadata = existence confirmed from a catalogue, publisher index or secondary citation; text NOT read
+% `verifynote` records anything taken from memory or a secondary source rather than the page itself.
+
+% ---------------------------------------------------------------- format
+@misc{perspectivetemplate,
+  author = {Simmons, Von and {Claude Opus 5.5}},
+  title = {The Open Perspective: a template},
+  year = {2026},
+  url = {https://github.com/CorelliaLab/slugbot/blob/main/PERSPECTIVE_TEMPLATE.md},
+  readstatus = {full}
+}
+
+% ---------------------------------------------------------------- adaptive control
+@article{anderson2005,
+  author = {Anderson, Brian D. O.},
+  title = {Failures of adaptive control theory and their resolution},
+  journal = {Communications in Information and Systems},
+  volume = {5},
+  number = {1},
+  pages = {1--20},
+  year = {2005},
+  url = {https://projecteuclid.org/euclid.cis/1149698471},
+  readstatus = {full}
+}
+
+@techreport{rohrs1983,
+  author = {Rohrs, Charles E. and Valavani, Lena and Athans, Michael and Stein, Gunter},
+  title = {Robustness of Continuous-Time Adaptive Control Algorithms in the Presence of Unmodeled Dynamics},
+  institution = {MIT Laboratory for Information and Decision Systems},
+  number = {LIDS-P-1302},
+  year = {1983},
+  url = {https://dspace.mit.edu/handle/1721.1/2861},
+  readstatus = {full},
+  verifynote = {Journal version: IEEE Trans. Automatic Control 30 (1985) 881-889, as cited by Anderson 2005; we read the report.}
+}
+
+@article{dydek2010,
+  author = {Dydek, Zachary T. and Annaswamy, Anuradha M. and Lavretsky, Eugene},
+  title = {Adaptive Control and the {NASA} {X-15-3} Flight Revisited},
+  journal = {IEEE Control Systems Magazine},
+  volume = {30},
+  number = {3},
+  pages = {32--48},
+  year = {2010},
+  doi = {10.1109/MCS.2010.936292},
+  readstatus = {abstract}
+}
+
+@misc{astrom2020slides,
+  author = {{\AA}str{\"o}m, Karl Johan},
+  title = {Adaptive Control (lecture slides, Control Systems Synthesis course)},
+  year = {2020},
+  howpublished = {Department of Automatic Control, Lund University, October 23, 2020},
+  url = {https://www.control.lth.se/fileadmin/control/Education/DoctorateProgram/ControlSystemsSynthesis/2020/AdaptiveControleight.pdf},
+  readstatus = {full}
+}
+
+@article{oconnell2022,
+  author = {O'Connell, Michael and Shi, Guanya and Shi, Xichen and Azizzadenesheli, Kamyar and Anandkumar, Anima and Yue, Yisong and Chung, Soon-Jo},
+  title = {Neural-Fly enables rapid learning for agile flight in strong winds},
+  journal = {Science Robotics},
+  volume = {7},
+  number = {66},
+  pages = {eabm6597},
+  year = {2022},
+  doi = {10.1126/scirobotics.abm6597},
+  readstatus = {partial}
+}
+
+@inproceedings{kumar2021rma,
+  author = {Kumar, Ashish and Fu, Zipeng and Pathak, Deepak and Malik, Jitendra},
+  title = {{RMA}: Rapid Motor Adaptation for Legged Robots},
+  booktitle = {Robotics: Science and Systems XVII},
+  year = {2021},
+  url = {https://www.roboticsproceedings.org/rss17/p011.html},
+  readstatus = {full},
+  verifynote = {Main text read on arXiv:2107.04034; RSS venue from the proceedings page title in search results, page not opened.}
+}
+
+@inproceedings{nagabandi2019,
+  author = {Nagabandi, Anusha and Clavera, Ignasi and Liu, Simin and Fearing, Ronald S. and Abbeel, Pieter and Levine, Sergey and Finn, Chelsea},
+  title = {Learning to Adapt in Dynamic, Real-World Environments through Meta-Reinforcement Learning},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2019},
+  url = {https://arxiv.org/abs/1803.11347},
+  readstatus = {partial}
+}
+
+@article{cully2015,
+  author = {Cully, Antoine and Clune, Jeff and Tarapore, Danesh and Mouret, Jean-Baptiste},
+  title = {Robots that can adapt like animals},
+  journal = {Nature},
+  volume = {521},
+  number = {7553},
+  pages = {503--507},
+  year = {2015},
+  doi = {10.1038/nature14422},
+  readstatus = {full},
+  verifynote = {Main text read on arXiv:1407.3501; volume/issue from RePEc record; page range from memory.}
+}
+
+% ---------------------------------------------------------------- dynamical systems, fields, bodies
+@article{amari1977,
+  author = {Amari, Shun-ichi},
+  title = {Dynamics of pattern formation in lateral-inhibition type neural fields},
+  journal = {Biological Cybernetics},
+  volume = {27},
+  number = {2},
+  pages = {77--87},
+  year = {1977},
+  doi = {10.1007/BF00337259},
+  readstatus = {full},
+  verifynote = {Issue number from memory; DOI from the doi.org link in search results.}
+}
+
+@article{sandamirskaya2013,
+  author = {Sandamirskaya, Yulia},
+  title = {Dynamic neural fields as a step toward cognitive neuromorphic architectures},
+  journal = {Frontiers in Neuroscience},
+  volume = {7},
+  pages = {276},
+  year = {2014},
+  doi = {10.3389/fnins.2013.00276},
+  readstatus = {partial}
+}
+
+@article{sandamirskaya2010,
+  author = {Sandamirskaya, Yulia and Sch{\"o}ner, Gregor},
+  title = {An embodied account of serial order: How instabilities drive sequence generation},
+  journal = {Neural Networks},
+  volume = {23},
+  number = {10},
+  pages = {1164--1179},
+  year = {2010},
+  doi = {10.1016/j.neunet.2010.07.012},
+  readstatus = {partial},
+  verifynote = {Read for the companion skill-chaining perspective (December 3, 2026), not re-read here.}
+}
+
+@article{tekulve2019,
+  author = {Tek{\"u}lve, Jan and Fois, Adrien and Sandamirskaya, Yulia and Sch{\"o}ner, Gregor},
+  title = {Autonomous Sequence Generation for a Neural Dynamic Robot: Scene Perception, Serial Order, and Object-Oriented Movement},
+  journal = {Frontiers in Neurorobotics},
+  volume = {13},
+  pages = {95},
+  year = {2019},
+  doi = {10.3389/fnbot.2019.00095},
+  readstatus = {partial}
+}
+
+@inproceedings{richter2012,
+  author = {Richter, Mathis and Sandamirskaya, Yulia and Sch{\"o}ner, Gregor},
+  title = {A robotic architecture for action selection and behavioral organization inspired by human cognition},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages = {2457--2464},
+  year = {2012},
+  url = {https://www.ini.rub.de/upload/file/1470692848_2e624764c35d318fcba0/RichterEtAl2012.pdf},
+  readstatus = {full},
+  verifynote = {Venue and pages from the reference list of Kazerounian et al.; the PDF has no venue header.}
+}
+
+@misc{kazerounian2012,
+  author = {Kazerounian, Sohrob and Luciw, Matthew and Richter, Mathis and Sandamirskaya, Yulia},
+  title = {Autonomous Reinforcement of Behavioral Sequences in Neural Dynamics},
+  year = {2012},
+  howpublished = {arXiv:1210.3569},
+  url = {https://arxiv.org/abs/1210.3569},
+  readstatus = {full}
+}
+
+@article{hauser2011,
+  author = {Hauser, Helmut and Ijspeert, Auke J. and F{\"u}chslin, Rudolf M. and Pfeifer, Rolf and Maass, Wolfgang},
+  title = {Towards a theoretical foundation for morphological computation with compliant bodies},
+  journal = {Biological Cybernetics},
+  volume = {105},
+  pages = {355--370},
+  year = {2011},
+  doi = {10.1007/s00422-012-0471-0},
+  readstatus = {partial}
+}
+
+@article{muller2017,
+  author = {M{\"u}ller, Vincent C. and Hoffmann, Matej},
+  title = {What Is Morphological Computation? On How the Body Contributes to Cognition and Control},
+  journal = {Artificial Life},
+  volume = {23},
+  number = {1},
+  pages = {1--24},
+  year = {2017},
+  doi = {10.1162/ARTL_a_00219},
+  readstatus = {partial}
+}
+
+@article{nakajima2014,
+  author = {Nakajima, Kohei and Li, Tao and Hauser, Helmut and Pfeifer, Rolf},
+  title = {Exploiting short-term memory in soft body dynamics as a computational resource},
+  journal = {Journal of the Royal Society Interface},
+  volume = {11},
+  number = {100},
+  pages = {20140437},
+  year = {2014},
+  doi = {10.1098/rsif.2014.0437},
+  readstatus = {partial},
+  verifynote = {Text read on arXiv:1406.4929; journal, volume and article number from memory; DOI confirmed registered at doi.org.}
+}
+
+% ---------------------------------------------------------------- plastic weights and continual learning
+@article{floreano2000,
+  author = {Floreano, Dario and Urzelai, Joseba},
+  title = {Evolutionary robots with on-line self-organization and behavioral fitness},
+  journal = {Neural Networks},
+  volume = {13},
+  number = {4--5},
+  pages = {431--443},
+  year = {2000},
+  doi = {10.1016/S0893-6080(00)00032-0},
+  readstatus = {metadata},
+  verifynote = {We read in full the short AROB 2000 companion ("Evolutionary on-line self-organization of autonomous robots", EPFL Infoscience 63909) and cite this journal version for the same method; volume/pages from memory.}
+}
+
+@article{soltoggio2018,
+  author = {Soltoggio, Andrea and Stanley, Kenneth O. and Risi, Sebastian},
+  title = {Born to learn: The inspiration, progress, and future of evolved plastic artificial neural networks},
+  journal = {Neural Networks},
+  volume = {108},
+  pages = {48--67},
+  year = {2018},
+  doi = {10.1016/j.neunet.2018.07.013},
+  readstatus = {partial},
+  verifynote = {Volume/pages from two citing papers; DOI from memory, confirmed registered at doi.org.}
+}
+
+@inproceedings{miconi2018,
+  author = {Miconi, Thomas and Clune, Jeff and Stanley, Kenneth O.},
+  title = {Differentiable plasticity: training plastic neural networks with backpropagation},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  year = {2018},
+  url = {https://arxiv.org/abs/1804.02464},
+  readstatus = {abstract}
+}
+
+@inproceedings{miconi2019,
+  author = {Miconi, Thomas and Rawal, Aditya and Clune, Jeff and Stanley, Kenneth O.},
+  title = {Backpropamine: training self-modifying neural networks with differentiable neuromodulated plasticity},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2019},
+  url = {https://arxiv.org/abs/2002.10585},
+  readstatus = {partial}
+}
+
+@inproceedings{najarro2020,
+  author = {Najarro, Elias and Risi, Sebastian},
+  title = {Meta-Learning through {Hebbian} Plasticity in Random Networks},
+  booktitle = {Advances in Neural Information Processing Systems 33 (NeurIPS)},
+  year = {2020},
+  url = {https://arxiv.org/abs/2007.02686},
+  readstatus = {partial},
+  verifynote = {Venue from the NeurIPS 2020 virtual-site page in search results and a citing paper.}
+}
+
+@misc{leung2025,
+  author = {Leung, Binggwong and Haomachai, Worasuchad and Pedersen, Joachim Winther and Risi, Sebastian and Manoonpong, Poramate},
+  title = {Bio-Inspired Plastic Neural Networks for Zero-Shot Out-of-Distribution Generalization in Complex Animal-Inspired Robots},
+  year = {2025},
+  howpublished = {arXiv:2503.12406},
+  url = {https://arxiv.org/abs/2503.12406},
+  readstatus = {full}
+}
+
+@article{kirkpatrick2017,
+  author = {Kirkpatrick, James and Pascanu, Razvan and Rabinowitz, Neil and Veness, Joel and Desjardins, Guillaume and others},
+  title = {Overcoming catastrophic forgetting in neural networks},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume = {114},
+  number = {13},
+  pages = {3521--3526},
+  year = {2017},
+  doi = {10.1073/pnas.1611835114},
+  readstatus = {abstract},
+  verifynote = {Volume/issue/pages from the NASA ADS bibcode in search results (2017PNAS..114.3521K) and memory.}
+}
+
+@article{dohare2024,
+  author = {Dohare, Shibhansh and Hernandez-Garcia, J. Fernando and Lan, Qingfeng and Rahman, Parash and Mahmood, A. Rupam and Sutton, Richard S.},
+  title = {Loss of plasticity in deep continual learning},
+  journal = {Nature},
+  volume = {632},
+  number = {8026},
+  pages = {768--774},
+  year = {2024},
+  doi = {10.1038/s41586-024-07711-7},
+  readstatus = {partial},
+  verifynote = {We read the arXiv v3 preprint (2306.13812, "Maintaining Plasticity in Deep Continual Learning", 5 authors); Nature volume/issue/DOI from the RePEc record; pages and the sixth author from memory.}
+}
+
+@article{kudithipudi2022,
+  author = {Kudithipudi, Dhireesha and Aguilar-Simon, Mario and Babb, Jonathan and Bazhenov, Maxim and Blackiston, Douglas and others},
+  title = {Biological underpinnings for lifelong learning machines},
+  journal = {Nature Machine Intelligence},
+  volume = {4},
+  pages = {196--210},
+  year = {2022},
+  doi = {10.1038/s42256-022-00452-0},
+  readstatus = {partial}
+}
+
+@article{lesort2020,
+  author = {Lesort, Timoth{\'e}e and Lomonaco, Vincenzo and Stoian, Andrei and Maltoni, Davide and Filliat, David and D{\'i}az-Rodr{\'i}guez, Natalia},
+  title = {Continual learning for robotics: Definition, framework, learning strategies, opportunities and challenges},
+  journal = {Information Fusion},
+  volume = {58},
+  pages = {52--68},
+  year = {2020},
+  doi = {10.1016/j.inffus.2019.12.004},
+  readstatus = {partial},
+  verifynote = {Text read on arXiv:1907.00182; journal volume/pages from memory; DOI confirmed registered at doi.org.}
+}
+
+@article{kumaran2016,
+  author = {Kumaran, Dharshan and Hassabis, Demis and McClelland, James L.},
+  title = {What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated},
+  journal = {Trends in Cognitive Sciences},
+  volume = {20},
+  number = {7},
+  pages = {512--534},
+  year = {2016},
+  doi = {10.1016/j.tics.2016.05.004},
+  readstatus = {partial},
+  verifynote = {Issue number from memory.}
+}
+
+@article{grossberg2013,
+  author = {Grossberg, Stephen},
+  title = {Adaptive Resonance Theory},
+  journal = {Scholarpedia},
+  volume = {8},
+  number = {5},
+  pages = {1569},
+  year = {2013},
+  doi = {10.4249/scholarpedia.1569},
+  readstatus = {partial}
+}
+
+% ---------------------------------------------------------------- emotion, affect, neuromodulation
+@article{doya2002,
+  author = {Doya, Kenji},
+  title = {Metalearning and neuromodulation},
+  journal = {Neural Networks},
+  volume = {15},
+  number = {4--6},
+  pages = {495--506},
+  year = {2002},
+  doi = {10.1016/S0893-6080(02)00044-8},
+  readstatus = {metadata},
+  verifynote = {Crossref metadata confirmed; the neuromodulator-to-metaparameter mapping is taken from secondary sources (Wikipedia "Metalearning (neuroscience)"; Lee et al. 2024), not from Doya's text.}
+}
+
+@misc{lee2024neuromod,
+  author = {Lee, Sebastian and Liebana, Samuel and Clopath, Claudia and Dabney, Will},
+  title = {Lifelong Reinforcement Learning via Neuromodulation},
+  year = {2024},
+  howpublished = {arXiv:2408.08446},
+  url = {https://arxiv.org/abs/2408.08446},
+  readstatus = {partial}
+}
+
+@article{moerland2018,
+  author = {Moerland, Thomas M. and Broekens, Joost and Jonker, Catholijn M.},
+  title = {Emotion in reinforcement learning agents and robots: a survey},
+  journal = {Machine Learning},
+  volume = {107},
+  pages = {443--480},
+  year = {2018},
+  doi = {10.1007/s10994-017-5666-0},
+  readstatus = {partial},
+  verifynote = {Text read on arXiv:1705.05172 (first ~36\%); volume/pages from the reference list of Man and Damasio 2019; DOI from Springer links in search results.}
+}
+
+@article{mandamasio2019,
+  author = {Man, Kingson and Damasio, Antonio},
+  title = {Homeostasis and soft robotics in the design of feeling machines},
+  journal = {Nature Machine Intelligence},
+  volume = {1},
+  pages = {446--452},
+  year = {2019},
+  doi = {10.1038/s42256-019-0103-7},
+  readstatus = {abstract}
+}
+
+@article{canamero2019,
+  author = {Ca{\~n}amero, Lola},
+  title = {Embodied Robot Models for Interdisciplinary Emotion Research},
+  journal = {IEEE Transactions on Affective Computing},
+  year = {2019},
+  doi = {10.1109/TAFFC.2019.2908162},
+  url = {https://uhra.herts.ac.uk/id/eprint/7725/},
+  readstatus = {partial},
+  verifynote = {Read the accepted manuscript (CC BY 4.0, University of Hertfordshire repository); DOI and 2019 online date from the repository record; volume/issue/pages not confirmed.}
+}
+
+@article{lewis2016,
+  author = {Lewis, Matthew and Ca{\~n}amero, Lola},
+  title = {Hedonic quality or reward? {A} study of basic pleasure in homeostasis and decision making of a motivated autonomous robot},
+  journal = {Adaptive Behavior},
+  volume = {24},
+  number = {5},
+  pages = {267--291},
+  year = {2016},
+  doi = {10.1177/1059712316666331},
+  readstatus = {partial},
+  verifynote = {DOI from the PDF header; the repository page lists a different DOI; the header DOI is registered at doi.org and resolves to SAGE.}
+}
+
+@article{krichmar2013,
+  author = {Krichmar, Jeffrey L. and R{\"o}hrbein, Florian},
+  title = {Value and reward based learning in neurorobots},
+  journal = {Frontiers in Neurorobotics},
+  volume = {7},
+  pages = {13},
+  year = {2013},
+  doi = {10.3389/fnbot.2013.00013},
+  readstatus = {full},
+  verifynote = {Editorial overview; volume and article number inferred from the DOI.}
+}
+
+@misc{savery2020,
+  author = {Savery, Richard and Weinberg, Gil},
+  title = {A Survey of Robotics and Emotion: Classifications and Models of Emotional Interaction},
+  year = {2020},
+  howpublished = {arXiv:2007.14838},
+  url = {https://arxiv.org/abs/2007.14838},
+  readstatus = {full}
+}
+
+% ---------------------------------------------------------------- robot foundation / large behavior models
+@misc{tri2025lbm,
+  author = {{TRI LBM Team} and Barreiros, Jose and others and Tedrake, Russ},
+  title = {A Careful Examination of Large Behavior Models for Multitask Dexterous Manipulation},
+  year = {2025},
+  howpublished = {arXiv:2507.05331; project page lists Science Robotics, 2026},
+  url = {https://arxiv.org/abs/2507.05331},
+  readstatus = {partial},
+  verifynote = {About 42\% of the arXiv HTML read verbatim (abstract, Secs 1-3.1) plus the full project page; the journal version was not opened.}
+}
+
+@misc{pi2025star,
+  author = {{Physical Intelligence} and Amin, Ali and others},
+  title = {$\pi^{*}_{0.6}$: a {VLA} That Learns From Experience},
+  year = {2025},
+  howpublished = {arXiv:2511.14759},
+  url = {https://arxiv.org/abs/2511.14759},
+  readstatus = {partial}
+}
+
+@misc{gemini2025robotics,
+  author = {{Gemini Robotics Team} and Abeyruwan, Saminda and others},
+  title = {Gemini Robotics: Bringing {AI} into the Physical World},
+  year = {2025},
+  howpublished = {arXiv:2503.20020},
+  url = {https://arxiv.org/abs/2503.20020},
+  readstatus = {partial}
+}
+
+@misc{liu2026resistant,
+  author = {Liu, Huihan and Kim, Changyeon and Liu, Bo and Liu, Minghuan and Zhu, Yuke},
+  title = {Pretrained Vision-Language-Action Models are Surprisingly Resistant to Forgetting in Continual Learning},
+  year = {2026},
+  howpublished = {arXiv:2603.03818},
+  url = {https://arxiv.org/abs/2603.03818},
+  readstatus = {partial}
+}
+
+@misc{zhu2026realcl,
+  author = {Zhu, Jiarun and Hong, Yijun and Sun, Xiaoquan and Xu, Zetian and He, Qijun and others},
+  title = {Can Vision-Language-Action Models Learn from Real-World Data Continually without Forgetting?},
+  year = {2026},
+  howpublished = {arXiv:2605.26820},
+  url = {https://arxiv.org/abs/2605.26820},
+  readstatus = {partial}
+}
+
+@misc{zeng2026crlvla,
+  author = {Zeng, Qixin and others},
+  title = {{CRL-VLA}: Continual Vision-Language-Action Learning},
+  year = {2026},
+  howpublished = {arXiv:2602.03445},
+  url = {https://arxiv.org/abs/2602.03445},
+  readstatus = {partial}
+}

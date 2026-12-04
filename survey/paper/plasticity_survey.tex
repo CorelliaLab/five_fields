@@ -1,0 +1,188 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=6.5in,textheight=9.3in,top=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{color}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+\setlength{\parskip}{2pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.6ex \@plus -.5ex \@minus -.2ex}{0.8ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.2ex \@plus -.4ex \@minus -.2ex}{0.5ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{4pt}
+\setlength{\bibsep}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize Perspective, December 4, 2026. Code and source: \url{https://github.com/CorelliaLab/five_fields} (folder \texttt{survey}). Paper CC BY 4.0; code (reference checker) MIT.}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO(author): #1]}}
+\newcommand{\q}[1]{``#1''}
+
+\title{\vspace{-0.5in}\textbf{Plastic Robots:\\ Five Fields That Let a Robot Change Itself,\\ and the One Question None of Them Has Settled}}
+\author{%
+  Von Simmons\thanks{Independent researcher. Contact: open an issue at \url{https://github.com/CorelliaLab/five_fields/issues}.}
+  \qquad
+  Claude Opus 5.5\thanks{Anthropic. AI collaborator: literature search, reference verification, reference checker, drafting; low reasoning effort (the setting for this session), with web-reading helper agents of the same model.}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{first}
+\vspace{-0.3in}
+
+\begin{abstract}
+\noindent
+Robots that keep working after the world changes need some part of themselves to change too. Five research communities have tried to supply that part: adaptive control, dynamical-systems memory (neural fields and bodies used as reservoirs), neural networks with plastic weights, computational emotion and neuromodulation, and large robot behavior models. They rarely cite each other. We checked 43 sources across the five (11 read in full, 26 in part, 4 at abstract level, 2 by metadata only) and collected what each field claims, what it reports as a dead end and why, and what its authors say is missing. The fields converge on three things. Every working system splits plasticity into a slow, expensive outer process that builds a prior and a fast, cheap inner process that moves within it. Every field has met the same instability in its own words: parameter drift and bursting, Hebbian weight divergence, catastrophic forgetting, loss of plasticity. And the unsolved part is almost never \emph{how} to change but \emph{when} and \emph{from what signal}. Adaptive control has stability proofs but needs excitation; Hebbian and neuromodulated networks change online but are rarely tested on hardware; emotion models propose the gating signal but almost never compare against a baseline; behavior models adapt from a fraction of the data but learn after deployment only in human-supervised batches. We propose a layered direction, in which a pretrained prior, a certified fast adapter, a state-level memory and an internal gating signal each do one job, and a one-robot protocol with kill criteria to test whether any layer beyond replay and fine-tuning earns its place. This is a perspective, not a result.
+\end{abstract}
+
+\section{Introduction}
+
+This is the second Open Perspective~\cite{perspectivetemplate} in a series by the human author (Von Simmons), written with an AI collaborator. The first asked a narrow question, whether a dynamical skill memory could re-wire which skill follows which online \todo{cite the companion perspective once it has a URL}; it found the parts well described and the combination close to existing neural-dynamics robotics. That raised a broader question, which is this paper's: \textbf{across the fields that have tried to make robots change themselves, what was learned, what failed and why, and what did people say was missing?}
+
+We use \emph{plasticity} loosely: any lasting change in a robot's controller, made while or between uses, that alters later behavior. Four questions sort every approach: \emph{what changes} (parameters, a latent context, a persistent activation state, weights, a dataset), \emph{on what timescale}, \emph{driven by which signal} (tracking error, prediction error, reward, a demonstration, a correction, an internal deficit), and \emph{what protects what was there before}.
+
+The five fields were chosen by Von Simmons before the search. Following the template, our contributions are artifacts: a cross-field comparison (Table~\ref{tab:fields}); a ledger of stated claims, dead ends and named missing ingredients, each tied to a source and, where possible, quoted (Table~\ref{tab:ledger}); a \texttt{refs.bib} where every entry records how much of it we read; a deterministic reference checker; an audit with search terms; and one proposed protocol. We quote short phrases where the wording matters, so that a reader can check them; everything else is our paraphrase.
+
+\section{Here are some related works that might spark your imagination}
+
+\subsection{Adaptive control: proofs first, then the price of the proofs}
+Adaptive control changes a handful of controller parameters online from a tracking or prediction error, usually against a reference model. Its history is the clearest record of a dead end and its repair. Early adaptive flight control was, in \AA str\"om's words, a \q{brave era: Develop an idea, hack a system and fly it!}, ending with the X-15 crash of 1967~\cite{astrom2020slides}; a later re-analysis of the X-15-3's MH-96 controller argues that its interplay with the aircraft dynamics \q{might have led to the instability and resulting crash}~\cite{dydek2010}. Anderson's retrospective says performance of the early gradient (MIT-rule) schemes \q{turned out to be unpredictable}~\cite{anderson2005}. Lyapunov-based designs then gave stability proofs, and Rohrs and colleagues showed why the proofs were not enough: because \q{there are always unmodeled dynamics at sufficiently high frequencies}, parameters \q{will drift and cause instability no matter how small the disturbance}, so the algorithms of the day \q{cannot be used with confidence in practical designs}~\cite{rohrs1983}. Anderson names the second structural failure: with a constant set-point the input is not persistently exciting, so \q{set-point control and adaptation are incompatible} and the loop can burst~\cite{anderson2005}. The missing ingredient this field names is therefore not a better update law but \emph{excitation and robustness}; Anderson's remedies include safe adaptive control and multiple-model switching~\cite{anderson2005}.
+
+Learning-based work now borrows this structure. Neural-Fly learns a wind-invariant representation offline from 12 minutes of flight data and adapts only a small linear layer online, reporting 42\% lower tracking error than an $\mathcal{L}_1$ adaptive controller; the authors note that classical adaptive methods \q{only guarantee exponential stability when the desired trajectory is persistently exciting}~\cite{oconnell2022}. RMA trains in simulation a base policy and an adaptation module that infers a latent environment code from recent proprioception, adapting \q{in fractions of a second}; its authors argue that collecting even 3--5 minutes of walking data to adapt on hardware \q{may be practically infeasible}, and name exteroception as the missing input~\cite{kumar2021rma}. Meta-learned dynamics priors adapt a real legged millirobot online, at the cost of about 30 minutes of data per training terrain~\cite{nagabandi2019}. Cully et al.'s hexapod recovers from damage in about a minute and eight trials, but only because a map of high-performing behaviors was precomputed by \q{simulating millions of behaviors} over roughly two weeks; Bayesian optimization in the raw parameter space \q{does not find working controllers}~\cite{cully2015}.
+
+\subsection{Dynamical systems: memory as state, fields and bodies}
+In dynamic field theory (DFT), building on Amari's analysis of lateral-inhibition neural fields~\cite{amari1977}, memory is first of all a stable activation state, and learning is a slow \emph{memory trace} that biases future activation. Sandamirskaya presents fields as a route by which \q{adaptation, and learning emerge from neuronal dynamics}, and lists learning as an open question alongside representational power and movement generation~\cite{sandamirskaya2013}. Robots built this way sequence behaviors through a condition of satisfaction~\cite{sandamirskaya2010} and learn serial order online with \q{a dynamic version of the Hebbian learning rule}~\cite{tekulve2019}; Richter et al.\ argue that alternatives which make \q{a new decision at every time step} are limited because they lack stability~\cite{richter2012}. The field is candid about its gap: \q{While it is impressive what has been accomplished using the memory trace alone, it is insufficient}, and \q{DFT has not yet integrated general learning from reward}; their reinforcement-learning fix needed many simulated steps~\cite{kazerounian2012}.
+
+Morphological and physical reservoir computing makes the body itself the dynamical memory. Hauser et al.\ show that a compliant body can reduce control to \q{learning some static, linear weights}, though their theory \q{does not provide bounds} on the required system~\cite{hauser2011}. Nakajima et al.\ show that in a soft robotic arm \q{soft body dynamics have a short-term memory and can serve as a computational resource}, with memory capacity about half that of the best echo-state network and \q{gradual fading} of memory, and only the readout learned~\cite{nakajima2014}. M\"uller and Hoffmann's critique is the field's sharpest claim: the body's contribution is \q{rarely computational} \q{in any useful sense of the word}, reservoir computing being the exception~\cite{muller2017}. For plasticity the lesson is that in both lines \emph{the substrate holds the state and a thin readout or trace does the learning}.
+
+\subsection{Plastic weights: Hebbian, neuromodulated, evolved, and continual}
+Here the weights themselves keep changing during behavior. Floreano and Urzelai evolved the parameters of Hebbian rules rather than weights, so that controllers start from random synapses in every new individual and self-organize; evolved adaptive controllers were \q{capable of quickly generating stable behaviors from randomly initialized synaptic strengths}~\cite{floreano2000}. Najarro and Risi revived this with large networks: a simulated quadruped with only evolved Hebbian rules walked on an unseen damaged morphology where a static-weight network failed, but did worse than the static network on the morphologies it had seen, with \q{high variance}, and the authors conclude the agent \q{would need to be trained on a diverse set of morphologies with randomized damages}~\cite{najarro2020}. Leung et al.\ took Hebbian networks to real beetle- and gecko-like robots and report zero-shot generalization to damage and rough terrain, while naming the classic failure, that Hebbian learning \q{can lead to weight divergence, resulting in network instability}~\cite{leung2025}. Differentiable plasticity made the plasticity coefficients trainable by gradient descent~\cite{miconi2018}; Backpropamine added a learned neuromodulatory signal, with gains that were real but modest on language modeling, and named \q{the inherent interference between the unsupervised component of Hebbian learning and reward-based modifications} as a pitfall and multiple neuromodulators as the next step~\cite{miconi2019}. The field's own review says \q{the reasons for the slow progress are not completely understood}, pointing to the cost of searching for learning rules and the forgetting caused by always-on plasticity~\cite{soltoggio2018}.
+
+Continual learning studies the same dilemma from the deep-learning side. Elastic weight consolidation protects old tasks \q{by selectively slowing down learning on the weights important for those tasks}~\cite{kirkpatrick2017}. Dohare et al.\ show the opposite failure: networks trained for long enough \q{lose their ability to learn on new examples}, a \emph{loss of plasticity} they trace to dead units and growing weights, which Adam and dropout made worse and which L2 regularization with perturbation, or continual selective re-initialization of units, eased~\cite{dohare2024}. A broad lifelong-learning perspective lists six features no system yet combines and stresses that forgetting \q{is not an issue of insufficient memory, but rather one of rewriting memory areas}~\cite{kudithipudi2022}. For robots specifically, Lesort et al.\ note that most continual-learning work runs \q{in simulation or with static datasets}~\cite{lesort2020}. Complementary-learning-systems theory gives the oldest named remedy, a fast store for specifics and a slow store for structure, linked by replay, and leaves open which memories to replay~\cite{kumaran2016}; Grossberg's adaptive resonance theory names the \emph{stability--plasticity dilemma} itself and adds a useful twist: \q{catastrophic forgetting is a good property during spatial and motor learning}~\cite{grossberg2013}.
+
+\subsection{Emotion, affect and neuromodulation: the proposed gate}
+This field rarely calls itself a plasticity field, but its central proposal is a signal that decides \emph{when and how strongly} to learn and act. Doya's hypothesis, as summarized by later work, maps neuromodulators to meta-parameters of reinforcement learning: dopamine to the reward-prediction error, serotonin to the time horizon, noradrenaline to exploration, acetylcholine to the learning rate~\cite{doya2002,lee2024neuromod}; a recent framework builds on it but tests it only in a tabular bandit and calls the mapping \q{potentially overly simplistic}~\cite{lee2024neuromod}. Moerland et al.'s survey of emotion in reinforcement-learning agents and robots lists meta-learning among emotion's functions, finds \q{the literature of emotion as a teaching signal is limited}, and that \q{there is no framework connecting the variety of models}~\cite{moerland2018}. Ca\~namero argues that \q{neuromodulation provides a useful framework} for what emotions do, cites robot work using it for \q{increasing the plasticity and flexibility of the robot controller}, and warns that \q{functional models remain underspecified}~\cite{canamero2019}; in her group's homeostatic robots, pleasure modulates perception and action selection rather than learning~\cite{lewis2016}. Krichmar and R\"ohrbein note that value \q{need not be reward-based} (curiosity, novelty and harm also carry it) and name credit assignment as the shared problem~\cite{krichmar2013}. Man and Damasio name a missing ingredient for all of robotics: machines that achieve goals leave open \q{whose goals?}, and homeostasis in a vulnerable body \q{might also acquire a source of motivation}~\cite{mandamasio2019}. The evaluation record is the field's weakness: a survey of emotion models in robotics found \q{only one paper that compared their emotional model with a baseline system}, that a more complex model \q{did not necessarily lead to better results}, and an \q{absence of longterm studies}~\cite{savery2020}.
+
+\subsection{Large behavior models and VLAs: plasticity moved to the data}
+Robot foundation models move plasticity out of the robot and into the data pipeline. TRI's careful examination of large behavior models (LBMs), pretrained on about 1,700 hours across 500+ tasks, reports that pretraining lets new tasks be learned with \q{3--5$\times$ less data}, yet without fine-tuning it did not consistently beat single-task training, and finetuned LBMs beat single-task policies under distribution shift in 2 of 5 real tasks; the authors stress that \q{subtle design choices like data normalization can have large effects} and list catastrophic forgetting among problems that \q{remain open}~\cite{tri2025lbm}. Gemini Robotics adapts to new short-horizon tasks from \q{as few as 100 demonstrations} and shows in-context learning from 10~\cite{gemini2025robotics}. $\pi^*_{0.6}$ is the closest this field comes to learning from its own use: it trains on deployment data with corrections and value-conditioned updates, iterated in batches, and its authors concede that corrections \q{are unlikely to fix all issues}~\cite{pi2025star}. On forgetting, the evidence is new and mixed: one study finds pretrained VLAs \q{surprisingly resistant} and simple replay of about 2\% of data sometimes enough~\cite{liu2026resistant}; a real-robot study finds naive sequential fine-tuning \q{leads to severe catastrophic forgetting} and that simulated benchmarks \q{lack the heterogeneity found in physical deployments}~\cite{zhu2026realcl}; a third calls the stability--plasticity balance \q{a formidable challenge}~\cite{zeng2026crlvla}.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{The five fields side by side, as found in the sources we read. ``Fast'' and ``slow'' refer to the two timescales every working system uses.}
+\label{tab:fields}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\hline
+ & \textbf{Adaptive control} & \textbf{Fields \& bodies} & \textbf{Plastic weights} & \textbf{Emotion / neuromod.} & \textbf{LBMs / VLAs} \\
+\hline
+What changes fast & a few parameters or a latent code~\cite{anderson2005,kumar2021rma,oconnell2022} & activation state; memory trace~\cite{sandamirskaya2013,tekulve2019} & weights, via rules~\cite{najarro2020,leung2025} & gains, learning rate, salience~\cite{doya2002,canamero2019} & context (prompt, demos) at best~\cite{gemini2025robotics} \\
+What changes slowly & offline representation, sim training~\cite{oconnell2022,kumar2021rma} & readout weights; body design~\cite{hauser2011,nakajima2014} & the rules themselves (evolution, meta-learning)~\cite{floreano2000,miconi2019} & usually hand-designed & all weights, by fine-tuning~\cite{tri2025lbm,pi2025star} \\
+Teaching signal & tracking / prediction error & coincidence (Hebbian); condition of satisfaction; reward (rare)~\cite{kazerounian2012} & none online (Hebbian) or a learned modulator & internal deficit, novelty, reward~\cite{krichmar2013,lewis2016} & demonstrations, human corrections, values~\cite{pi2025star} \\
+What protects old skill & nothing; old parameters are overwritten by design & attractor stability; slow traces & little; EWC, replay~\cite{kirkpatrick2017} & not addressed & frozen checkpoints; replay~\cite{liu2026resistant} \\
+Best robot evidence & quadrotor in 12\,m/s wind; quadruped on new terrain & arm and camera learn serial order & real legged robots with damage~\cite{leung2025} & homeostatic mobile robots & dexterous bimanual tasks \\
+Named dead end & MIT rule; drift, bursting~\cite{rohrs1983,anderson2005} & memory trace alone insufficient~\cite{kazerounian2012} & weight divergence; slow progress~\cite{leung2025,soltoggio2018} & no baselines; no framework~\cite{savery2020,moerland2018} & normalization; forgetting in sequential fine-tuning~\cite{tri2025lbm,zhu2026realcl} \\
+Named missing ingredient & excitation; robustness to unmodeled dynamics & learning from reward & diverse training; neuromodulation & the agent's own goals~\cite{mandamasio2019} & learning from own experience~\cite{pi2025star} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Ledger of stated claims (C), dead ends with stated reasons (D) and named missing ingredients (M). Short phrases are quoted from the source; the rest is our paraphrase. Read status of each source is in \texttt{refs.bib}.}
+\label{tab:ledger}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.35cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X}
+\hline
+ & \textbf{Source} & \textbf{Statement (and stated reason)} \\
+\hline
+D & Rohrs et al.~\cite{rohrs1983} & Adaptive algorithms \q{cannot be used with confidence in practical designs}; reason: unmodeled high-frequency dynamics and disturbances make parameters drift. \\
+D & Anderson~\cite{anderson2005} & \q{Set-point control and adaptation are incompatible}; reason: a constant input is not persistently exciting, so estimates wander and the loop bursts. \\
+M & Anderson~\cite{anderson2005}; O'Connell et al.~\cite{oconnell2022} & Safe adaptive control, multiple models; stability guarantees that do not need persistent excitation. \\
+D & Cully et al.~\cite{cully2015} & Bayesian optimization in raw parameter space \q{does not find working controllers}; reason: search space too large without a precomputed behavior map. \\
+M & Kumar et al.~\cite{kumar2021rma} & Exteroception: proprioception alone limits what the adapter can infer. \\
+D/M & Kazerounian et al.~\cite{kazerounian2012} & The DFT memory trace alone is \q{insufficient}; reward-driven learning is missing. \\
+C & M\"uller \& Hoffmann~\cite{muller2017} & The body's contribution is \q{rarely computational}, except in reservoir-style uses. \\
+D & Najarro \& Risi~\cite{najarro2020} & Hebbian networks did worse than static ones on seen morphologies, with high variance; possible reasons: learning time, larger parameter space. \\
+D & Leung et al.~\cite{leung2025} & Hebbian learning \q{can lead to weight divergence}; their adaptive gaits are not smooth, by design. \\
+D & Miconi et al.~\cite{miconi2019} & Interference between unsupervised Hebbian change and reward-based change. M: multiple neuromodulatory signals. \\
+D & Soltoggio et al.~\cite{soltoggio2018} & Always-on plasticity causes catastrophic forgetting; searching for learning rules is costly. \\
+D & Dohare et al.~\cite{dohare2024} & Standard deep learning loses plasticity over long task sequences (dead units, growing weights). Remedy they test: selective re-initialization of units (continual backpropagation). \\
+C & Grossberg~\cite{grossberg2013} & Match-based learning solves the stability--plasticity dilemma; forgetting is good for motor maps. \\
+M & Kumaran et al.~\cite{kumaran2016} & Fast and slow learning systems linked by replay; which memories to replay is open. \\
+D & Savery \& Weinberg~\cite{savery2020} & Emotion models are almost never compared with a baseline; more complex models were not better. \\
+M & Moerland et al.~\cite{moerland2018} & A framework connecting emotion models; emotion as a teaching signal is under-studied. \\
+M & Man \& Damasio~\cite{mandamasio2019} & The machine's own goal of self-preservation, via homeostasis. \\
+C & TRI LBM team~\cite{tri2025lbm} & Pretraining cuts task data 3--5$\times$. D: without fine-tuning, no consistent gain; data normalization errors matter. \\
+M & Physical Intelligence~\cite{pi2025star} & Learning from the robot's own deployment experience; corrections alone are not enough. \\
+D & Zhu et al.~\cite{zhu2026realcl} & Naive sequential fine-tuning of a VLA on real data causes severe forgetting; simulated benchmarks hide it. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Commonalities}
+
+\textbf{1. Every system that works splits plasticity in two.} A slow, expensive outer process builds a prior; a fast, cheap inner process moves within it. Neural-Fly learns a representation offline and adapts a linear head online~\cite{oconnell2022}; RMA trains in simulation and infers a latent on the robot~\cite{kumar2021rma}; Cully et al.\ precompute a behavior map for two weeks so that adaptation takes a minute~\cite{cully2015}; evolved or meta-learned Hebbian rules are found offline and act online~\cite{floreano2000,najarro2020,miconi2019}; DFT robots keep stable fields and learn slow traces~\cite{tekulve2019}; LBMs pretrain and then fine-tune~\cite{tri2025lbm}. Complementary-learning-systems theory says the brain does the same~\cite{kumaran2016}. The consequence is shared too: \emph{the fast process can only reach what the slow process covered}. Najarro and Risi ask for diverse damaged morphologies in training~\cite{najarro2020}; Cully et al.'s robot can only pick a behavior that is already in the map~\cite{cully2015}; LBM gains depend on pretraining data~\cite{tri2025lbm}. This matches the first perspective's hunch that current systems interpolate well and extrapolate poorly; here we have direct evidence of it only for robot controllers, not for language models.
+
+\textbf{2. Every field has met the same instability under a different name.} Parameter drift and bursting in adaptive control~\cite{rohrs1983,anderson2005}; weight divergence in Hebbian networks~\cite{leung2025}; catastrophic forgetting in neural networks and VLAs~\cite{kirkpatrick2017,soltoggio2018,zhu2026realcl}; loss of plasticity after long training~\cite{dohare2024}. Grossberg's stability--plasticity dilemma~\cite{grossberg2013} is the common name. Two remedies recur: bound the change (leakage, regularization, EWC, a small adapted head), and keep a second copy (replay, a frozen checkpoint, multiple models).
+
+\textbf{3. The hard part is \emph{when} and \emph{from what}, not \emph{how}.} Update laws are mature in all five fields. What fails is the conditions: adaptive control needs excitation it cannot guarantee~\cite{anderson2005}; Hebbian change interferes with reward signals~\cite{miconi2019}; DFT lacks a reward route~\cite{kazerounian2012}; LBMs learn after deployment only when people supply corrections~\cite{pi2025star}. The emotion and neuromodulation literature is the one field whose central proposal is exactly this missing gate~\cite{doya2002,canamero2019,krichmar2013}, and it is the field with the weakest evaluation~\cite{savery2020}.
+
+\textbf{4. The teaching signal decides what can be learned alone.} Only two signal sources need no outside help: tracking or prediction error (adaptive control, model-based adaptation) and internal deficits (homeostatic robots). Both teach the robot to \emph{keep doing} something, not to do something new. New behavior in every field we read came from an outside source: a reference model chosen by an engineer, a simulator and curriculum, an evolutionary fitness function, demonstrations, or human corrections. That supports V.S.'s earlier hypothesis that specific abilities need an ordered environment, a \q{set designer}; we found no counter-example in robots.
+
+\textbf{5. Evaluation is the shared weak spot.} Few comparisons cross fields; Neural-Fly versus $\mathcal{L}_1$ adaptive control~\cite{oconnell2022} and Leung et al.'s Hebbian versus non-plastic policies~\cite{leung2025} are exceptions. Continual learning is mostly tested in simulation~\cite{lesort2020,zhu2026realcl}, emotion models without baselines~\cite{savery2020}, and LBM results hinge on small real-world task counts~\cite{tri2025lbm}.
+
+\section{Gaps}
+
+\textbf{G1. No system we found learns on hardware, from its own signal, for long, and shows it kept its old skills.} Each field has two or three of these four. Adaptive controllers learn on hardware from their own signal but forget by design. Hebbian robots adapt on hardware but are not tested for retention. LBM continual-learning studies test retention but learn offline from collected demonstrations~\cite{liu2026resistant,zhu2026realcl}.
+\textbf{G2. Guarantees stop at the learned part.} Adaptive control has stability theory; learned adapters inherit it only when the adapted part is linear in the parameters, as in Neural-Fly~\cite{oconnell2022}. Plastic networks and VLAs have none.
+\textbf{G3. The gate has never been tried at scale.} We found no test of a neuromodulatory or affective signal controlling when a large behavior model updates.
+\textbf{G4. State-level memory is ignored by the large-model field.} Fields and bodies hold short-term memory without changing weights~\cite{sandamirskaya2013,nakajima2014}; VLAs use a context window, and we found no comparison between the two.
+
+\section{A direction forward}
+
+The commonalities suggest a division of labour, not a winner. We sketch four layers, each taken from the field that does it best, with one equation for the fast layer:
+\begin{equation}
+\dot{\theta}_f \;=\; g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\theta}_f), \qquad g(t)=\mathrm{sat}\big(h(t),\,\|e\|\big),
+\label{eq:layer}
+\end{equation}
+where $\theta_f$ are fast parameters (a small head, as in Neural-Fly~\cite{oconnell2022}), $\phi$ a feature map from the slow prior, $z$ a persistent state, $e$ a self-generated error, $\Gamma$ a gain, $\sigma$ a leak back to a reference $\bar{\theta}_f$ that bounds drift, and $g$ a gate computed from internal variables $h$ (a homeostatic deficit, surprise) and the error size. This is our sketch, not a tested design.
+(i)~\emph{Slow prior}: a pretrained behavior model~\cite{tri2025lbm}.
+(ii)~\emph{Certified fast adapter}: Eq.~\ref{eq:layer}, which inherits the adaptive-control toolbox for robustness.
+(iii)~\emph{State-level memory}: a field-like persistent state $z$ that holds the current context and recent outcomes without touching weights~\cite{sandamirskaya2013}; the skill-chain re-wiring of the first perspective is one use of it.
+(iv)~\emph{Gate and consolidation}: $g$ decides when to adapt, following the neuromodulation hypothesis~\cite{doya2002}; consolidation into the slow prior happens offline with replay~\cite{kumaran2016,liu2026resistant}.
+
+\textbf{A test that could kill it.} One mobile manipulator, four weeks, a fixed task family, and scheduled changes (payload, friction, a new object, a re-ordered task). Measure adaptation latency, retention of every earlier condition, and human minutes spent. Compare (A)~the base LBM fine-tuned weekly with replay, (B)~A plus the fast adapter, (C)~B plus the persistent state, (D)~C plus the gate. \emph{The idea is dead} if A matches D on latency and retention within the human-minute budget, or if the gate (D vs.\ C) does no better than a constant learning rate. It survives only if each added layer pays for itself on one of the three measures.
+
+\section{Limitations and open questions}
+
+The search was one pass by one model in one session, with sources read by helper agents; 26 of 43 were read only in part and 6 only by abstract or metadata (Search coverage). We followed Von Simmons's choice of fields, which leaves out developmental robotics, evolutionary robotics beyond plastic networks, model-based RL broadly, and neuromorphic hardware. Commonality~4 rests on the absence of counter-examples in what we read, which is weak evidence. Several statements are the authors' own claims and we did not check their experiments. Open questions:
+\textbf{Q1.} Does any robot system already meet all four parts of G1?
+\textbf{Q2.} Does a learned gate beat a fixed schedule for when to adapt?
+\textbf{Q3.} Can a persistent state replace some fine-tuning in a VLA, and how much?
+\textbf{Q4.} Can stability guarantees be extended to a VLA's adapted head?
+\textbf{Q5.} Is loss of plasticity~\cite{dohare2024} seen in behavior models fine-tuned many times?
+
+\section{Conclusion}
+
+Five fields, one dilemma. Each learned to let a robot change quickly by first spending heavily to decide what it is allowed to change into, and each met instability when the change ran unchecked. None has settled when a robot should change and from which signal, and the field that proposes an answer, emotion and neuromodulation, has tested it least. The way forward is less a new learning rule than a careful layering of what exists, tested on one robot over weeks with retention measured.
+
+\section*{Search coverage}
+\noindent About 40 web searches on December 4, 2026 (terms in \texttt{REFERENCES\_AUDIT.md}). Sources were read through web-reading helper agents. All 24 DOIs we checked are registered in the doi.org handle registry (checked through a web-fetch helper; the checker's own \texttt{--online} mode could not run here, because outbound requests from the build container to doi.org were refused by the network policy). Twenty entries in \texttt{refs.bib} carry a \texttt{verifynote} saying which details came from memory, a citing paper or a secondary source. Not covered: citation graphs, non-English work, theses, the Science Robotics version of the LBM paper (its page was blocked), and the fields named under Limitations.
+
+\section*{Note on AI collaboration}
+\noindent The question, the choice of fields and the request for claims, dead ends and missing ingredients are the human author's. Claude Opus 5.5 (Anthropic), at low reasoning effort (this session's setting), ran the searches, read sources through helper agents of the same model, judged what each supports, built the tables, proposed the direction and the test, and drafted this text in one session. The commonalities and the proposal are the AI's synthesis and have not yet been reviewed by the human author. \todo{confirm or revise the commonalities, the direction and the test}
+
+\footnotesize
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}
