@@ -129,3 +129,8 @@ svg.fig .pt:hover circle:not(.hit) { fill: var(--c1); }
 svg.fig .err { stroke: var(--c2); stroke-width: 2; stroke-linecap: round; opacity: .6; }
 .sim-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px var(--sans); color: var(--ink); margin-top: 8px; }
 .sim-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+/* collapsed detail ("more") boxes */
+details.more { border: 1px solid var(--rule); border-radius: 6px; padding: .2em 1em; margin: 1.2em 0; }
+details.more > summary { font: 600 13px/1.4 var(--sans); color: var(--accent); cursor: pointer; padding: .5em 0; }
+details.more[open] > summary { border-bottom: 1px solid var(--rule); margin-bottom: .6em; }

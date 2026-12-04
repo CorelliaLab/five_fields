@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Five Fields in 2D</title>
-<meta name="description" content="A staged plan, with live simulations, for testing whether a layered plasticity design produces online learning in 2D agents.">
+<meta name="description" content="An interactive paper: testing in 2D simulation whether a layered design for online learning beats classical learners.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,121 +14,105 @@
 
 <header class="title">
   <h1>Five Fields in 2D</h1>
-  <p class="sub">Can a layered plasticity design make a small agent learn online? A plan, and the first simulation.</p>
-  <div class="meta">V.S. with Claude · notebook started December 4, 2026 · follows the perspective <em>Plastic Robots</em> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
-  <div class="status">All planned tests run · no whiff for the direction as written · one lead</div>
+  <p class="sub">Does a layered design for "learning on the job" beat the classic learners? An interactive paper with live simulations.</p>
+  <div class="meta">V.S. with Claude · December 4, 2026 · follows the perspective <em>Plastic Robots</em> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
+  <div class="status">All planned tests run · no whiff for the idea as written · one lead</div>
 </header>
 
-
 <div class="abstract">
-<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines and two results fixed in advance: one that would count as weak but real evidence for a layer, and one that would rule the layer out. Results: Stage 1 (calibration) passes; the memory layer (Stages 2, 2b, 2c) and the hunger gate (Stage 3) met their kill criteria. The one robust positive is that memory would pay a lot if the agent knew its context, which points at context inference as the real bottleneck. See <a href="#verdicts">where the direction stands</a>.
+<b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
 </div>
 
-<div class="cell"><span class="tag">Two words used throughout</span>
-<p>Before each stage, two outcomes are written down and committed, so the result cannot be reinterpreted afterwards:</p>
+<div class="cell"><span class="tag">Words used on this page</span>
 <ul>
-<li>A <b>success criterion</b>: a result that would count as weak but real evidence that the layer helps. This page calls it a <b><em>whiff</em></b> (as in "a whiff of evidence"), because 2D can show no more than that.</li>
-<li>A <b>failure criterion</b>: a result that, if it happens, rules the layer out in this world. This page calls it a <b><em>kill</em></b> (as in "kill criterion": the idea is killed if it fails). "Kill" here has nothing to do with skills or with the agent; it means the idea failed its pre-set test.</li>
-</ul>
-<p>Results between the two are reported as they fall.</p>
-</div>
+<li><b>Whiff</b>: weak but real evidence that an ingredient helps. Before each test we wrote down exactly what result would count as a whiff.</li>
+<li><b>Kill</b>: a result, also written down in advance, that rules an ingredient out in that world (as in "kill criterion"). It has nothing to do with skills or with the agent.</li>
+<li><b>Online learning</b> (or plasticity): the agent changes itself while it acts, with no retraining break.</li>
+<li><b>Learning rate</b> (also gain, written Γ or α): how big a step the agent takes each time it learns. Big steps adapt fast but are jumpy.</li>
+<li><b>Gate</b>: a signal that turns learning up or down from moment to moment.</li>
+<li><b>Memory bank</b>: several stored models, one per situation, plus a rule for picking which one to use. A stored model is called a "head" or "table" in the details.</li>
+<li><b>Oracle</b>: a cheat used only for comparison. It is told the hidden truth (for example, which season it is), so it shows the best any method could do.</li>
+<li><b>Classic learner / baseline</b>: an established method from adaptive control or statistics, tuned just as carefully as the new ingredient.</li>
+<li><b>Seed</b>: one random version of a world. Each result averages 30 seeds; the numbers in [brackets] are 95% ranges, and a difference counts only if its range excludes zero.</li>
+</ul></div>
 
-<h2 id="question">The question</h2>
-<p>Every field the survey covered splits plasticity into a slow process that builds a prior and a fast process that moves within it, and every field hits the same instability when the fast process runs unchecked. The survey's claim was that the unsolved part is not <em>how</em> to change but <em>when</em>, and <em>from what signal</em>. It proposed one equation for the fast layer:</p>
-$$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\theta}_f), \qquad g(t)=\mathrm{sat}\big(h(t),\,\|e\|\big)$$
-<p>Here \(\theta_f\) are fast parameters, \(\phi\) a feature map from the slow prior, \(z\) a persistent state, \(e\) an error the agent computes itself, \(\Gamma\) a gain, \(\sigma\) a leak back to a reference, and \(g\) a gate computed from internal variables \(h\) (a homeostatic deficit, surprise) and the size of the error. Around it sit four layers:</p>
-<div class="cell">
-<span class="tag">The four layers</span>
+<h2 id="answer">The short answer</h2>
+<div class="cell"><span class="tag">Where the idea stands (December 4, 2026)</span>
+<p><b>No whiff for the idea as written.</b></p>
+<ul>
+<li><b>Fast learner:</b> works, exactly as classic adaptive control predicts (<a href="#stage1">Stage 1</a>). That is good news for the simulation, but it is not new.</li>
+<li><b>Memory:</b> did not help where relearning is cheap (<a href="#stage2">Stage 2</a>). Where relearning is expensive, memory <em>would</em> help a lot, but neither our field-based memory nor a textbook Bayesian memory could tell which situation the agent was in (<a href="#stage3">Stage 2b</a>, <a href="#stage2c">Stage 2c</a>).</li>
+<li><b>Hunger-driven gate:</b> never beat a well-chosen constant learning rate (<a href="#stage3">Stage 3</a>).</li>
+</ul>
+<p><b>The lead.</b> In the foraging world, an agent told the season eats 60% more after a season returns and starves a quarter as often. Everything that failed, failed at one step: <b>working out which situation it is in, from its own sparse experience, while learning fast.</b> Learning fast makes each stored model noisy. And because the agent goes where it already expects food, it rarely collects the evidence that would correct it. That is a hypothesis drawn from these results, not a finding, and it is not what the survey proposed.</p>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Stage</th><th>Question</th><th>Answer</th></tr>
+<tr><td><a href="#stage1">1</a></td><td>Does the fast learner behave as theory says?</td><td>Yes (calibration passed).</td></tr>
+<tr><td><a href="#stage2">2</a></td><td>Does memory help when winds come back?</td><td><b>Kill.</b> Relearning is so quick that even perfect memory helps little.</td></tr>
+<tr><td><a href="#stage3">3</a></td><td>Does a hunger gate beat a constant learning rate?</td><td><b>Kill.</b> It never did.</td></tr>
+<tr><td><a href="#stage2b-results">2b</a></td><td>Does memory help when relearning is costly?</td><td><b>Kill</b> for our memory, but perfect memory would help a lot.</td></tr>
+<tr><td><a href="#stage2c">2c</a></td><td>Does a Bayesian memory do better?</td><td><b>Kill.</b> Slightly worse than no memory.</td></tr>
+<tr><td><a href="#stage4">4</a></td><td>Do all layers together pay off?</td><td>Not run: the plan said to stop once memory and gate both failed.</td></tr>
+</table></div>
+
+<h2 id="question">The idea being tested</h2>
+<p>The survey looked at five research fields that make machines change themselves. They all split learning into two parts: a slow part, trained in advance, and a fast part that adjusts on the job. They all hit the same problem: the fast part, left running, becomes unstable or forgets. The survey argued that the open question is not <em>how</em> to learn but <em>when</em> to learn and <em>from which signal</em>.</p>
+<p>It proposed four layers:</p>
+<div class="cell"><span class="tag">The four layers</span>
 <ol>
-<li><b>Slow prior.</b> Something trained offline over many conditions (on a robot, a large behavior model; here, a small network or a fixed feature map).</li>
-<li><b>Fast adapter.</b> The equation above, which inherits adaptive control's stability tools.</li>
-<li><b>Persistent state.</b> A field-like state \(z\) that holds the current context without touching weights <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>.</li>
-<li><b>Gate and consolidation.</b> \(g\) decides when to adapt, after the neuromodulation hypothesis <sup class="cite"><a href="#ref-doya">[6]</a></sup>; what was learned is folded into the prior offline, with replay <sup class="cite"><a href="#ref-kumaran">[12]</a></sup>.</li>
-</ol>
-</div>
-<p><b>The question for this notebook:</b> in a 2D world with scheduled changes, does each added layer earn its place against a fair baseline, and in particular does a gate driven by the agent's internal state beat the simpler ways of deciding when to learn?</p>
+<li><b>Slow prior:</b> knowledge trained in advance. On a robot, a large pretrained model; here, a fixed set of features.</li>
+<li><b>Fast learner:</b> small adjustments made on the job, with a "leak" that slowly pulls them back toward zero so they cannot drift without limit.</li>
+<li><b>Memory of situations:</b> a state that remembers which situation the agent is in, so it can reuse what it learned last time <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>.</li>
+<li><b>Gate:</b> a signal that turns learning up or down, inspired by how brain chemicals such as dopamine are thought to control learning <sup class="cite"><a href="#ref-doya">[6]</a></sup>. One candidate signal is an internal need, like hunger.</li>
+</ol></div>
+<p>For readers who want it, the fast learner as one equation: the change in the fast parameters equals gate × gain × features × error, minus a leak.</p>
+$$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\theta}_f)$$
+<p class="note">θ<sub>f</sub>: fast parameters. φ: features from the slow prior. e: the agent's own error. Γ: gain. σ: leak. g: the gate, between 0 (no learning) and 2 (double speed).</p>
 
-<h2 id="scope">What 2D can and cannot show</h2>
-<p>It is worth being plain about this before building anything, because a 2D world is easy to design so that the favoured method wins.</p>
-<div class="table-wrap"><table>
-<tr><th>2D can show</th><th>2D cannot show</th></tr>
-<tr><td>Whether the layers interact as claimed: does the leak bound drift, does the state make returning conditions cheap, does the gate avoid learning from transients?</td><td>Anything about large behavior models or VLAs. Our "slow prior" is a toy stand-in; it says nothing about whether a fast head on a real foundation model behaves the same.</td></tr>
-<tr><td>Whether an internal-state gate beats <em>classical</em> answers to "when should I learn": a tuned constant rate, error dead zones, meta-learned step sizes <sup class="cite"><a href="#ref-idbd">[9]</a></sup>, change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>, uncertainty-weighted rates <sup class="cite"><a href="#ref-yudayan">[7]</a>,<a href="#ref-behrens">[8]</a></sup>.</td><td>Hardware: contact, sensor noise that is not Gaussian, wear, wall-clock weeks. The survey's gap G1 (learning on hardware, from its own signal, for long, while keeping old skills) needs a robot.</td></tr>
-<tr><td>The conditions under which each layer pays off (how often contexts recur, how big and how lasting the changes are), mapped with sliders and sweeps.</td><td>The survey's "human minutes" measure. We replace it with an honest proxy (offline compute and oracle labels used), which is not the same thing.</td></tr>
-<tr><td>Hundreds of seeded lifetimes, cheaply, with confidence intervals.</td><td>That a win here transfers. A win in 2D is a reason to try a robot, not a finding about robots.</td></tr>
-</table></div>
-<p>So the most a 2D study can deliver is a <em>whiff</em>: evidence that the layered design does something the simple baselines do not, under conditions we can describe. It can also deliver a clear failure (a <em>kill</em>, in the sense defined above), which would be cheaper to learn here than on a robot.</p>
-
-<h2 id="world">The testbed</h2>
-<p>One continuous 2D arena, one agent, and a schedule of changes that the agent is not told about. The agent is a point mass (later a unicycle) that must track targets, forage for food and carry items to a nest. It has an <b>energy reserve</b> that drains with time and effort and refills when it eats; this is the homeostatic variable \(h\) that the gate may read. The schedule draws from five kinds of change, chosen to mirror the survey's robot test:</p>
-<div class="table-wrap"><table>
-<tr><th>Survey (robot)</th><th>2D stand-in</th><th>Kind</th></tr>
-<tr><td>payload</td><td>carried mass changes the dynamics</td><td>persistent, recurring</td></tr>
-<tr><td>friction</td><td>patches of the floor with different drag</td><td>persistent, location-bound</td></tr>
-<tr><td>(not in survey)</td><td>wind field; gusts</td><td>persistent / transient</td></tr>
-<tr><td>a new object</td><td>a new food type with a different reward and look</td><td>novel</td></tr>
-<tr><td>a re-ordered task</td><td>the order of stations to visit changes (ties to the skill-chaining perspective)</td><td>structural</td></tr>
-</table></div>
-<p><b>Measures</b>, fixed before any comparison is run:</p>
+<h2 id="rules">How we tested it, and what 2D can show</h2>
 <ul>
-<li><b>Adaptation latency:</b> sim-seconds after a change until rolling performance is back within 10% of its pre-change level.</li>
-<li><b>Retention:</b> performance on the first minute of a <em>returning</em> condition, as a fraction of its level at the end of its previous exposure.</li>
-<li><b>Supervision cost</b> (stand-in for human minutes): oracle labels used (for example, being told "the condition changed") and offline retraining steps.</li>
+<li><b>Each test was written down before it ran.</b> For every stage we committed the world, the competitors, the measure, and the whiff and kill results to the repository before any results existed. Design changes made while building were tried only on separate practice seeds and are listed in each stage's details.</li>
+<li><b>Every new ingredient faced a classic competitor tuned just as carefully.</b> Each method got the same tuning budget: four values of its main setting, tried on ten practice seeds. Final numbers come from 30 fresh seeds, run once.</li>
+<li><b>The page runs the same code as the tests.</b> The simulations you play with use the same model files as the scripts that produced the numbers.</li>
 </ul>
+<p><b>What 2D can and cannot show.</b> It can show whether the ingredients do what they claim, against fair competitors, cheaply and many times over. It cannot show anything about large robot models, real hardware, or whether a win would transfer. A win here would be a reason to try a robot, not a result about robots. A failure here is cheaper to learn than on a robot.</p>
 
-<h2 id="baselines">Baselines, and how to keep them fair</h2>
-<p>A gate that only beats "no gate" proves little. Each stage includes the strongest simple method we know for its job, and every method gets the same hyperparameter-tuning budget, tuned on one set of change schedules and scored on held-out schedules.</p>
-<div class="table-wrap"><table>
-<tr><th>Job</th><th>Proposed layer</th><th>Baselines it must beat</th></tr>
-<tr><td>Adapt to a change</td><td>Leaky fast adapter (Eq. above)</td><td>no adaptation; textbook adaptive law <sup class="cite"><a href="#ref-slotine">[3]</a></sup>; recursive least squares; periodic offline refit with replay</td></tr>
-<tr><td>Remember a context</td><td>Field-like persistent state</td><td>single head that re-adapts; oracle context label (upper bound); bank of models selected by change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup></td></tr>
-<tr><td>Decide when to learn</td><td>Gate from internal state \(h\) and error</td><td>tuned constant rate; error dead zone <sup class="cite"><a href="#ref-ioannou">[4]</a></sup>; surprise / uncertainty-scaled rate <sup class="cite"><a href="#ref-yudayan">[7]</a>,<a href="#ref-behrens">[8]</a></sup>; meta-learned step size (IDBD) <sup class="cite"><a href="#ref-idbd">[9]</a></sup></td></tr>
-<tr><td>Keep old skills</td><td>Offline consolidation with replay</td><td>fine-tuning without replay; EWC <sup class="cite"><a href="#ref-ewc">[13]</a></sup></td></tr>
-</table></div>
-<p class="note">An honest prior: the uncertainty-scaled baselines are strong, and the neuroscience behind the gate (acetylcholine and noradrenaline as expected and unexpected uncertainty <sup class="cite"><a href="#ref-yudayan">[7]</a></sup>) already formalises much of "surprise" as Bayesian statistics. If the gate wins, the most likely reason is a part those baselines do not have: an internal variable that says which errors <em>matter to the agent</em>. Stage 3 is designed around that one difference.</p>
+<h2 id="plan">The tests</h2>
 
-<h2 id="plan">The plan, in stages</h2>
-<p>Each stage answers one question, can stop the project on its own, and ends with a short written verdict on this page, including when the verdict is negative. Results come from a headless runner that executes the same JavaScript as the page over 30 seeds and reports means with 95% intervals; the sliders are for intuition, not for evidence.</p>
-
-<h3 id="stage0">Stage 0 · Harness</h3>
-<p>This page, the simulation helpers, a headless runner that replays any simulation for many seeds and writes JSON, and a pre-registration block for each stage (measures, thresholds and baselines written down before the run). <b>Done when</b> a sweep of Sim 1 reproduces identically from its seed.</p>
-
-<h3 id="stage1">Stage 1 · The fast adapter alone</h3>
-<p><b>Question.</b> In our world, does the leaky adapter behave the way the adaptive-control literature says it should? This stage is a calibration, not evidence for the direction: the law with \(g=1\) is the textbook Lyapunov adaptive law <sup class="cite"><a href="#ref-slotine">[3]</a></sup>, and the leak is σ-modification <sup class="cite"><a href="#ref-ioannou">[4]</a></sup>. If our simulation cannot reproduce known behaviour (convergence with enough excitation, drift without it, bounded parameters with the leak, nothing learned for forces outside the feature span), the harness is wrong and nothing later can be trusted.</p>
-<p>A unit point mass tracks a target moving on a circle, in a wind field it does not know. Its slow prior is fixed: 25 Gaussian bumps over the arena plus a constant, so it can represent smooth position-dependent wind but not drag that depends on velocity. The fast layer learns a wind estimate \(\hat w = \Theta^\top \phi(x)\) and cancels it.</p>
+<h3 id="stage1">Stage 1 · The fast learner on its own</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> does our fast learner behave as decades of adaptive-control theory say it should? <b>Answer:</b> yes. This was a check that the simulation is trustworthy, not a test of the new idea. Along the way it showed a trade-off that matters later: the most accurate learner is also the most fragile.</div>
+<p>A dot (the agent) chases a target around a circle while an invisible wind pushes it. The agent does not know the wind. It learns a map of the wind as it goes and pushes against it.</p>
 
 <div class="sim" id="sim-adapter"></div>
-<p class="sim-caption"><b>Sim 1. Fast adapter in a wind field.</b> Left: arena, with the true wind (grey) and the agent's current estimate (blue) on a grid; the dashed line is the target's path. Right: the last 20 s of tracking error, size of the fast parameters, and gate. The page runs the same model file as the sweeps below.</p>
+<p class="sim-caption"><b>Sim 1. Fast adapter in a wind field.</b> Left: the arena. Grey arrows are the true wind; blue arrows are what the agent has learned; the dashed line is the target's path. Right: the last 20 s of tracking error (lower is better), the size of what the agent has learned, and the gate.</p>
 <div class="cell"><span class="tag">Things to try</span>
 <ol>
-<li><b>Learning works.</b> Set the gate to <em>off</em>: tracking error sits around 0.1 or more. Switch it back on: within a few seconds it drops several-fold, and the blue arrows line up with the grey ones along the path, and only there. Press <em>Shift the wind</em> to watch it re-adapt.</li>
-<li><b>Drift you cannot see in the error.</b> Excitation 0, sensor noise 0.3, leak σ = 0. The error stays tiny, but ‖Θ‖ climbs steadily and never stops. The parameters wander in directions the error does not penalise.</li>
-<li><b>The leak bounds it, at a price.</b> Same setting, σ = 0.5: ‖Θ‖ stays small, and the error roughly doubles. Stability is bought with accuracy.</li>
-<li><b>The most accurate learner is the most fragile.</b> Choose <em>recursive least squares</em>: tracking becomes nearly perfect, while the blue arrows away from the path grow huge. Now set the gate to <em>off</em> (freeze) or change the excitation: in some seeds the agent flies out of the arena.</li>
-<li><b>An error-sized gate cannot tell a gust from a change.</b> Turn on gusts and compare the gate settings. The error-sized gate opens widest during gusts, because gusts are large errors. The <em>oracle</em> gate, which simply knows when a gust is on, shows what a good gate could buy.</li>
+<li><b>Learning works.</b> Set the gate to <em>off</em>: the error stays around 0.1. Turn it back on: within seconds the error drops several-fold and the blue arrows line up with the grey ones, but only along the path. The agent learns only where it goes. Press <em>Shift the wind</em> to watch it re-learn.</li>
+<li><b>Hidden drift.</b> Set excitation to 0 (the target stands still), sensor noise to 0.3 and leak to 0. The error stays tiny, but the learned values (‖Θ‖) keep growing forever. Nothing in the error tells the agent something is wrong.</li>
+<li><b>The leak stops the drift, at a price.</b> Same setting with leak 0.5: the learned values stay small, but the error roughly doubles.</li>
+<li><b>The most accurate learner is the most fragile.</b> Choose <em>recursive least squares</em> (a classic statistics method). It tracks almost perfectly, but its arrows away from the path become huge. Freeze learning (gate off) or change the excitation, and in some seeds the agent flies out of the arena.</li>
+<li><b>A gate that watches error size cannot tell a gust from a real change.</b> Turn on gusts. The error-sized gate opens widest during gusts, because gusts cause big errors.</li>
 </ol></div>
 
-<h4 id="improving-is-not-the-test">Getting better is not the test</h4>
-<p>The agent in Sim 1 visibly gets better: it starts off the circle, learns the wind, and tracks closely within seconds. That is real online learning, and it is exactly what <b>classical adaptive control</b> has done on its own since the 1980s (adaptive autopilots, self-tuning regulators <sup class="cite"><a href="#ref-slotine">[3]</a>,<a href="#ref-ioannou">[4]</a></sup>). In fact the "fast adapter" here <em>is</em> that classical law: survey Eq. 1 with the gate always on. So "it learns online" is the floor every learner on this page stands on, not the question.</p>
-<p>The question is whether the survey's <em>new</em> ingredients, a gate that decides when to learn and a memory of past conditions, do better than a well-tuned classical learner in the same world. The simulation below runs three agents in exactly the same wind, sensor noise and gusts (same seed), so the only difference is how they learn.</p>
+<h4 id="improving-is-not-the-test">Why "it gets better" is not the test</h4>
+<p>The agent in Sim 1 clearly gets better: it learns the wind and tracks closely within seconds. That is real online learning. But classic adaptive control has done exactly this since the 1980s, in adaptive autopilots and self-tuning controllers <sup class="cite"><a href="#ref-slotine">[3]</a>,<a href="#ref-ioannou">[4]</a></sup>. In fact our fast learner <em>is</em> that classic method. So every learner on this page can do this. The real question is whether the survey's <em>new</em> ingredients (the gate and the memory) do better than a well-tuned classic learner.</p>
+<p>The simulation below shows this directly. Three agents face exactly the same wind, noise and gusts. The only difference is how they learn.</p>
 <div class="sim" id="sim-compare"></div>
-<p class="sim-caption"><b>Sim 1b. Same gusts, three learners.</b> Left: the three agents chasing the same target (black ring). Right: each agent's tracking error over the last 60 s. Grey never learns; blue is the classical adaptive law, always learning; red is a gated learner (choose which gate).</p>
-<div class="cell"><span class="tag">What you will see (checked over 30 seeds, Γ = 8, gusts on)</span>
+<p class="sim-caption"><b>Sim 1b. Same gusts, three learners.</b> Left: three agents chasing the same target (black ring). Right: each agent's tracking error over the last 60 s. Grey never learns. Blue is the classic learner, always learning. Red uses a gate (you choose which).</p>
+<div class="cell"><span class="tag">What you will see (checked over 30 seeds, gain 8, gusts on)</span>
 <ol>
-<li><b>Grey stays bad</b> (error about 0.16 throughout). <b>Blue gets good almost at once</b>: about 0.058 in the first 10 s, then 0.053 and flat. That drop is the plasticity: it learned the <em>steady</em> wind.</li>
-<li><b>It does not keep getting better at gusts.</b> Gusts are random in timing and direction, so there is nothing about them to learn; each gust knocks every agent off by about the same amount at minute 3 as at minute 1. What improves is everything else.</li>
-<li><b>The error-sized gate (red) lands on top of blue</b> (0.055 against 0.053): it cannot tell a gust from a lasting change, so it behaves like "always learning".</li>
-<li><b>A surprise: the perfect gate tracks worse.</b> Switch red to <em>oracle</em>, which knows exactly when a gust is on and stops learning then: its error is about 0.069, worse than blue. Learning during a gust lets the classical law push back against that gust while it lasts, acting as extra feedback. Stage 1 found the other side of this: the oracle's learned wind model is better (see the gust table below). So "ignore transients" is not automatically right; it depends on whether you care about the model you keep or about the error right now.</li>
-<li>Press <em>Shift the wind</em>: blue and red re-adapt within a second or two. Again, classical.</li>
+<li><b>Grey stays bad</b> (error about 0.16). <b>Blue gets good almost at once</b>: about 0.058 in the first 10 s, then 0.053 and flat. That drop is the learning: it learned the <em>steady</em> wind.</li>
+<li><b>Nobody gets better at gusts.</b> Gusts are random in timing and direction, so there is nothing to learn about them. Each gust knocks every agent off by about the same amount at minute 3 as at minute 1.</li>
+<li><b>The error-sized gate (red) sits right on top of blue</b> (0.055 against 0.053). It cannot tell a gust from a lasting change, so it acts like "always learning".</li>
+<li><b>Surprise: the perfect gate tracks worse.</b> Switch red to <em>oracle</em>. It knows exactly when a gust is on and stops learning then. Its error is about 0.069, worse than blue. Learning during a gust lets the agent push back against that gust while it lasts. But the oracle ends up with a better map of the steady wind (see the gust table in the details). So ignoring brief disturbances helps the long-term map and hurts the moment.</li>
+<li>Press <em>Shift the wind</em>: blue and red re-learn within a second or two. Again, classic behaviour.</li>
 </ol></div>
-<p>The same comparison was run in every stage, with the classical learners tuned as carefully as the new ingredients. That is why the page reports no whiff: the new ingredients never beat the classical ones by more than noise, and in Stage 3 the hunger gate did worse. The other fields can already do the "gets better online" part on their own; what nobody here, old or new, managed was the step on the decision-points list: knowing <em>which</em> situation you are in.</p>
 
-<div class="cell box-whiff"><span class="tag">Counts as working</span>Tracking error falls after a wind shift within a few target laps; with excitation near zero and sensor noise up, the leak keeps ‖Θ‖ bounded where σ = 0 lets it wander; unmodeled drag leaves a residual error no gain removes. Replicating these is the pass mark.</div>
-<div class="cell box-kill"><span class="tag">Stops the project</span>The simulation does not reproduce these textbook behaviours after debugging. Then the harness, not the idea, is at fault, and we fix it before going on.</div>
-
+<details class="more"><summary>Stage 1 details: tests, numbers and the accuracy-versus-safety figure</summary>
 <h4 id="stage1-tests">Stage 1 tests</h4>
-<p>30 evaluation seeds (1 to 30); each seed fixes the winds, the sensor noise and the gusts, so every method faces exactly the same world. Each method's main knob was tuned with the same budget, four values on ten separate tuning seeds (101 to 110). Intervals are 95% t-intervals over seeds. Code: <code>tools/stage1.js</code>; raw numbers: <a href="data/stage1.json"><code>data/stage1.json</code></a>.</p>
-<p class="note">On pre-registration: the pass marks below were fixed in the runner before its first full run, but they were not committed beforehand, and one seed of Sim 1 had been looked at while building the page. From Stage 2 on, thresholds are committed before any run.</p>
+<p>Each test had a pass mark. 30 seeds; each seed fixes the winds, noise and gusts, so every method faces the same world. Code: <code>tools/stage1.js</code>; raw numbers: <a href="data/stage1.json"><code>data/stage1.json</code></a>.</p>
+<p class="note">For Stage 1 only, the pass marks were fixed in the script before its first full run but were not committed separately beforehand, and one seed had been watched while building. From Stage 2 on, everything was committed before any run.</p>
 <div class="table-wrap"><table>
 <tr><th>Test</th><th>Pass mark</th><th>Result</th></tr>
 <tr><td>T0 Repeatable</td><td>same seed, same numbers</td><td><b>Pass.</b> Identical on re-run.</td></tr>
@@ -137,9 +121,8 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <tr><td>T3a Out of span</td><td>on a self-crossing path, drag 2 leaves ≥ 1.5× the no-drag error at the best gain</td><td><b>Pass.</b> Ratio 2.6 to 2.9 at every gain from 2 to 16; raising the gain shrinks both, not the gap.</td></tr>
 <tr><td>T3b Path-specific fix</td><td>my prediction: drag learned on one circle makes a frozen model ≥ 1.5× worse on a smaller circle than the no-drag model</td><td><b>Fail.</b> 0.096 vs 0.093. The prediction was wrong: a frozen model is already poor on a new path with or without drag (the wind was only learned along the old path), and the drag mismatch at the smaller circle's lower speed is small. The harness is fine; the earlier caption claiming this effect was wrong and has been removed.</td></tr>
 </table></div>
-
-<h4 id="stage1-baselines">Baselines: accuracy on the path against behaviour off it</h4>
-<p>Three wind changes at 0, 40 and 80 s. Then learning is frozen and the target moves to a circle half the size for 10 s. "Model error" is the error of the learned wind over the whole arena, not just where the agent has been.</p>
+<h4 id="stage1-baselines">Accuracy on the path against safety off it</h4>
+<p>Three wind changes at 0, 40 and 80 s. Then learning is frozen and the target moves to a circle half the size for 10 s. "Model error over the arena" measures how wrong the learned wind map is everywhere, not just where the agent has been.</p>
 <div class="table-wrap"><table class="num">
 <tr><th>Learner (tuned knob)</th><th>Tracking RMS, last 10 s of each wind</th><th>Time to halve error after a change (s)</th><th>Model error over the arena</th><th>Error on new path, frozen</th><th>Frozen on same path: diverged</th></tr>
 <tr><td>no learning</td><td>0.138 <span class="ci">[0.133, 0.143]</span></td><td>31.3</td><td>1.863 <span class="ci">[1.805, 1.922]</span></td><td>0.151 <span class="ci">[0.137, 0.166]</span></td><td>0/30</td></tr>
@@ -151,7 +134,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <tr><td>periodic refit, replay all (mini arm A) <span class="ci">(refitEvery=5)</span></td><td>0.058 <span class="ci">[0.054, 0.062]</span></td><td>22.8</td><td>2.378 <span class="ci">[2.238, 2.517]</span></td><td>0.193 <span class="ci">[0.178, 0.208]</span></td><td>0/30</td></tr>
 
 </table></div>
-<p class="note">Time to halve cannot read below 2.0 s (the rolling window). For the gradient law, recursive least squares and the refit, the best tuning value sat at the edge of the four-value grid, so better settings probably exist beyond it; equal budgets were kept rather than widening one method's grid.</p>
+<p class="note">"Time to halve" cannot read below 2.0 s. For three learners the best setting sat at the edge of the four tried values, so better settings may exist; we kept the budgets equal rather than giving one method more tries.</p>
 <figure>
 <svg viewBox="0 0 640 360" class="fig" role="img" aria-label="Tracking error on the trained path against error after the path changes, per method">
 <line x1="108.9920193500734" y1="16" x2="108.9920193500734" y2="312" class="grid"/><text x="108.9920193500734" y="328" class="tick" text-anchor="middle">0.003</text>
@@ -177,34 +160,37 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 
 <figcaption><b>Figure 1.</b> Each point is one learner, mean over 30 seeds, with 95% interval on the vertical axis (horizontal intervals are smaller than the dots). Left is more accurate on the path it learned; lower is safer when the path changes and learning is off. The dashed line is no learning at all. Hover a point for its values.</figcaption>
 </figure>
-
-<h4 id="stage1-gusts">How much a gate could matter here</h4>
-<p>Learn for 60 s with random gusts, then switch gusts and learning off and measure 10 s of tracking with the learned model. "Oracle" is a gate that simply knows when a gust is on: not a real method, but the ceiling for any gate that tries to ignore transients.</p>
+<h4 id="stage1-gusts">How much a gate could matter</h4>
+<p>Learn for 60 s with gusts, then turn gusts and learning off and measure 10 s of tracking with what was learned. "Oracle" ignores gusts perfectly; it shows the most any gate could gain here.</p>
 <div class="table-wrap"><table>
 <tr><th>Learner</th><th>No gusts in training</th><th>Gusts, gate always on</th><th>Gusts, error-sized gate</th><th>Gusts, oracle gate</th></tr>
 <tr><td>gradient law (tuned Γ = 16)</td><td>0.078 <span class="ci">[0.066, 0.089]</span></td><td>0.174 <span class="ci">[0.145, 0.203]</span></td><td>0.161 <span class="ci">[0.131, 0.191]</span></td><td>0.115 <span class="ci">[0.100, 0.130]</span></td></tr>
 <tr><td>RLS, bounded covariance</td><td>0.003 <span class="ci">[0.002, 0.003]</span></td><td>0.098 <span class="ci">[0.000, 0.257]</span></td><td>0.032 <span class="ci">[0.026, 0.037]</span></td><td>0.006 <span class="ci">[0.005, 0.007]</span></td></tr>
 
 </table></div>
-
+</details>
 <div class="cell"><span class="tag">Stage 1 verdict</span>
-<p><b>The harness passes as a calibration.</b> It reproduces the three textbook behaviours (learning, drift without excitation and the leak that stops it, a residual for forces outside the features). One extra prediction of mine (T3b) failed, and the text that made it has been corrected.</p>
-<p><b>Three things we did not set out to show, but which shape the next stages:</b></p>
+<p><b>Pass.</b> The simulation reproduces the textbook behaviour: learning, hidden drift without excitation, the leak that stops it, and a leftover error for forces the features cannot represent. One extra prediction of mine (test T3b) was wrong, and I removed the caption that made it.</p>
+<p>Three findings that shaped the later stages:</p>
 <ol>
-<li><b>The survey's fast law is safe, not sharp.</b> Recursive least squares tracks five times better on the path, but builds a wind model that is wrong by about 160 units away from it, and when frozen it diverges in 9 of 30 runs even on the same path. The gradient-law learners (survey Eq. 1, with or without the leak) are the only ones here that stay better than no learning on a new path. That is the accuracy-for-robustness trade the survey attributed to adaptive control, now measured.</li>
-<li><b>Periodic refit with replay of everything is the weakest learner here.</b> It is slow to react (about 23 s to halve the error against 2 s) and, after three winds, its blended model is worse off the path than no learning (0.19 against 0.15). This is our miniature of the survey's arm A, and it says replay without knowing <em>which</em> condition a memory came from mixes conditions. That is the argument for Stage 2's context state. It is also a warning: arm A in Stage 4 must get a fair version (recent-window or per-context replay), or the ladder will beat a straw man.</li>
-<li><b>There is real room for a gate.</b> Gusts make the gradient law's learned model about twice as bad, and a perfect gate would recover about 60% of that. The error-sized gate recovers little, within the noise for the gradient law. For bounded RLS the stakes are larger: gusts make its model some thirty times worse (one run diverged, hence the wide interval), the error-sized gate recovers most of that, and the oracle nearly all. So Stage 3 is asking a question with a measurable answer in this world. Nothing here says the homeostatic gate will be the one that answers it.</li>
-</ol>
-<p>None of this is evidence for or against the direction yet. That begins in Stage 2.</p>
-</div>
+<li><b>Safe is not the same as accurate.</b> Recursive least squares tracks five times better on its path, but its wind map is wildly wrong elsewhere, and frozen it diverges in 9 of 30 runs. Only the survey's gradient learner stays better than no learning when the path changes.</li>
+<li><b>Retraining on everything seen so far is the weakest learner.</b> It blends different winds into one wrong map. Memory needs to know <em>which</em> situation each experience came from.</li>
+<li><b>A gate has room to help.</b> A perfect gate would undo about 60% of the damage gusts do to the learned map. A simple error-size gate barely helps.</li>
+</ol></div>
 
-<h3 id="stage2">Stage 2 · Persistent state: does memory make returning conditions cheap?</h3>
-<p><b>Question.</b> When conditions come back (wind A, then B, then A again, then C, then B), does a field-like context state cut re-adaptation latency and keep old adaptations, compared with one head that simply re-adapts?</p>
-<p><b>Setup.</b> A bank of fast heads, one per remembered context, and a dynamic neural field over contexts (self-sustaining peak, winner-take-all) driven by which head currently predicts best <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>. Only the selected head adapts. Recurrence statistics (how often, how long, how similar) are sliders.</p>
-<p><b>Baselines.</b> Single head; single head with leak; oracle context label (upper bound); model bank selected by Bayesian change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>.</p>
-<div class="cell box-whiff"><span class="tag">Whiff</span>On returning conditions, the field state halves re-adaptation latency against the best single head and reaches at least 80% of the oracle's retention, using no oracle labels. Matching the change-point bank is enough here; the field's argument is that it is a dynamical state usable by the rest of the agent, not that it is a better detector.</div>
-<div class="cell box-kill"><span class="tag">Kill for layer iii</span>A well-tuned single head matches it across the recurrence settings we pre-register. We would then report the narrow range, if any, where state pays.</div>
-<h4 id="stage2-prereg">Stage 2 pre-registration</h4>
+<h3 id="stage2">Stage 2 · Memory, when winds come back</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> if the wind keeps switching among three patterns, does remembering each pattern help when it returns? <b>Answer: kill.</b> The fast learner re-learns a wind in under a second, so even a perfect memory reduces the error only about 25%, and our memory did not even manage that. <b>Why it matters:</b> memory can only pay where relearning is costly. That is why Stage 3 moved to a different world.</div>
+<p>The world is Sim 1's, but the wind switches among three patterns (A, B, C) without warning. The agent has four stored models and a "field" that picks one. The field is a small set of competing units, one per stored model, as in the survey's layer 3 <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>. The best-predicting model's unit wins and holds on until the evidence clearly turns.</p>
+<div class="sim" id="sim-context"></div>
+<p class="sim-caption"><b>Sim 2. Three winds that keep coming back.</b> Left: the true wind (grey) and the stored model in use (blue), along the path, with bars showing how badly each stored model predicts right now. Right: the last 60 s of tracking error, which wind is on, and which model is in use. If memory worked, the model line would step in time with the wind line.</p>
+<div class="cell"><span class="tag">Things to try</span>
+<ol>
+<li><b>Default (gain 64, the tuned value):</b> the field keeps using one model. Each wind change shows as a blip a fraction of a second long, because the model re-learns before there is evidence of a change.</li>
+<li><b>Oracle memory</b> is told the wind and always uses the right model. Its blips are smaller, but not by much.</li>
+<li><b>Lower the gain to 2 to 4:</b> re-learning now takes seconds, so memory should matter more. Watch the bars: the model that learned this wind before often does not fit clearly better than the others, so the field still struggles to pick it.</li>
+</ol></div>
+<details class="more"><summary>Stage 2 details: what was written down in advance, and the numbers</summary>
+<h4 id="stage2-prereg">Written down before the run</h4>
 <p class="note">Written and committed before any Stage 2 model existed. While building, only tuning seeds (101 to 110) may be run; evaluation seeds (1 to 30) are run once, after the code is frozen. Any later change to what is below is listed here with its reason.</p>
 <div class="cell"><span class="tag">World and schedule</span>
 <ul>
@@ -230,18 +216,8 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <div class="cell box-kill"><span class="tag">Kill for layer iii, pre-registered</span>In every recurrence setting, the paired difference in return cost between field bank and tuned single head has a 95% interval that includes zero or favours the single head.</div>
 <p class="note">Outcomes between these two are reported as they fall. The field is not required to beat the switching bank; if it does not, the verdict will say that the field is a workable memory but not a better one, here.</p>
 <p class="note"><b>Changes made while building, on tuning seeds only, before the evaluation run:</b> the field reads each head's error on a log scale (like a log-likelihood), so it compares error ratios rather than differences; a freshly recruited head starts at the novelty level instead of at zero error, which otherwise made every unused head win in a cascade; the switching bank uses the field's tuned novelty level as its threshold and waits 2 s between decisions, without which it recruited a fresh head on every step. The code was then frozen (commit "Stage 2: context model and runner, frozen before evaluation seeds") and the 30 evaluation seeds were run once.</p>
-
-<div class="sim" id="sim-context"></div>
-<p class="sim-caption"><b>Sim 2. Three winds that keep coming back.</b> Left: the true wind (grey) and the estimate of the head in use (blue), on the path only, with each head's current prediction error as bars. Right: the last 60 s of tracking error, which wind is on, and which head is in use. If memory worked, the head line would step in time with the wind line, with a different head for each wind.</p>
-<div class="cell"><span class="tag">Things to try</span>
-<ol>
-<li><b>Default (Γ = 64, the tuned value):</b> the field keeps using one head. Each wind change shows as a blip in the error a fraction of a second long, because the head re-learns the new wind before the evidence of a change can build up.</li>
-<li><b>Switch to the oracle bank:</b> it is told the wind, so it always uses the right head. Its blips are smaller, but not by much.</li>
-<li><b>Lower Γ to 2 to 4:</b> relearning now takes seconds, so memory should matter more. Watch the bars: the dormant head that learned this wind before often does not fit it clearly better than the others, so the field still struggles to pick it.</li>
-</ol></div>
-
-<h4 id="stage2-results">Stage 2 results</h4>
-<p>Tuning picked Γ = 64 for the single head, the top of its grid (higher gain kept helping). The field's novelty level and the switching bank's margin made almost no difference to the objective (all four values within 0.5% of each other), because at this gain neither recruited extra heads often.</p>
+<h4 id="stage2-results">Numbers</h4>
+<p>Tuning picked a gain of 64, the top of the tried range. The field's and switching rule's own settings made almost no difference, because at this gain they rarely switched models.</p>
 <div class="table-wrap"><table>
 <tr><th>Segment length</th><th>Return cost, single head</th><th>Oracle bank</th><th>Field bank</th><th>Switching bank</th><th>Field ÷ single (paired)</th><th>Oracle ÷ single</th></tr>
 <tr><td>5 s</td><td>0.0069 <span class="ci">[0.0065, 0.0073]</span></td><td>0.0055 <span class="ci">[0.0052, 0.0058]</span></td><td>0.0069 <span class="ci">[0.0066, 0.0073]</span></td><td>0.0079 <span class="ci">[0.0076, 0.0083]</span></td><td>1.002 <span class="ci">[0.998, 1.006]</span></td><td>0.80 <span class="ci">[0.76, 0.84]</span></td></tr>
@@ -255,31 +231,31 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <tr><td>60 s</td><td>0.71</td><td>0.95</td><td>0.71</td><td>0.84</td><td>0.43</td><td>0.46</td></tr>
 </table></div>
 <p class="note">Return cost is tracking RMS just after a wind returns (lower is better). Retention is 1 for perfect memory. "Head matches wind" is the fraction of time the head in use is the one most associated with the current wind; a single head scores 0.40 by construction, since one wind is on about 40% of the time.</p>
-
+</details>
 <div class="cell box-kill"><span class="tag">Stage 2 verdict: kill, in this world</span>
-<p><b>The pre-registered kill criterion is met in all three settings.</b> The field bank's return cost equals the single head's to within 0.2% (paired ratio 1.000, interval 0.999 to 1.001 at 20 s). Its heads match the winds no better than one head would (0.42 to 0.43 against 0.40). The plain switching bank does worse than a single head. No whiff.</p>
-<p><b>Why, and why this is not yet a verdict on layer iii in general.</b> The oracle bank shows that even perfect memory would cut return cost by only 20 to 26%, so the pre-registered whiff (halving it) was out of reach for any memory in this world. Two things make memory nearly worthless here:</p>
-<ol>
-<li><b>Relearning is almost free.</b> The error signal is dense (a force error every 4 ms) and the wind only has to be learned along one circle, so a high-gain head re-learns a wind in well under a second. A fast learner also hides the change it is adapting to, so a memory has little evidence to switch on.</li>
-<li><b>The heads are poor predictors.</b> Stage 1 found that the gradient law tracks well without learning an accurate model of the force. Choosing among heads needs exactly that model. In an exploratory check (five tuning seeds, not pre-registered), lowering Γ to 2 made perfect memory worth more (oracle return cost 0.67× the single head's), but the field still picked the right head only about 56% of the time and cut return cost by only about 7%.</li>
-</ol>
-<p>So in this world the survey's layer iii does not pay, and the reason is informative: <b>memory can only pay where relearning is expensive, and choosing a memory needs a predictor good enough to tell contexts apart, which the safe fast law of Stage 1 is not.</b> That ties the two layers together in a way the survey did not anticipate.</p>
+<p>The memory bank did exactly as well as a single model that just re-learns (ratio 1.000). Its model choice matched the wind no better than chance would give one model. Even the oracle cut the error after a return by only 20 to 26%, so the whiff (halving it) was out of reach for any memory.</p>
+<p><b>Two reasons.</b> First, re-learning is nearly free: the error signal arrives every 4 ms and the wind only has to be learned along one circle. A fast learner even hides the change before a memory can notice it. Second, the safe fast learner from Stage 1 does not build a map accurate enough to tell winds apart, and choosing a memory needs exactly that.</p>
 </div>
 
-<h3 id="stage3">Stage 3 · The gate: the survey's central claim</h3>
-<p><b>Question.</b> Does a gate that reads the agent's internal state learn from the right errors at the right times better than the classical rules for when to learn?</p>
-<p><b>Setup.</b> The agent now forages with an energy reserve. The change schedule mixes three kinds of error on purpose:</p>
+<h3 id="stage3">Stage 3 · The hunger gate, in a foraging world</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> does a gate driven by hunger decide when to learn better than classic rules do? <b>Answer: kill.</b> It never beat a well-chosen constant learning rate, and it lost to the best classic rule. Hunger tells the agent that things are going badly, but late, and not what to fix. The same world was used to retest memory (Stage 2b, below).</div>
+<p>Here relearning is costly, which Stage 2 lacked. Four food sites sit in an arena. Each visit takes 2 s and gives food or nothing. One site is good (80% chance of food) and the rest poor (20%). Every 120 s the "season" changes and a different site becomes good. Seasons come back. The agent has an energy reserve that drains and refills when it eats; its hunger is the gate's signal.</p>
+<p>Two extra conditions were switched on and off to give the hunger gate its best chance:</p>
 <ul>
-<li><b>persistent shifts</b> it should learn (new wind, heavier payload);</li>
-<li><b>transients</b> it should not learn (gusts, a brief shove);</li>
-<li><b>irrelevant errors</b> that are real and persistent but do not affect its survival (a drifting sensor channel that no behaviour depends on), alongside relevant ones of the same size.</li>
+<li><b>Blights</b>: a site briefly stops giving food for 15 s. Learning from these is mostly harmful.</li>
+<li><b>An irrelevant signal</b>: each visit also gives a reading that changes often but never affects energy. A gate driven by surprise might get distracted by it; a hunger gate should not.</li>
 </ul>
-<p>The third kind is where an internal, homeostatic signal could carry information that surprise alone does not: surprise says the world changed, the energy deficit says the change is costing the agent. That is the gap a homeostatic gate would have to fill to be worth having.</p>
-<p><b>Gates compared.</b> Constant (tuned); error dead zone; surprise (error relative to its running variance); uncertainty-weighted rate <sup class="cite"><a href="#ref-behrens">[8]</a></sup>; IDBD <sup class="cite"><a href="#ref-idbd">[9]</a></sup>; change-point reset <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>; homeostatic deficit alone; homeostatic × surprise. Same tuning budget for all, scored on held-out schedules, 30 seeds.</p>
-<div class="cell box-whiff"><span class="tag">Whiff</span>A gate that uses \(h\) beats the best of {tuned constant, surprise, uncertainty-weighted, IDBD, change-point} on a pre-registered score (latency and retention combined) by a margin outside the 95% interval, on held-out schedules, and the gain comes from the irrelevant-error or transient conditions, as the argument predicts.</div>
-<div class="cell box-kill"><span class="tag">Kill (the survey's own criterion)</span>No gate beats a tuned constant rate: the gate is dead in 2D. A weaker outcome is also informative: surprise-type gates beat the constant rate but \(h\) adds nothing. Then gating is real but it is classical statistics, and the emotion and neuromodulation framing adds nothing we could measure.</div>
-<p class="note">My expectation going in: the uncertainty-based baselines will be hard to beat on persistent shifts and transients. If the homeostatic gate has an edge anywhere, it is on irrelevant errors. That is one condition, and a win there could look built-in, so the irrelevant-error setups are fixed and published before the gate is tuned.</p>
-<h4 id="stage3-prereg">Stage 3 (and Stage 2b) pre-registration</h4>
+<div class="sim" id="sim-forage"></div>
+<p class="sim-caption"><b>Sim 3. The forager.</b> Left: four food sites. The green disc shows each site's true chance of food; the blue ring shows what the agent believes. Top: energy and season. Right: the last four minutes of energy, food intake and the gate.</p>
+<div class="cell"><span class="tag">Things to try</span>
+<ol>
+<li><b>The cost of re-learning.</b> With the constant gate and one table, watch a season change. The agent keeps going back to the old good site, energy falls, and it takes many visits to find the new one.</li>
+<li><b>Memory that knows the season.</b> Choose <em>oracle</em> memory. After a change it goes straight to the right site and almost never starves. That is what memory could win.</li>
+<li><b>Memory that has to guess.</b> Choose <em>field bank</em>. It switches tables, often to the wrong one, because a few visits of food/no-food are weak evidence about the season.</li>
+<li><b>The hunger gate.</b> Choose <em>homeostatic</em>. Learning nearly stops while the agent is full and speeds up as it gets hungry. After a season change it keeps eating at the old site while full, and starts re-learning only once hungry.</li>
+</ol></div>
+<details class="more"><summary>Stage 3 details: what was written down in advance, and all numbers</summary>
+<h4 id="stage3-prereg">Written down before the run (Stage 3 and 2b)</h4>
 <p class="note">Written and committed before any Stage 3 code existed, after Stage 2 showed that memory cannot pay where relearning is cheap. As before: tuning seeds 101 to 110 while building, evaluation seeds 1 to 30 run once after the code is frozen, and later changes are listed here with reasons.</p>
 <div class="cell"><span class="tag">The foraging world</span>
 <ul>
@@ -320,18 +296,8 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <div class="cell box-kill"><span class="tag">Memory kill (2b), pre-registered</span>The paired interval of field minus single, on intake after a returning season, includes zero or favours the single table, in that condition.</div>
 <p class="note">Expectations going in, stated so they can be checked: per-channel surprise or IDBD will be the best non-homeostatic arm when the irrelevant channel is on, and the homeostatic gate will most likely not beat it, because nothing in a homeostatic signal says <em>which</em> prediction to update. A global surprise gate should be hurt by the irrelevant channel; the homeostatic gate should not be. Memory should pay here, because a season's good site takes many costly visits to rediscover; whether the field can pick the right table from sparse outcomes is the open part.</p>
 <p class="note"><b>Changes made while building, on tuning seeds only, before the evaluation run.</b> (1) The field's evidence is centred, so a table whose recent error equals a reference level gets zero input; without this every site stayed active or none could switch. Its evidence filter, self-excitation and reference level were set by hand on tuning seeds, and it still picked the right table only about half the time there; that is reported, not fixed. (2) <b>Added control:</b> on tuning seeds, larger learning rates kept helping (the best constant rate sat at the top of its grid), so any gate that raises \(g\) above 1 on average could win simply by learning faster. Each gate is therefore also compared against a constant whose rate equals that gate's average effective rate ("matched-rate constant"). A gate win that does not survive this control is reported as a learning-rate effect, not a gating effect. Code frozen in the commit "Stage 3: forage model and runner, frozen before evaluation seeds".</p>
-<div class="sim" id="sim-forage"></div>
-<p class="sim-caption"><b>Sim 3. The forager.</b> Left: four food sites, each with its true food probability (green disc) and the agent's prediction (blue ring), the energy bar, and the current season. Right: the last four minutes of energy, food intake and the gate. Every 120 s the season moves the good site.</p>
-<div class="cell"><span class="tag">Things to try</span>
-<ol>
-<li><b>The cost of relearning.</b> With the constant gate and one table, watch a season change: the agent keeps returning to the old good site, energy falls, and it takes many visits to find the new one. This is the costly relearning Stage 2 lacked.</li>
-<li><b>Memory that knows the season.</b> Choose <em>oracle</em> memory: after a change the agent goes straight to the right site, and it almost never starves. That is the prize a memory layer could win.</li>
-<li><b>Memory that has to guess.</b> Choose <em>field bank</em>. It switches tables, but often to the wrong one, because a few visits of 0s and 1s are weak evidence about which season it is.</li>
-<li><b>The hunger gate.</b> Choose <em>homeostatic</em>: learning nearly stops while the agent is full (g near 0) and speeds up as it gets hungry. After a season change it keeps eating at the old site while full, and only starts relearning once hungry.</li>
-</ol></div>
-
-<h4 id="stage3-results">Stage 3 results: the gate</h4>
-<p>Tuning picked α = 0.4 for the constant gate, the top of its grid, and every gate then tuned one knob around it. Food intake per minute, mean over 30 evaluation seeds with 95% intervals; "g" is the gate's average value over learning events.</p>
+<h4 id="stage3-results">Numbers: the gates</h4>
+<p>Food eaten per minute (higher is better), 30 seeds. "g" is the gate's average value; 1 means normal speed.</p>
 <div class="table-wrap"><table>
 <tr><th>Gate</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th></tr>
 <tr><td>constant</td><td>16.3 <span class="ci">[15.9, 16.6]</span> <span class="ci">g 1.00</span></td><td>14.9 <span class="ci">[14.6, 15.3]</span> <span class="ci">g 1.00</span></td><td>16.3 <span class="ci">[15.9, 16.6]</span> <span class="ci">g 1.00</span></td><td>14.9 <span class="ci">[14.6, 15.3]</span> <span class="ci">g 1.00</span></td></tr>
@@ -342,7 +308,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <tr><td>homeostatic</td><td>16.2 <span class="ci">[15.8, 16.5]</span> <span class="ci">g 0.70</span></td><td>14.5 <span class="ci">[14.1, 14.9]</span> <span class="ci">g 0.88</span></td><td>16.2 <span class="ci">[15.8, 16.5]</span> <span class="ci">g 0.70</span></td><td>14.5 <span class="ci">[14.1, 14.9]</span> <span class="ci">g 0.88</span></td></tr>
 <tr><td>homeostatic × surprise</td><td>16.0 <span class="ci">[15.5, 16.5]</span> <span class="ci">g 0.79</span></td><td>14.6 <span class="ci">[14.2, 14.9]</span> <span class="ci">g 0.92</span></td><td>15.7 <span class="ci">[15.3, 16.1]</span> <span class="ci">g 0.84</span></td><td>14.4 <span class="ci">[14.1, 14.7]</span> <span class="ci">g 0.97</span></td></tr>
 </table></div>
-<p>The pre-registered comparisons, as paired differences in food intake per minute (positive means the homeostatic gate ate more):</p>
+<p>The planned comparisons, as differences in food per minute (positive means the hunger gate ate more):</p>
 <div class="table-wrap"><table>
 <tr><th>Comparison</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th></tr>
 <tr><td>homeostatic − constant</td><td>-0.11 <span class="ci">[-0.51, 0.30]</span></td><td>-0.42 <span class="ci">[-0.91, 0.06]</span></td><td>-0.11 <span class="ci">[-0.51, 0.30]</span></td><td>-0.42 <span class="ci">[-0.91, 0.06]</span></td></tr>
@@ -350,7 +316,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <tr><td>homeostatic × surprise − constant</td><td>-0.27 <span class="ci">[-0.79, 0.25]</span></td><td>-0.39 <span class="ci">[-0.85, 0.08]</span></td><td>-0.56 <span class="ci">[-0.99, -0.14]</span></td><td>-0.56 <span class="ci">[-0.98, -0.14]</span></td></tr>
 <tr><td>homeostatic × surprise − best classical</td><td>-0.48 <span class="ci">[-1.02, 0.06]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.59 <span class="ci">[-1.19, 0.01]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.77 <span class="ci">[-1.23, -0.32]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.84 <span class="ci">[-1.36, -0.32]</span> <span class="ci">(surprise, global)</span></td></tr>
 </table></div>
-<p>The added control, each gate minus a constant learning rate set to that gate's average rate (positive means gating helped beyond its average rate):</p>
+<p>Extra check: each gate against a constant learning rate set to that gate's own average. Positive means the gating itself helped, not just a different average speed.</p>
 <div class="table-wrap"><table>
 <tr><th>Gate − matched-rate constant</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th></tr>
 <tr><td>surprise, global</td><td>+0.07 <span class="ci">[-0.40, 0.54]</span></td><td>+0.13 <span class="ci">[-0.25, 0.51]</span></td><td>-0.10 <span class="ci">[-0.48, 0.28]</span></td><td>+0.56 <span class="ci">[0.13, 1.00]</span></td></tr>
@@ -359,29 +325,29 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <tr><td>homeostatic</td><td>-0.02 <span class="ci">[-0.50, 0.46]</span></td><td>-0.20 <span class="ci">[-0.68, 0.28]</span></td><td>-0.02 <span class="ci">[-0.50, 0.46]</span></td><td>-0.20 <span class="ci">[-0.68, 0.28]</span></td></tr>
 <tr><td>homeostatic × surprise</td><td>-0.05 <span class="ci">[-0.60, 0.51]</span></td><td>-0.55 <span class="ci">[-1.07, -0.02]</span></td><td>-0.83 <span class="ci">[-1.35, -0.31]</span></td><td>-0.71 <span class="ci">[-1.23, -0.18]</span></td></tr>
 </table></div>
-
-<div class="cell box-kill"><span class="tag">Stage 3 verdict: kill for the homeostatic gate, in this world</span>
-<p><b>The pre-registered kill criterion is met.</b> In none of the four conditions did either homeostatic gate eat more than the tuned constant; the differences are small and mostly negative (about −0.1 to −0.6 per minute). Against the best classical gate in each condition, both homeostatic gates were worse, significantly so in two of the four conditions for each. No whiff.</p>
-<p><b>What the irrelevant channel did, which was the condition built to favour the homeostatic gate.</b> It did not hurt the global surprise gate the way I predicted; the per-prediction step sizes (IDBD) were the best classical arm in three conditions. The one gating effect that survived the matched-rate control was the <em>global surprise</em> gate with transients and the irrelevant channel both on (+0.57 per minute over its matched constant, interval 0.13 to 1.0). That is one of 20 such comparisons, so I would not lean on it.</p>
-<p><b>Why the hunger gate loses, as far as I can tell from the runs:</b> it shuts learning off when the agent is full, which is exactly when a season change happens unnoticed; it only starts relearning once energy has already dropped. Hunger says <em>that</em> things are going badly, late, and nothing about <em>which</em> prediction is wrong. My pre-registered expectation said the same.</p>
+</details>
+<div class="cell box-kill"><span class="tag">Stage 3 verdict: kill for the hunger gate</span>
+<p>In none of the four conditions did either hunger gate eat more than the constant learning rate. The differences were small and mostly negative. Against the best classic rule, both hunger gates were clearly worse in two of four conditions.</p>
+<p>The irrelevant signal, built to favour the hunger gate, did not hurt the surprise-based gate as I expected. The best classic rule was usually IDBD, which tunes a separate learning rate for each prediction <sup class="cite"><a href="#ref-idbd">[9]</a></sup>. One gate effect survived the extra check (global surprise, with blights and the irrelevant signal both on), but that is 1 of 20 comparisons, so I would not lean on it.</p>
+<p><b>Why hunger loses:</b> it switches learning off while the agent is full, which is exactly when a season change goes unnoticed. It says <em>that</em> things are going badly, late, and nothing about <em>which</em> belief is wrong.</p>
 </div>
 
-<h4 id="stage2b-results">Stage 2b results: memory, retested where relearning is costly</h4>
-<p>Food intake per minute in the first 60 s after a season <em>returns</em>, and the fraction of time starving in the plain condition:</p>
+<h4 id="stage2b-results">Stage 2b · Memory again, where re-learning is costly</h4>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> in the foraging world, does memory of each season help? <b>Answer: kill</b> for our field-based memory, which tuned itself into never using a second table. But <b>perfect memory would help a lot</b>: an agent told the season eats 60% more in the minute after a season returns (19.9 against 12.4 per minute) and starves 3.5% of the time instead of 15%. The failure is in <em>knowing which season it is</em>.</div>
+<details class="more"><summary>Stage 2b numbers</summary>
+<p>Food per minute in the first 60 s after a season returns, and the share of time starving in the plain condition:</p>
 <div class="table-wrap"><table>
 <tr><th>Memory</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th><th>Starving (plain)</th></tr>
 <tr><td>one table</td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>0.154 <span class="ci">[0.142, 0.166]</span></td></tr>
 <tr><td>oracle (told the season)</td><td>19.9 <span class="ci">[19.6, 20.2]</span></td><td>17.9 <span class="ci">[17.5, 18.4]</span></td><td>19.9 <span class="ci">[19.6, 20.2]</span></td><td>17.9 <span class="ci">[17.5, 18.4]</span></td><td>0.035 <span class="ci">[0.030, 0.041]</span></td></tr>
 <tr><td>field bank</td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>0.154 <span class="ci">[0.142, 0.166]</span></td></tr>
 </table></div>
-<div class="cell box-kill"><span class="tag">Stage 2b verdict: kill for the field bank, but memory itself would pay</span>
-<p><b>The field bank met its kill criterion.</b> Tuning chose the novelty level at which the field never recruits a second table (every lower setting ate less on tuning seeds), so the field bank behaved exactly like one table.</p>
-<p><b>This time, memory was worth a lot.</b> An agent told the season eats 60% more in the minute after a season returns (19.9 against 12.4 per minute) and starves 3.5% of the time instead of 15%. Unlike Stage 2, relearning here is expensive, and a memory of each season would pay. What failed is <em>knowing which season it is</em> from a handful of 0/1 outcomes: the field, fed with recent prediction errors, switched too readily or not at all, and when it switched it was right about half the time on tuning seeds.</p>
-</div>
+</details>
 
-<h3 id="stage2c">Stage 2c · Memory with proper context inference</h3>
-<p><b>Question.</b> Stage 2b showed that memory would pay in the foraging world if the agent knew the season, and that the field bank could not tell. Is that a limit of memory, or of the way the field infers the context? This stage was added after Stage 3, inside the approved plan's "retest memory" step.</p>
-<h4 id="stage2c-prereg">Stage 2c pre-registration</h4>
+<h3 id="stage2c">Stage 2c · Memory with a textbook Bayesian guess</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> if the agent guesses the season with proper probability (Bayesian inference, as in models of human motor learning <sup class="cite"><a href="#ref-coin">[18]</a></sup>), does memory start to pay? <b>Answer: kill.</b> It did slightly <em>worse</em> than no memory (0.9 less food per minute after a return), and a field fed with its guesses did worse still. It picked the right season only about half the time.</div>
+<p><b>What goes wrong.</b> The memory keeps deciding that a new season has started in the middle of an unchanged one. With the fast learning rate the agent needs, one empty visit at the good site drops that site's estimate from about 0.8 to about 0.5, so the stored table looks wrong. Slower learning keeps tables steadier but makes new tables learn too slowly, and that did worse too. And the agent mostly visits the site it already believes in, so it rarely gathers the evidence that would tell seasons apart.</p>
+<details class="more"><summary>Stage 2c details: what was written down in advance, and the numbers</summary>
 <p class="note">Written and committed before any Stage 2c code. Same world, seeds, measures and conditions as Stage 2b; constant gate with the tuned α = 0.4.</p>
 <div class="cell"><span class="tag">Arms</span>
 <ol>
@@ -392,7 +358,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <div class="cell box-whiff"><span class="tag">Whiff for memory, pre-registered</span>In the plain condition, the Bayesian bank's intake in the first 60 s after a returning season recovers at least half of the oracle's advantage over one table, with the paired interval against one table above zero. If so, the field-fed arm is judged by the same test; if it passes too, the field is a workable carrier of the inference, and if not, the memory layer survives in a classical form only.</div>
 <div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The Bayesian bank's paired interval against one table includes zero or favours one table. Then memory does not pay even with proper inference from sparse outcomes, in this world.</div>
 <p class="note">Tuning picked a hazard of 1/40 per visit, which is close to the true rate (a season lasts about 40 visits). Code frozen in the commit "Stage 2c: Bayesian bank and field-fed arm, runner; frozen before evaluation seeds".</p>
-<p>Food intake per minute in the first 60 s after a season returns (30 evaluation seeds); the last column is how often the table in use matches the season (one table scores 0.40 by construction).</p>
+<p>Food per minute in the first 60 s after a season returns; the last column is how often the table in use matched the season (one table scores 0.40 by chance).</p>
 <div class="table-wrap"><table>
 <tr><th>Condition</th><th>One table</th><th>Oracle</th><th>Bayesian bank</th><th>Field fed with belief</th><th>Matches season (Bayes / field)</th></tr>
 <tr><td>No transients, no z</td><td>12.4</td><td>19.9</td><td>11.5 <span class="ci">[11.2, 11.9]</span></td><td>10.7 <span class="ci">[10.1, 11.2]</span></td><td>0.50 / 0.57</td></tr>
@@ -400,13 +366,74 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <tr><td>Irrelevant z</td><td>12.4</td><td>19.9</td><td>11.5 <span class="ci">[11.2, 11.9]</span></td><td>10.7 <span class="ci">[10.1, 11.2]</span></td><td>0.50 / 0.57</td></tr>
 <tr><td>Both</td><td>11.5</td><td>17.9</td><td>10.9 <span class="ci">[10.4, 11.4]</span></td><td>10.3 <span class="ci">[9.7, 10.9]</span></td><td>0.52 / 0.55</td></tr>
 </table></div>
-<div class="cell box-kill"><span class="tag">Stage 2c verdict: kill</span>
-<p><b>Proper Bayesian inference did not rescue memory here; it made things slightly worse.</b> In the plain condition the Bayesian bank ate 0.9 per minute <em>less</em> than one table after a returning season (interval −1.5 to −0.2), and the field fed with its belief 1.7 less. They picked the right table only about half the time.</p>
-<p><b>What goes wrong, from watching runs on tuning seeds:</b> the bank keeps deciding that a new season has started in the middle of an unchanged one. With the learning rate the single table needs (α = 0.4), one miss at the good site drags that site's prediction from about 0.8 to about 0.5, so the stored table stops predicting well and a "new season" looks likelier. Lowering α makes the stored tables steadier but makes fresh tables learn too slowly, and the bank ate less, not more (checked at α = 0.05, 0.1 and 0.2 on tuning seeds). On top of that, the agent mostly visits the site it already believes is good, so it rarely collects the evidence that would tell seasons apart.</p>
-</div>
+</details>
 
+<h3 id="stage4">Stage 4 · All layers together (not run)</h3>
+<p>The plan ended with a long test comparing four agents, each adding one layer: classic retraining, plus the fast learner, plus memory, plus the gate. The plan also said: if memory and the gate both fail, stop, because the combination then reduces to known methods. Both failed, so Stage 4 was not run. Its original design is in the <a href="#original-plan">original plan</a>.</p>
 
-<h3 id="stage4">Stage 4 · The ladder: a 2D version of the four-week test</h3>
+<h2 id="verdicts">What would come next</h2>
+<p>The one solid lead is that memory pays when the agent knows its situation, and every method we tried failed at working it out. A natural next test, not yet run or approved: keep a <b>slow, careful model of each season</b> just for recognising seasons, separate from the <b>fast learner that acts</b>. That is the survey's slow/fast split, applied to recognising situations rather than to learning itself. It would get its own whiff and kill written down first.</p>
+
+<h2 id="original-plan">The original plan</h2>
+<p>For the record, this is the plan as approved on December 4, before any results. Parts of it were not built (the unicycle, payloads, friction patches, stations) because the plan's stop rule ended the work first.</p>
+<details class="more"><summary>Show the original plan</summary>
+<h4 id="scope">What 2D can and cannot show</h4>
+<p>It is worth being plain about this before building anything, because a 2D world is easy to design so that the favoured method wins.</p>
+<div class="table-wrap"><table>
+<tr><th>2D can show</th><th>2D cannot show</th></tr>
+<tr><td>Whether the layers interact as claimed: does the leak bound drift, does the state make returning conditions cheap, does the gate avoid learning from transients?</td><td>Anything about large behavior models or VLAs. Our "slow prior" is a toy stand-in; it says nothing about whether a fast head on a real foundation model behaves the same.</td></tr>
+<tr><td>Whether an internal-state gate beats <em>classical</em> answers to "when should I learn": a tuned constant rate, error dead zones, meta-learned step sizes <sup class="cite"><a href="#ref-idbd">[9]</a></sup>, change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>, uncertainty-weighted rates <sup class="cite"><a href="#ref-yudayan">[7]</a>,<a href="#ref-behrens">[8]</a></sup>.</td><td>Hardware: contact, sensor noise that is not Gaussian, wear, wall-clock weeks. The survey's gap G1 (learning on hardware, from its own signal, for long, while keeping old skills) needs a robot.</td></tr>
+<tr><td>The conditions under which each layer pays off (how often contexts recur, how big and how lasting the changes are), mapped with sliders and sweeps.</td><td>The survey's "human minutes" measure. We replace it with an honest proxy (offline compute and oracle labels used), which is not the same thing.</td></tr>
+<tr><td>Hundreds of seeded lifetimes, cheaply, with confidence intervals.</td><td>That a win here transfers. A win in 2D is a reason to try a robot, not a finding about robots.</td></tr>
+</table></div>
+<p>So the most a 2D study can deliver is a <em>whiff</em>: evidence that the layered design does something the simple baselines do not, under conditions we can describe. It can also deliver a clear failure (a <em>kill</em>, in the sense defined above), which would be cheaper to learn here than on a robot.</p>
+<h4 id="world">The testbed</h4>
+<p>One continuous 2D arena, one agent, and a schedule of changes that the agent is not told about. The agent is a point mass (later a unicycle) that must track targets, forage for food and carry items to a nest. It has an <b>energy reserve</b> that drains with time and effort and refills when it eats; this is the homeostatic variable \(h\) that the gate may read. The schedule draws from five kinds of change, chosen to mirror the survey's robot test:</p>
+<div class="table-wrap"><table>
+<tr><th>Survey (robot)</th><th>2D stand-in</th><th>Kind</th></tr>
+<tr><td>payload</td><td>carried mass changes the dynamics</td><td>persistent, recurring</td></tr>
+<tr><td>friction</td><td>patches of the floor with different drag</td><td>persistent, location-bound</td></tr>
+<tr><td>(not in survey)</td><td>wind field; gusts</td><td>persistent / transient</td></tr>
+<tr><td>a new object</td><td>a new food type with a different reward and look</td><td>novel</td></tr>
+<tr><td>a re-ordered task</td><td>the order of stations to visit changes (ties to the skill-chaining perspective)</td><td>structural</td></tr>
+</table></div>
+<p><b>Measures</b>, fixed before any comparison is run:</p>
+<ul>
+<li><b>Adaptation latency:</b> sim-seconds after a change until rolling performance is back within 10% of its pre-change level.</li>
+<li><b>Retention:</b> performance on the first minute of a <em>returning</em> condition, as a fraction of its level at the end of its previous exposure.</li>
+<li><b>Supervision cost</b> (stand-in for human minutes): oracle labels used (for example, being told "the condition changed") and offline retraining steps.</li>
+</ul>
+<h4 id="baselines">Baselines, and how to keep them fair</h4>
+<p>A gate that only beats "no gate" proves little. Each stage includes the strongest simple method we know for its job, and every method gets the same hyperparameter-tuning budget, tuned on one set of change schedules and scored on held-out schedules.</p>
+<div class="table-wrap"><table>
+<tr><th>Job</th><th>Proposed layer</th><th>Baselines it must beat</th></tr>
+<tr><td>Adapt to a change</td><td>Leaky fast adapter (Eq. above)</td><td>no adaptation; textbook adaptive law <sup class="cite"><a href="#ref-slotine">[3]</a></sup>; recursive least squares; periodic offline refit with replay</td></tr>
+<tr><td>Remember a context</td><td>Field-like persistent state</td><td>single head that re-adapts; oracle context label (upper bound); bank of models selected by change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup></td></tr>
+<tr><td>Decide when to learn</td><td>Gate from internal state \(h\) and error</td><td>tuned constant rate; error dead zone <sup class="cite"><a href="#ref-ioannou">[4]</a></sup>; surprise / uncertainty-scaled rate <sup class="cite"><a href="#ref-yudayan">[7]</a>,<a href="#ref-behrens">[8]</a></sup>; meta-learned step size (IDBD) <sup class="cite"><a href="#ref-idbd">[9]</a></sup></td></tr>
+<tr><td>Keep old skills</td><td>Offline consolidation with replay</td><td>fine-tuning without replay; EWC <sup class="cite"><a href="#ref-ewc">[13]</a></sup></td></tr>
+</table></div>
+<p class="note">An honest prior: the uncertainty-scaled baselines are strong, and the neuroscience behind the gate (acetylcholine and noradrenaline as expected and unexpected uncertainty <sup class="cite"><a href="#ref-yudayan">[7]</a></sup>) already formalises much of "surprise" as Bayesian statistics. If the gate wins, the most likely reason is a part those baselines do not have: an internal variable that says which errors <em>matter to the agent</em>. Stage 3 is designed around that one difference.</p>
+<h4>Stage 2 as first planned</h4>
+
+<p><b>Question.</b> When conditions come back (wind A, then B, then A again, then C, then B), does a field-like context state cut re-adaptation latency and keep old adaptations, compared with one head that simply re-adapts?</p>
+<p><b>Setup.</b> A bank of fast heads, one per remembered context, and a dynamic neural field over contexts (self-sustaining peak, winner-take-all) driven by which head currently predicts best <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>. Only the selected head adapts. Recurrence statistics (how often, how long, how similar) are sliders.</p>
+<p><b>Baselines.</b> Single head; single head with leak; oracle context label (upper bound); model bank selected by Bayesian change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>.</p>
+<div class="cell box-whiff"><span class="tag">Whiff</span>On returning conditions, the field state halves re-adaptation latency against the best single head and reaches at least 80% of the oracle's retention, using no oracle labels. Matching the change-point bank is enough here; the field's argument is that it is a dynamical state usable by the rest of the agent, not that it is a better detector.</div>
+<div class="cell box-kill"><span class="tag">Kill for layer iii</span>A well-tuned single head matches it across the recurrence settings we pre-register. We would then report the narrow range, if any, where state pays.</div>
+<h4>Stage 3 as first planned</h4>
+<p><b>Question.</b> Does a gate that reads the agent's internal state learn from the right errors at the right times better than the classical rules for when to learn?</p>
+<p><b>Setup.</b> The agent now forages with an energy reserve. The change schedule mixes three kinds of error on purpose:</p>
+<ul>
+<li><b>persistent shifts</b> it should learn (new wind, heavier payload);</li>
+<li><b>transients</b> it should not learn (gusts, a brief shove);</li>
+<li><b>irrelevant errors</b> that are real and persistent but do not affect its survival (a drifting sensor channel that no behaviour depends on), alongside relevant ones of the same size.</li>
+</ul>
+<p>The third kind is where an internal, homeostatic signal could carry information that surprise alone does not: surprise says the world changed, the energy deficit says the change is costing the agent. That is the gap a homeostatic gate would have to fill to be worth having.</p>
+<p><b>Gates compared.</b> Constant (tuned); error dead zone; surprise (error relative to its running variance); uncertainty-weighted rate <sup class="cite"><a href="#ref-behrens">[8]</a></sup>; IDBD <sup class="cite"><a href="#ref-idbd">[9]</a></sup>; change-point reset <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>; homeostatic deficit alone; homeostatic × surprise. Same tuning budget for all, scored on held-out schedules, 30 seeds.</p>
+<div class="cell box-whiff"><span class="tag">Whiff</span>A gate that uses \(h\) beats the best of {tuned constant, surprise, uncertainty-weighted, IDBD, change-point} on a pre-registered score (latency and retention combined) by a margin outside the 95% interval, on held-out schedules, and the gain comes from the irrelevant-error or transient conditions, as the argument predicts.</div>
+<div class="cell box-kill"><span class="tag">Kill (the survey's own criterion)</span>No gate beats a tuned constant rate: the gate is dead in 2D. A weaker outcome is also informative: surprise-type gates beat the constant rate but \(h\) adds nothing. Then gating is real but it is classical statistics, and the emotion and neuromodulation framing adds nothing we could measure.</div>
+<p class="note">My expectation going in: the uncertainty-based baselines will be hard to beat on persistent shifts and transients. If the homeostatic gate has an edge anywhere, it is on irrelevant errors. That is one condition, and a win there could look built-in, so the irrelevant-error setups are fixed and published before the gate is tuned.</p>
+<h4>Stage 4 as first planned</h4>
 <p><b>Question.</b> Over one long lifetime with scheduled changes, does each layer pay for itself?</p>
 <p><b>Setup.</b> Four "weeks" of sim time, each with scheduled changes from the testbed table, including returns to earlier conditions and a re-ordered station sequence. The slow prior is a small network pretrained offline over a distribution of conditions that deliberately leaves some changes out, to test the survey's claim that the fast layer can only reach what the slow one covered <sup class="cite"><a href="#ref-oconnell">[2]</a>,<a href="#ref-cully">[16]</a></sup>.</p>
 <div class="table-wrap"><table>
@@ -419,25 +446,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 </table></div>
 <div class="cell box-whiff"><span class="tag">Whiff</span>Each step A→B→C→D improves at least one of latency, retention or supervision cost without worsening another beyond its interval, and D beats A on latency at equal or lower supervision cost.</div>
 <div class="cell box-kill"><span class="tag">Kill (the survey's criterion, translated)</span>A matches D on latency and retention within the same supervision budget, or D is no better than C with the gate replaced by a constant rate.</div>
-<div class="placeholder">Sim 4 goes here.</div>
-
-<h2 id="verdicts">Decision points</h2>
-<div class="cell"><span class="tag">Where the direction stands (December 4, 2026)</span>
-<p><b>No whiff for the survey's direction as written.</b> The fast adapter behaves as adaptive control says (Stage 1). The persistent state did not pay where relearning is cheap (Stage 2), and the field could not find the right memory where relearning is costly (2b), nor could a Bayesian bank (2c). The hunger gate never beat a constant learning rate (Stage 3).</p>
-<p><b>One robust positive, and the bottleneck it points to.</b> In the foraging world, an agent <em>told</em> the season eats 60% more after a season returns and starves a quarter as often. Memory would pay. Everything that failed, failed at the same step: <b>working out which situation it is in, from its own sparse and self-chosen experience, while learning fast enough to cope.</b> Fast learning makes each stored model noisy, and acting on current beliefs means the agent seldom gathers the evidence that would correct them. The survey named "when and from what signal to learn" as the open problem; these runs suggest the sharper version is "which context am I in", and that it cannot be separated from how fast the agent learns and where it chooses to look.</p>
-<p>That is a hypothesis drawn from these results, not a finding, and it is not what the survey proposed.</p>
-</div>
-<p>After each stage the verdict is written here before the next stage starts. If Stage 3 kills the gate, Stage 4 still runs (layers i to iii may stand on their own) but without arm D, and the page says so. If Stage 2 and Stage 3 both fail, we stop: the direction reduces to adaptive control plus replay, which is known.</p>
-<div class="table-wrap"><table>
-<tr><th>Stage</th><th>Status</th><th>Verdict</th></tr>
-<tr><td>0 Harness</td><td>done</td><td>Shared model file for page and sweeps; seeded runs repeat exactly.</td></tr>
-<tr><td>1 Fast adapter</td><td>done (Dec 4)</td><td>Passes as calibration (T0 to T3a); my extra prediction T3b failed. the gradient-law learners are the only ones that stay safe off their path; replay-everything refit is weakest; a perfect gate would recover about 60% of gust damage. <a href="#stage1-tests">Details</a>.</td></tr>
-<tr><td>2 Persistent state</td><td>done (Dec 4)</td><td><b>Kill in this world.</b> Field bank equals a single head (ratio 1.000); even perfect memory cuts return cost only 20 to 26% because relearning is nearly free, and the safe fast law makes heads too poor at prediction to tell winds apart. <a href="#stage2-results">Details</a>.</td></tr>
-<tr><td>3 Gate</td><td>done (Dec 4)</td><td><b>Kill.</b> The hunger gate never beat a tuned constant learning rate, and lost to the best classical rule. <a href="#stage3-results">Details</a>.</td></tr>
-<tr><td>2b Memory, costly world</td><td>done (Dec 4)</td><td><b>Kill for the field bank,</b> but perfect memory would raise post-return intake 60% and cut starvation from 15% to 3.5%. The missing piece is inferring the context. <a href="#stage2b-results">Details</a>.</td></tr>
-<tr><td>2c Memory, Bayesian inference</td><td>done (Dec 4)</td><td><b>Kill.</b> A Bayesian bank did slightly worse than one table: fast learning makes stored tables noisy, and the agent's own choices starve the inference of evidence. <a href="#stage2c">Details</a>.</td></tr>
-<tr><td>4 Ladder</td><td>not run</td><td>By the plan's own rule (Stages 2 and 3 both failed), the ladder is not run: with layers iii and iv killed, it reduces to adaptive control plus replay.</td></tr>
-</table></div>
+</details>
 
 <section class="refs">
 <h2 id="references">References</h2>

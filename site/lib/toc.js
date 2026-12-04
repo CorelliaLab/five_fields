@@ -17,7 +17,7 @@
     const isRef = el.id === 'references';
     let num = '';
     if (el.tagName === 'H2') { if (!isRef) { n2++; n3 = 0; num = `${n2}`; } }
-    else num = `${n2}.${n3++}`;
+    else num = `${n2}.${++n3}`;
     const text = el.textContent;
     if (num) el.insertAdjacentHTML('afterbegin', `<span class="num">${num}</span>`);
     items.push({ level: el.tagName === 'H2' ? 2 : 3, text: num ? `${num}  ${text}` : text, id: el.id, el });
