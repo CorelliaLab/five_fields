@@ -29,6 +29,7 @@
 <li><b>Kill</b>: a result, also written down in advance, that rules an ingredient out in that world (as in "kill criterion"). It has nothing to do with skills or with the agent.</li>
 <li><b>Online learning</b> (or plasticity): the agent changes itself while it acts, with no retraining break.</li>
 <li><b>Learning rate</b> (also gain, written Γ or α): how big a step the agent takes each time it learns. Big steps adapt fast but are jumpy.</li>
+<li><b>Re-learning</b>: learning a situation again after the agent has partly or fully overwritten it. Example: the wind changes from pattern A to B and back to A; with no memory, the agent must learn A a second time. How fast and how costly that is decides whether memory is worth having.</li>
 <li><b>Gate</b>: a signal that turns learning up or down from moment to moment.</li>
 <li><b>Memory bank</b>: several stored models, one per situation, plus a rule for picking which one to use. A stored model is called a "head" or "table" in the details.</li>
 <li><b>Oracle</b>: a cheat used only for comparison. It is told the hidden truth (for example, which season it is), so it shows the best any method could do.</li>
@@ -41,7 +42,7 @@
 <p><b>No whiff for the idea as written.</b></p>
 <ul>
 <li><b>Fast learner:</b> works, exactly as classic adaptive control predicts (<a href="#stage1">Stage 1</a>). That is good news for the simulation, but it is not new.</li>
-<li><b>Memory:</b> did not help where relearning is cheap (<a href="#stage2">Stage 2</a>). Where relearning is expensive, memory <em>would</em> help a lot, but neither our field-based memory nor a textbook Bayesian memory could tell which situation the agent was in (<a href="#stage3">Stage 2b</a>, <a href="#stage2c">Stage 2c</a>).</li>
+<li><b>Memory:</b> did not help where re-learning is cheap (<a href="#stage2">Stage 2</a>). Where re-learning is expensive, memory <em>would</em> help a lot, but neither our field-based memory nor a textbook Bayesian memory could tell which situation the agent was in (<a href="#stage3">Stage 2b</a>, <a href="#stage2c">Stage 2c</a>).</li>
 <li><b>Hunger-driven gate:</b> never beat a well-chosen constant learning rate (<a href="#stage3">Stage 3</a>).</li>
 </ul>
 <p><b>The lead.</b> In the foraging world, an agent told the season eats 60% more after a season returns and starves a quarter as often. Everything that failed, failed at one step: <b>working out which situation it is in, from its own sparse experience, while learning fast.</b> Learning fast makes each stored model noisy. And because the agent goes where it already expects food, it rarely collects the evidence that would correct it. That is a hypothesis drawn from these results, not a finding, and it is not what the survey proposed.</p>
@@ -49,9 +50,9 @@
 <div class="table-wrap"><table>
 <tr><th>Stage</th><th>Question</th><th>Answer</th></tr>
 <tr><td><a href="#stage1">1</a></td><td>Does the fast learner behave as theory says?</td><td>Yes (calibration passed).</td></tr>
-<tr><td><a href="#stage2">2</a></td><td>Does memory help when winds come back?</td><td><b>Kill.</b> Relearning is so quick that even perfect memory helps little.</td></tr>
+<tr><td><a href="#stage2">2</a></td><td>Does memory help when winds come back?</td><td><b>Kill.</b> Re-learning is so quick that even perfect memory helps little.</td></tr>
 <tr><td><a href="#stage3">3</a></td><td>Does a hunger gate beat a constant learning rate?</td><td><b>Kill.</b> It never did.</td></tr>
-<tr><td><a href="#stage2b-results">2b</a></td><td>Does memory help when relearning is costly?</td><td><b>Kill</b> for our memory, but perfect memory would help a lot.</td></tr>
+<tr><td><a href="#stage2b-results">2b</a></td><td>Does memory help when re-learning is costly?</td><td><b>Kill</b> for our memory, but perfect memory would help a lot.</td></tr>
 <tr><td><a href="#stage2c">2c</a></td><td>Does a Bayesian memory do better?</td><td><b>Kill.</b> Slightly worse than no memory.</td></tr>
 <tr><td><a href="#stage4">4</a></td><td>Do all layers together pay off?</td><td>Not run: the plan said to stop once memory and gate both failed.</td></tr>
 </table></div>
@@ -179,7 +180,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 </ol></div>
 
 <h3 id="stage2">Stage 2 · Memory, when winds come back</h3>
-<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> if the wind keeps switching among three patterns, does remembering each pattern help when it returns? <b>Answer: kill.</b> The fast learner re-learns a wind in under a second, so even a perfect memory reduces the error only about 25%, and our memory did not even manage that. <b>Why it matters:</b> memory can only pay where relearning is costly. That is why Stage 3 moved to a different world.</div>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> if the wind keeps switching among three patterns, does remembering each pattern help when it returns? <b>Answer: kill.</b> The fast learner re-learns a wind in under a second, so even a perfect memory reduces the error only about 25%, and our memory did not even manage that. <b>Why it matters:</b> memory can only pay where re-learning is costly. That is why Stage 3 moved to a different world.</div>
 <p>The world is Sim 1's, but the wind switches among three patterns (A, B, C) without warning. The agent has four stored models and a "field" that picks one. The field is a small set of competing units, one per stored model, as in the survey's layer 3 <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>. The best-predicting model's unit wins and holds on until the evidence clearly turns.</p>
 <div class="sim" id="sim-context"></div>
 <p class="sim-caption"><b>Sim 2. Three winds that keep coming back.</b> Left: the true wind (grey) and the stored model in use (blue), along the path, with bars showing how badly each stored model predicts right now. Right: the last 60 s of tracking error, which wind is on, and which model is in use. If memory worked, the model line would step in time with the wind line.</p>
@@ -239,7 +240,11 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 
 <h3 id="stage3">Stage 3 · The hunger gate, in a foraging world</h3>
 <div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> does a gate driven by hunger decide when to learn better than classic rules do? <b>Answer: kill.</b> It never beat a well-chosen constant learning rate, and it lost to the best classic rule. Hunger tells the agent that things are going badly, but late, and not what to fix. The same world was used to retest memory (Stage 2b, below).</div>
-<p>Here relearning is costly, which Stage 2 lacked. Four food sites sit in an arena. Each visit takes 2 s and gives food or nothing. One site is good (80% chance of food) and the rest poor (20%). Every 120 s the "season" changes and a different site becomes good. Seasons come back. The agent has an energy reserve that drains and refills when it eats; its hunger is the gate's signal.</p>
+<div class="cell"><span class="tag">Where this world comes from</span>
+<p>The survey's last ingredient comes from <b>homeostatic and emotional robots</b> <sup class="cite"><a href="#ref-canamero">[19]</a></sup><sup class="cite"><a href="#ref-mandamasio">[20]</a></sup>. In that work a robot has to keep an internal variable, such as energy, in a safe range. The deficit, roughly "hunger", becomes a drive that shapes what the robot does. The survey proposed one extra use for that signal: let hunger also decide <em>when to learn</em> (the gate <i>g</i> in the equation above). The wind world has no needs, so we built this small foraging world to give the agent one. The world is our own design, not copied from a paper. It follows the classic set-up of a robot that must find food to keep its energy up.</p>
+<p><b>What exactly is checked.</b> Not whether the agent learns: every version does. Here hunger only sets <em>how fast the agent learns</em>. It does not change what the agent does. Every version picks sites the same way, from its current guesses. The test: does a hunger-driven learning rate give more food and less starving than (a) the best fixed learning rate and (b) classic rules that set the learning rate from surprise? <b>Not tested:</b> hunger or emotion as a drive to <em>act</em>. That is a different and older idea, and this page says nothing about it.</p>
+</div>
+<p>Here re-learning is costly, which Stage 2 lacked. Four food sites sit in an arena. Each visit takes 2 s and gives food or nothing. One site is good (80% chance of food) and the rest poor (20%). Every 120 s the "season" changes and a different site becomes good. Seasons come back. The agent has an energy reserve that drains and refills when it eats; its hunger is the gate's signal.</p>
 <p>Two extra conditions were switched on and off to give the hunger gate its best chance:</p>
 <ul>
 <li><b>Blights</b>: a site briefly stops giving food for 15 s. Learning from these is mostly harmful.</li>
@@ -256,10 +261,10 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 </ol></div>
 <details class="more"><summary>Stage 3 details: what was written down in advance, and all numbers</summary>
 <h4 id="stage3-prereg">Written down before the run (Stage 3 and 2b)</h4>
-<p class="note">Written and committed before any Stage 3 code existed, after Stage 2 showed that memory cannot pay where relearning is cheap. As before: tuning seeds 101 to 110 while building, evaluation seeds 1 to 30 run once after the code is frozen, and later changes are listed here with reasons.</p>
+<p class="note">Written and committed before any Stage 3 code existed, after Stage 2 showed that memory cannot pay where re-learning is cheap. As before: tuning seeds 101 to 110 while building, evaluation seeds 1 to 30 run once after the code is frozen, and later changes are listed here with reasons.</p>
 <div class="cell"><span class="tag">The foraging world</span>
 <ul>
-<li>Four food sites in the arena. The agent travels between them at fixed speed (no wind; the learning problem is now <em>where food is</em>, not how to fly). Each visit takes 1 s and yields 1 unit of food with the site's current probability, else nothing. Feedback is sparse: one outcome per visit, a visit every few seconds, so relearning is costly.</li>
+<li>Four food sites in the arena. The agent travels between them at fixed speed (no wind; the learning problem is now <em>where food is</em>, not how to fly). Each visit takes 1 s and yields 1 unit of food with the site's current probability, else nothing. Feedback is sparse: one outcome per visit, a visit every few seconds, so re-learning is costly.</li>
 <li><b>Energy</b> \(h \in [0,1]\) drains at 0.02 per second and rises 0.3 per unit eaten. The deficit \(d = 1 - h\) is the homeostatic signal.</li>
 <li><b>Seasons:</b> three seasons (A, B, C), each a different assignment of food probabilities to sites (one good site at 0.8, the others at 0.2, the good site different in each season). Seasons last 120 s and recur in random order, never the same twice in a row; 20 seasons per lifetime.</li>
 <li><b>Transients</b> (condition switch): at random, about once a minute, one site yields nothing for 15 s ("blight"), then returns to normal. Learning from these is mostly harmful.</li>
@@ -470,6 +475,8 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <li id="ref-cully">A. Cully, J. Clune, D. Tarapore and J.-B. Mouret. Robots that can adapt like animals. <em>Nature</em>, 2015. <a href="https://doi.org/10.1038/nature14422">doi:10.1038/nature14422</a> <span class="rs">[survey]</span></li>
 <li id="ref-pearcehall">J. M. Pearce and G. Hall. A model for Pavlovian learning: variations in the effectiveness of conditioned but not of unconditioned stimuli. <em>Psychological Review</em> 87(6), 1980. <span class="rs">[memory]</span></li>
 <li id="ref-coin">J. B. Heald, M. Lengyel and D. M. Wolpert. Contextual inference underlies the learning of sensorimotor repertoires. <em>Nature</em> 600, 2021. <a href="https://doi.org/10.1038/s41586-021-04129-3">doi:10.1038/s41586-021-04129-3</a> <span class="rs">[memory]</span></li>
+<li id="ref-canamero">L. Cañamero. Embodied robot models for interdisciplinary emotion research. <em>IEEE Transactions on Affective Computing</em>, 2019. <a href="https://doi.org/10.1109/TAFFC.2019.2908162">doi:10.1109/TAFFC.2019.2908162</a> <span class="rs">[survey]</span></li>
+<li id="ref-mandamasio">K. Man and A. Damasio. Homeostasis and soft robotics in the design of feeling machines. <em>Nature Machine Intelligence</em> 1, 446–452, 2019. <a href="https://doi.org/10.1038/s42256-019-0103-7">doi:10.1038/s42256-019-0103-7</a> <span class="rs">[survey]</span></li>
 </ol>
 </section>
 
