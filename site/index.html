@@ -269,13 +269,13 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 </ul></div>
 <div class="cell"><span class="tag">The agent</span>
 <ul>
-<li>Fast parameters are per-site predictions \(Q_i\) (food) and \(Z_i\) (the irrelevant reading), updated after each visit by Eq. 1 in discrete form: \(Q_i \leftarrow Q_i + g\,lpha\,(r - Q_i) - \sigma\,(Q_i - 0.5)\), the same for \(Z_i\).</li>
+<li>Fast parameters are per-site predictions \(Q_i\) (food) and \(Z_i\) (the irrelevant reading), updated after each visit by Eq. 1 in discrete form: \(Q_i \leftarrow Q_i + g\,\alpha\,(r - Q_i) - \sigma\,(Q_i - 0.5)\), the same for \(Z_i\).</li>
 <li>Choice of the next site: softmax over \(Q_i\) minus a travel cost, with a fixed temperature for every arm (not tuned).</li>
 <li>The gate \(g \in [0, 2]\) is <b>global</b>: one value broadcast to all predictions, as a neuromodulator would be. Per-channel gates appear only as classical baselines.</li>
 </ul></div>
 <div class="cell"><span class="tag">Gates compared (Stage 3)</span>
 <ol>
-<li><b>Constant</b> \(g = 1\); \(lpha\) tuned over {0.05, 0.1, 0.2, 0.4}. Every other arm uses this \(lpha\) and tunes one knob of its own over four values.</li>
+<li><b>Constant</b> \(g = 1\); \(\alpha\) tuned over {0.05, 0.1, 0.2, 0.4}. Every other arm uses this \(\alpha\) and tunes one knob of its own over four values.</li>
 <li><b>Dead zone</b> (global): \(g = 2\) when the visit's absolute prediction error exceeds a threshold, else 0.</li>
 <li><b>Surprise, global</b> (Pearce–Hall style associability <sup class="cite"><a href="#ref-pearcehall">[17]</a></sup>): \(g\) follows a running average of absolute prediction errors over all channels, scaled.</li>
 <li><b>Surprise, per channel</b>: the same, but food and \(z\) each get their own \(g\). A classical baseline that a neuromodulator could not implement.</li>
