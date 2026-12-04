@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Five Fields in 2D: robots that keep learning on the job</title>
+<title>Five Fields in 2D: how do robots keep learning after they ship?</title>
 <meta name="description" content="An interactive paper: testing in 2D simulation whether a layered design for online learning beats classical learners.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="style.css">
@@ -14,14 +14,14 @@
 
 <header class="title" id="top">
   <h1>Five Fields in 2D</h1>
-  <p class="sub">Testing ideas from five research fields on how robots can keep learning on the job (online learning, or "plasticity")</p>
+  <p class="sub">How do robots keep learning after they ship?</p>
   <p class="sub2">An interactive paper with live 2D simulations</p>
   <div class="meta">Von Simmons with Claude · December 4, 2026 · follows the perspective <a href="survey/plasticity_survey.pdf"><em>Plastic Robots</em></a> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
   <div class="status">All planned tests run, plus two follow-ups · no whiff for the survey's new layers · one pass for plasticity</div>
 </header>
 
 <div class="abstract">
-<b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. A follow-up that helped the agent recognise situations better still did not gain it food, because the cost lies in noticing the change at all. Last, a world that changes in kind (wind, then rocks to steer around): one model with plastic connections learned both and handled both together, a real plasticity result, but it came from the classic learning law given a bump sensor, not from the survey's new layers. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
+<b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work (called online learning, or plasticity), drawn from five research fields: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. A follow-up that helped the agent recognise situations better still did not gain it food, because the cost lies in noticing the change at all. Last, a world that changes in kind (wind, then rocks to steer around): one model with plastic connections learned both and handled both together, a real plasticity result, but it came from the classic learning law given a bump sensor, not from the survey's new layers. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
 </div>
 
 <div class="cell takeaways" id="takeaways"><span class="tag">Key takeaways</span>
