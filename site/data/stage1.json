@@ -1,0 +1,602 @@
+{
+ "generated": "2026-12-04",
+ "seeds": 30,
+ "tests": {
+  "T0": {
+   "identical": true,
+   "steady": [
+    0.0106477238482886,
+    0.03198325606728545,
+    0.03144059853236295
+   ]
+  },
+  "T1": {
+   "fraction_halved": 1,
+   "median_latency_s": 2.18,
+   "lap_s": 7.85,
+   "pass": true
+  },
+  "T4": {
+   "none": {
+    "params": {
+     "method": "none"
+    },
+    "steadyRMS": {
+     "mean": 0.1378,
+     "lo": 0.1326,
+     "hi": 0.143
+    },
+    "latency_s": {
+     "mean": 31.2518,
+     "lo": 27.9135,
+     "hi": 34.5901
+    },
+    "latency_median_s": 32.33,
+    "modelErr_path": {
+     "mean": 1.8725,
+     "lo": 1.7983,
+     "hi": 1.9467
+    },
+    "modelErr_arena": {
+     "mean": 1.8634,
+     "lo": 1.8046,
+     "hi": 1.9223
+    },
+    "theta": {
+     "mean": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    "transferRMS": {
+     "mean": 0.1512,
+     "lo": 0.1365,
+     "hi": 0.1659
+    },
+    "frozen_same_path_diverged": 0
+   },
+   "lyap_textbook": {
+    "params": {
+     "method": "lyap",
+     "Gamma": 4
+    },
+    "steadyRMS": {
+     "mean": 0.028,
+     "lo": 0.0256,
+     "hi": 0.0304
+    },
+    "latency_s": {
+     "mean": 2.7203,
+     "lo": 2.3306,
+     "hi": 3.1099
+    },
+    "latency_median_s": 2.18,
+    "modelErr_path": {
+     "mean": 0.5851,
+     "lo": 0.5349,
+     "hi": 0.6353
+    },
+    "modelErr_arena": {
+     "mean": 1.1269,
+     "lo": 1.0555,
+     "hi": 1.1983
+    },
+    "theta": {
+     "mean": 4.8905,
+     "lo": 4.5267,
+     "hi": 5.2544
+    },
+    "transferRMS": {
+     "mean": 0.0932,
+     "lo": 0.0813,
+     "hi": 0.1052
+    },
+    "frozen_same_path_diverged": 0
+   },
+   "lyap": {
+    "params": {
+     "method": "lyap",
+     "Gamma": 16
+    },
+    "steadyRMS": {
+     "mean": 0.0157,
+     "lo": 0.0145,
+     "hi": 0.017
+    },
+    "latency_s": {
+     "mean": 2,
+     "lo": 2,
+     "hi": 2
+    },
+    "latency_median_s": 2,
+    "modelErr_path": {
+     "mean": 1.3414,
+     "lo": 1.2396,
+     "hi": 1.4432
+    },
+    "modelErr_arena": {
+     "mean": 1.6741,
+     "lo": 1.5646,
+     "hi": 1.7836
+    },
+    "theta": {
+     "mean": 6.8645,
+     "lo": 6.2843,
+     "hi": 7.4446
+    },
+    "transferRMS": {
+     "mean": 0.1123,
+     "lo": 0.0976,
+     "hi": 0.127
+    },
+    "frozen_same_path_diverged": 0
+   },
+   "lyap_leak": {
+    "params": {
+     "method": "lyap",
+     "Gamma": 16,
+     "sigma": 0.05
+    },
+    "steadyRMS": {
+     "mean": 0.0135,
+     "lo": 0.0125,
+     "hi": 0.0145
+    },
+    "latency_s": {
+     "mean": 2,
+     "lo": 2,
+     "hi": 2
+    },
+    "latency_median_s": 2,
+    "modelErr_path": {
+     "mean": 0.9986,
+     "lo": 0.9344,
+     "hi": 1.0628
+    },
+    "modelErr_arena": {
+     "mean": 1.3482,
+     "lo": 1.2673,
+     "hi": 1.4291
+    },
+    "theta": {
+     "mean": 3.1168,
+     "lo": 2.8379,
+     "hi": 3.3956
+    },
+    "transferRMS": {
+     "mean": 0.0978,
+     "lo": 0.0877,
+     "hi": 0.108
+    },
+    "frozen_same_path_diverged": 0
+   },
+   "rls": {
+    "params": {
+     "method": "rls",
+     "rlsForget": 2
+    },
+    "steadyRMS": {
+     "mean": 0.0027,
+     "lo": 0.0027,
+     "hi": 0.0028
+    },
+    "latency_s": {
+     "mean": 2,
+     "lo": 2,
+     "hi": 2
+    },
+    "latency_median_s": 2,
+    "modelErr_path": {
+     "mean": 0.0636,
+     "lo": 0.0591,
+     "hi": 0.0681
+    },
+    "modelErr_arena": {
+     "mean": 158.8443,
+     "lo": 142.4717,
+     "hi": 175.217
+    },
+    "theta": {
+     "mean": 5873.3825,
+     "lo": 4838.5542,
+     "hi": 6908.2109
+    },
+    "transferRMS": {
+     "mean": 102.5593,
+     "lo": 52.2894,
+     "hi": 152.8292
+    },
+    "frozen_same_path_diverged": 9
+   },
+   "rls_bounded": {
+    "params": {
+     "method": "rls",
+     "rlsForget": 2,
+     "rlsCap": 100
+    },
+    "steadyRMS": {
+     "mean": 0.0246,
+     "lo": 0.0227,
+     "hi": 0.0265
+    },
+    "latency_s": {
+     "mean": 4.0135,
+     "lo": 3.1629,
+     "hi": 4.864
+    },
+    "latency_median_s": 3.18,
+    "modelErr_path": {
+     "mean": 1.2737,
+     "lo": 1.1979,
+     "hi": 1.3496
+    },
+    "modelErr_arena": {
+     "mean": 19.3835,
+     "lo": 17.0184,
+     "hi": 21.7487
+    },
+    "theta": {
+     "mean": 414.9436,
+     "lo": 361.4736,
+     "hi": 468.4137
+    },
+    "transferRMS": {
+     "mean": 0.4844,
+     "lo": 0.4524,
+     "hi": 0.5163
+    },
+    "frozen_same_path_diverged": 0
+   },
+   "refit": {
+    "params": {
+     "method": "refit",
+     "refitEvery": 5
+    },
+    "steadyRMS": {
+     "mean": 0.0581,
+     "lo": 0.0544,
+     "hi": 0.0619
+    },
+    "latency_s": {
+     "mean": 22.7801,
+     "lo": 18.5312,
+     "hi": 27.0291
+    },
+    "latency_median_s": 23.21,
+    "modelErr_path": {
+     "mean": 1.1604,
+     "lo": 1.0957,
+     "hi": 1.2251
+    },
+    "modelErr_arena": {
+     "mean": 2.3776,
+     "lo": 2.2378,
+     "hi": 2.5174
+    },
+    "theta": {
+     "mean": 27.8092,
+     "lo": 26.282,
+     "hi": 29.3363
+    },
+    "transferRMS": {
+     "mean": 0.1928,
+     "lo": 0.1776,
+     "hi": 0.2079
+    },
+    "frozen_same_path_diverged": 0
+   }
+  },
+  "T2": {
+   "sigma0": {
+    "theta150": {
+     "mean": 21.7146,
+     "lo": 21.6462,
+     "hi": 21.783
+    },
+    "theta300": {
+     "mean": 43.3094,
+     "lo": 43.2188,
+     "hi": 43.3999
+    },
+    "rms": {
+     "mean": 0.0137,
+     "lo": 0.0135,
+     "hi": 0.0138
+    },
+    "modelArena": {
+     "mean": 20.1071,
+     "lo": 20.0631,
+     "hi": 20.151
+    }
+   },
+   "sigma05": {
+    "theta300": {
+     "mean": 0.937,
+     "lo": 0.7763,
+     "hi": 1.0978
+    },
+    "max": 2.19,
+    "rms": {
+     "mean": 0.0284,
+     "lo": 0.0248,
+     "hi": 0.032
+    },
+    "modelArena": {
+     "mean": 1.9578,
+     "lo": 1.769,
+     "hi": 2.1467
+    }
+   },
+   "fraction_still_growing_sigma0": 1,
+   "sigma05_all_below_5": true,
+   "pass": true
+  },
+  "T3": {
+   "lissajous_by_gain": {
+    "2": {
+     "drag0": {
+      "mean": 0.0347,
+      "lo": 0.0296,
+      "hi": 0.0397
+     },
+     "drag2": {
+      "mean": 0.0909,
+      "lo": 0.089,
+      "hi": 0.0927
+     },
+     "ratio": 2.62
+    },
+    "4": {
+     "drag0": {
+      "mean": 0.0304,
+      "lo": 0.0254,
+      "hi": 0.0355
+     },
+     "drag2": {
+      "mean": 0.084,
+      "lo": 0.0824,
+      "hi": 0.0857
+     },
+     "ratio": 2.76
+    },
+    "8": {
+     "drag0": {
+      "mean": 0.0252,
+      "lo": 0.0213,
+      "hi": 0.0292
+     },
+     "drag2": {
+      "mean": 0.0698,
+      "lo": 0.0684,
+      "hi": 0.0713
+     },
+     "ratio": 2.77
+    },
+    "16": {
+     "drag0": {
+      "mean": 0.0171,
+      "lo": 0.0147,
+      "hi": 0.0195
+     },
+     "drag2": {
+      "mean": 0.0486,
+      "lo": 0.0477,
+      "hi": 0.0495
+     },
+     "ratio": 2.85
+    }
+   },
+   "circle_transfer": {
+    "drag0": {
+     "mean": 0.0932,
+     "lo": 0.0813,
+     "hi": 0.1052
+    },
+    "drag2": {
+     "mean": 0.0964,
+     "lo": 0.0851,
+     "hi": 0.1076
+    },
+    "drag2_no_learning": {
+     "mean": 0.1527,
+     "lo": 0.1359,
+     "hi": 0.1694
+    }
+   },
+   "pass": false
+  },
+  "T5": {
+   "lyap_const": {
+    "frozenRMS": {
+     "mean": 0.1741,
+     "lo": 0.1449,
+     "hi": 0.2033
+    },
+    "modelErr_path": {
+     "mean": 2.3499,
+     "lo": 1.9682,
+     "hi": 2.7315
+    }
+   },
+   "lyap_err": {
+    "frozenRMS": {
+     "mean": 0.1606,
+     "lo": 0.1305,
+     "hi": 0.1906
+    },
+    "modelErr_path": {
+     "mean": 2.174,
+     "lo": 1.7792,
+     "hi": 2.5688
+    }
+   },
+   "lyap_oracle": {
+    "frozenRMS": {
+     "mean": 0.1147,
+     "lo": 0.0996,
+     "hi": 0.1298
+    },
+    "modelErr_path": {
+     "mean": 1.5599,
+     "lo": 1.3842,
+     "hi": 1.7356
+    }
+   },
+   "rls_bounded_const": {
+    "frozenRMS": {
+     "mean": 0.0977,
+     "lo": -0.062,
+     "hi": 0.2574
+    },
+    "modelErr_path": {
+     "mean": 0.6489,
+     "lo": 0.5828,
+     "hi": 0.7151
+    }
+   },
+   "rls_bounded_err": {
+    "frozenRMS": {
+     "mean": 0.0316,
+     "lo": 0.0262,
+     "hi": 0.037
+    },
+    "modelErr_path": {
+     "mean": 0.8462,
+     "lo": 0.7901,
+     "hi": 0.9022
+    }
+   },
+   "rls_bounded_oracle": {
+    "frozenRMS": {
+     "mean": 0.0063,
+     "lo": 0.0054,
+     "hi": 0.0072
+    },
+    "modelErr_path": {
+     "mean": 0.1352,
+     "lo": 0.1205,
+     "hi": 0.1499
+    }
+   },
+   "lyap_nogusts": {
+    "frozenRMS": {
+     "mean": 0.0776,
+     "lo": 0.0662,
+     "hi": 0.0891
+    },
+    "modelErr_path": {
+     "mean": 1.0601,
+     "lo": 0.94,
+     "hi": 1.1801
+    }
+   },
+   "rls_bounded_nogusts": {
+    "frozenRMS": {
+     "mean": 0.0025,
+     "lo": 0.0024,
+     "hi": 0.0026
+    },
+    "modelErr_path": {
+     "mean": 0.0139,
+     "lo": 0.0122,
+     "hi": 0.0157
+    }
+   }
+  }
+ },
+ "tuning": {
+  "lyap": {
+   "method": "lyap",
+   "Gamma": 16
+  },
+  "lyap_grid": [
+   {
+    "Gamma": 2,
+    "score": 0.0429
+   },
+   {
+    "Gamma": 4,
+    "score": 0.035
+   },
+   {
+    "Gamma": 8,
+    "score": 0.028
+   },
+   {
+    "Gamma": 16,
+    "score": 0.0209
+   }
+  ],
+  "lyap_leak": {
+   "method": "lyap",
+   "Gamma": 16,
+   "sigma": 0.05
+  },
+  "lyap_leak_grid": [
+   {
+    "sigma": 0.05,
+    "score": 0.0179
+   },
+   {
+    "sigma": 0.1,
+    "score": 0.0198
+   },
+   {
+    "sigma": 0.2,
+    "score": 0.0214
+   },
+   {
+    "sigma": 0.5,
+    "score": 0.0235
+   }
+  ],
+  "rls": {
+   "method": "rls",
+   "rlsForget": 2
+  },
+  "rls_grid": [
+   {
+    "rlsForget": 2,
+    "score": 0.0076
+   },
+   {
+    "rlsForget": 5,
+    "score": 0.0082
+   },
+   {
+    "rlsForget": 10,
+    "score": 0.0152
+   },
+   {
+    "rlsForget": 20,
+    "score": 0.0236
+   }
+  ],
+  "refit": {
+   "method": "refit",
+   "refitEvery": 5
+  },
+  "refit_grid": [
+   {
+    "refitEvery": 5,
+    "score": 0.0886
+   },
+   {
+    "refitEvery": 10,
+    "score": 0.0945
+   },
+   {
+    "refitEvery": 20,
+    "score": 0.1207
+   },
+   {
+    "refitEvery": 30,
+    "score": 0.1304
+   }
+  ],
+  "rls_bounded": {
+   "method": "rls",
+   "rlsForget": 2,
+   "rlsCap": 100
+  }
+ }
+}

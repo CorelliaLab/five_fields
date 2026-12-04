@@ -16,13 +16,13 @@
   <h1>Five Fields in 2D</h1>
   <p class="sub">Can a layered plasticity design make a small agent learn online? A plan, and the first simulation.</p>
   <div class="meta">V.S. with Claude · notebook started December 4, 2026 · follows the perspective <em>Plastic Robots</em> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
-  <div class="status">Draft plan · awaiting go-ahead</div>
+  <div class="status">Plan approved · Stage 1 done · Stage 2 in progress</div>
 </header>
 
 <details id="toc-mobile"><summary>Contents</summary></details>
 
 <div class="abstract">
-<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Stage 1's simulation is live below. Nothing here is a result yet.
+<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Stage 1 (calibration) is done and passes; it carries no evidence for or against the direction yet.
 </div>
 
 <h2 id="question">The question</h2>
@@ -90,18 +90,90 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <p>A unit point mass tracks a target moving on a circle, in a wind field it does not know. Its slow prior is fixed: 25 Gaussian bumps over the arena plus a constant, so it can represent smooth position-dependent wind but not drag that depends on velocity. The fast layer learns a wind estimate \(\hat w = \Theta^\top \phi(x)\) and cancels it.</p>
 
 <div class="sim" id="sim-adapter"></div>
-<p class="sim-caption"><b>Sim 1. Fast adapter in a wind field.</b> Left: arena, with the true wind (grey) and the agent's current estimate (colour) on a grid; the dashed circle is the target's path. Right: the last 20 s of tracking error, size of the fast parameters, and gate. </p>
-<div class="cell"><span class="tag">Things to try (each checked in a headless run, one seed)</span>
+<p class="sim-caption"><b>Sim 1. Fast adapter in a wind field.</b> Left: arena, with the true wind (grey) and the agent's current estimate (blue) on a grid; the dashed line is the target's path. Right: the last 20 s of tracking error, size of the fast parameters, and gate. The page runs the same model file as the sweeps below.</p>
+<div class="cell"><span class="tag">Things to try</span>
 <ol>
-<li><b>Learning works.</b> Set the gate to <em>off</em>: tracking error sits near 0.11. Switch it back on: within a few seconds it drops to about 0.03, and the coloured arrows line up with the grey ones along the circle (and only there; elsewhere the agent has learned nothing). Press <em>Shift the wind</em> to watch it re-adapt.</li>
-<li><b>Drift you cannot see in the error.</b> Set excitation to 0 and sensor noise to 0.3, leak σ = 0. The error stays small (about 0.014), but ‖Θ‖ keeps climbing: 44 after 300 s and still rising. The parameters wander in directions the error does not penalise. This is the classic failure the leak exists for.</li>
-<li><b>The leak bounds it, at a price.</b> Same setting with σ = 0.5: ‖Θ‖ stays under 2, but the error roughly doubles (about 0.025), because the leak keeps pulling the estimate away from the truth. With full excitation, σ = 1 raises error from about 0.035 to 0.046. Stability is bought with accuracy.</li>
-<li><b>“Unmodeled” is relative to the trajectory.</b> Add drag 2: without learning, error rises to about 0.12; with learning it falls to about 0.03, although the features cannot express velocity. On a fixed circle, velocity is a function of position, so the adapter learns a fix that is only right for this path. Change the excitation radius afterwards and the fix is wrong. This is the survey's “fast layer only reaches what the slow layer covered”, in miniature.</li>
-<li><b>An error-sized gate cannot tell a gust from a change.</b> Turn on gusts and compare gate <em>always on</em> with <em>error-sized</em>: the results are practically identical, and if anything the error gate is most open during gusts, because gusts are large errors. Deciding which errors to learn from needs a signal the error size does not carry. That is Stage 3.</li>
+<li><b>Learning works.</b> Set the gate to <em>off</em>: tracking error sits around 0.1 or more. Switch it back on: within a few seconds it drops several-fold, and the blue arrows line up with the grey ones along the path, and only there. Press <em>Shift the wind</em> to watch it re-adapt.</li>
+<li><b>Drift you cannot see in the error.</b> Excitation 0, sensor noise 0.3, leak σ = 0. The error stays tiny, but ‖Θ‖ climbs steadily and never stops. The parameters wander in directions the error does not penalise.</li>
+<li><b>The leak bounds it, at a price.</b> Same setting, σ = 0.5: ‖Θ‖ stays small, and the error roughly doubles. Stability is bought with accuracy.</li>
+<li><b>The most accurate learner is the most fragile.</b> Choose <em>recursive least squares</em>: tracking becomes nearly perfect, while the blue arrows away from the path grow huge. Now set the gate to <em>off</em> (freeze) or change the excitation: in some seeds the agent flies out of the arena.</li>
+<li><b>An error-sized gate cannot tell a gust from a change.</b> Turn on gusts and compare the gate settings. The error-sized gate opens widest during gusts, because gusts are large errors. The <em>oracle</em> gate, which simply knows when a gust is on, shows what a good gate could buy.</li>
 </ol></div>
 
 <div class="cell box-whiff"><span class="tag">Counts as working</span>Tracking error falls after a wind shift within a few target laps; with excitation near zero and sensor noise up, the leak keeps ‖Θ‖ bounded where σ = 0 lets it wander; unmodeled drag leaves a residual error no gain removes. Replicating these is the pass mark.</div>
 <div class="cell box-kill"><span class="tag">Stops the project</span>The simulation does not reproduce these textbook behaviours after debugging. Then the harness, not the idea, is at fault, and we fix it before going on.</div>
+
+<h4 id="stage1-tests">Stage 1 tests</h4>
+<p>30 evaluation seeds (1 to 30); each seed fixes the winds, the sensor noise and the gusts, so every method faces exactly the same world. Each method's main knob was tuned with the same budget, four values on ten separate tuning seeds (101 to 110). Intervals are 95% t-intervals over seeds. Code: <code>tools/stage1.js</code>; raw numbers: <a href="data/stage1.json"><code>data/stage1.json</code></a>.</p>
+<p class="note">On pre-registration: the pass marks below were fixed in the runner before its first full run, but they were not committed beforehand, and one seed of Sim 1 had been looked at while building the page. From Stage 2 on, thresholds are committed before any run.</p>
+<div class="table-wrap"><table>
+<tr><th>Test</th><th>Pass mark</th><th>Result</th></tr>
+<tr><td>T0 Repeatable</td><td>same seed, same numbers</td><td><b>Pass.</b> Identical on re-run.</td></tr>
+<tr><td>T1 Learns</td><td>textbook law (Γ = 4) at least halves the no-learning error in ≥ 90% of seeds; median time to halve it after a wind change ≤ 3 laps (23.6 s)</td><td><b>Pass.</b> Halved in 30/30 seeds (0.028 vs 0.138); median 2.2 s.</td></tr>
+<tr><td>T2 Drift and leak</td><td>no excitation, noise 0.3, 300 s: with σ = 0, ‖Θ‖ still growing at 300 s in ≥ 80% of seeds; with σ = 0.5, ‖Θ‖ never above 5</td><td><b>Pass.</b> σ = 0: ‖Θ‖ 21.7 at 150 s, 43.3 at 300 s, growing in 30/30, while the tracking error stays at 0.014 and the wind model away from the agent is wrong by 20 units. σ = 0.5: max ‖Θ‖ 2.2; error 0.028.</td></tr>
+<tr><td>T3a Out of span</td><td>on a self-crossing path, drag 2 leaves ≥ 1.5× the no-drag error at the best gain</td><td><b>Pass.</b> Ratio 2.6 to 2.9 at every gain from 2 to 16; raising the gain shrinks both, not the gap.</td></tr>
+<tr><td>T3b Path-specific fix</td><td>my prediction: drag learned on one circle makes a frozen model ≥ 1.5× worse on a smaller circle than the no-drag model</td><td><b>Fail.</b> 0.096 vs 0.093. The prediction was wrong: a frozen model is already poor on a new path with or without drag (the wind was only learned along the old path), and the drag mismatch at the smaller circle's lower speed is small. The harness is fine; the earlier caption claiming this effect was wrong and has been removed.</td></tr>
+</table></div>
+
+<h4 id="stage1-baselines">Baselines: accuracy on the path against behaviour off it</h4>
+<p>Three wind changes at 0, 40 and 80 s. Then learning is frozen and the target moves to a circle half the size for 10 s. "Model error" is the error of the learned wind over the whole arena, not just where the agent has been.</p>
+<div class="table-wrap"><table class="num">
+<tr><th>Learner (tuned knob)</th><th>Tracking RMS, last 10 s of each wind</th><th>Time to halve error after a change (s)</th><th>Model error over the arena</th><th>Error on new path, frozen</th><th>Frozen on same path: diverged</th></tr>
+<tr><td>no learning</td><td>0.138 <span class="ci">[0.133, 0.143]</span></td><td>31.3</td><td>1.863 <span class="ci">[1.805, 1.922]</span></td><td>0.151 <span class="ci">[0.137, 0.166]</span></td><td>0/30</td></tr>
+<tr><td>gradient law, Γ = 4 (textbook) <span class="ci">(Gamma=4)</span></td><td>0.028 <span class="ci">[0.026, 0.030]</span></td><td>2.7</td><td>1.127 <span class="ci">[1.056, 1.198]</span></td><td>0.093 <span class="ci">[0.081, 0.105]</span></td><td>0/30</td></tr>
+<tr><td>gradient law, tuned Γ <span class="ci">(Gamma=16)</span></td><td>0.016 <span class="ci">[0.015, 0.017]</span></td><td>2.0</td><td>1.674 <span class="ci">[1.565, 1.784]</span></td><td>0.112 <span class="ci">[0.098, 0.127]</span></td><td>0/30</td></tr>
+<tr><td>gradient law + leak (survey Eq. 1) <span class="ci">(Gamma=16, sigma=0.05)</span></td><td>0.013 <span class="ci">[0.013, 0.015]</span></td><td>2.0</td><td>1.348 <span class="ci">[1.267, 1.429]</span></td><td>0.098 <span class="ci">[0.088, 0.108]</span></td><td>0/30</td></tr>
+<tr><td>recursive least squares <span class="ci">(rlsForget=2)</span></td><td>0.003 <span class="ci">[0.003, 0.003]</span></td><td>2.0</td><td>159 <span class="ci">[142, 175]</span></td><td>103 <span class="ci">[52.3, 153]</span></td><td>9/30</td></tr>
+<tr><td>RLS, bounded covariance <span class="ci">(rlsForget=2, rlsCap=100)</span></td><td>0.025 <span class="ci">[0.023, 0.026]</span></td><td>4.0</td><td>19.4 <span class="ci">[17.0, 21.7]</span></td><td>0.484 <span class="ci">[0.452, 0.516]</span></td><td>0/30</td></tr>
+<tr><td>periodic refit, replay all (mini arm A) <span class="ci">(refitEvery=5)</span></td><td>0.058 <span class="ci">[0.054, 0.062]</span></td><td>22.8</td><td>2.378 <span class="ci">[2.238, 2.517]</span></td><td>0.193 <span class="ci">[0.178, 0.208]</span></td><td>0/30</td></tr>
+
+</table></div>
+<p class="note">Time to halve cannot read below 2.0 s (the rolling window). For the gradient law, recursive least squares and the refit, the best tuning value sat at the edge of the four-value grid, so better settings probably exist beyond it; equal budgets were kept rather than widening one method's grid.</p>
+<figure>
+<svg viewBox="0 0 640 360" class="fig" role="img" aria-label="Tracking error on the trained path against error after the path changes, per method">
+<line x1="108.9920193500734" y1="16" x2="108.9920193500734" y2="312" class="grid"/><text x="108.9920193500734" y="328" class="tick" text-anchor="middle">0.003</text>
+<line x1="242.5896252253097" y1="16" x2="242.5896252253097" y2="312" class="grid"/><text x="242.5896252253097" y="328" class="tick" text-anchor="middle">0.01</text>
+<line x1="364.4960096750367" y1="16" x2="364.4960096750367" y2="312" class="grid"/><text x="364.4960096750367" y="328" class="tick" text-anchor="middle">0.03</text>
+<line x1="498.09361555027294" y1="16" x2="498.09361555027294" y2="312" class="grid"/><text x="498.09361555027294" y="328" class="tick" text-anchor="middle">0.1</text>
+<line x1="620" y1="16" x2="620" y2="312" class="grid"/><text x="620" y="328" class="tick" text-anchor="middle">0.3</text>
+<line x1="64" y1="288.41574600606833" x2="620" y2="288.41574600606833" class="grid"/><text x="56" y="292.41574600606833" class="tick" text-anchor="end">0.1</text>
+<line x1="64" y1="210.07055006666718" x2="620" y2="210.07055006666718" class="grid"/><text x="56" y="214.07055006666718" class="tick" text-anchor="end">1</text>
+<line x1="64" y1="131.72535412726603" x2="620" y2="131.72535412726603" class="grid"/><text x="56" y="135.72535412726603" class="tick" text-anchor="end">10</text>
+<line x1="64" y1="53.38015818786488" x2="620" y2="53.38015818786488" class="grid"/><text x="56" y="57.38015818786488" class="tick" text-anchor="end">100</text>
+<line x1="64" y1="274.34872574596125" x2="620" y2="274.34872574596125" class="ref"/><text x="70" y="268.34872574596125" class="tick" text-anchor="start">no learning, after path change</text>
+<text x="342" y="350" class="axis" text-anchor="middle">tracking error on the trained path (RMS, log) → worse</text>
+<text transform="translate(16 164) rotate(-90)" class="axis" text-anchor="middle">error on a new path, learning frozen (log) → worse</text>
+<g class="pt"><title>no learning: path RMS 0.1378, new-path RMS 0.151</title><line x1="533.6723462894475" y1="277.8287519561441" x2="533.6723462894475" y2="271.19183781642056" class="err"/><circle cx="533.6723462894475" cy="274.34872574596125" r="5"/><circle cx="533.6723462894475" cy="274.34872574596125" r="14" class="hit"/><text x="533.6723462894475" y="262.34872574596125" class="lab" text-anchor="middle">none</text></g>
+<g class="pt"><title>gradient law, Γ = 4 (textbook): path RMS 0.0280, new-path RMS 0.093</title><line x1="356.8402865391017" y1="295.4597198283057" x2="356.8402865391017" y2="286.69091855629813" class="err"/><circle cx="356.8402865391017" cy="290.81186234532345" r="5"/><circle cx="356.8402865391017" cy="290.81186234532345" r="14" class="hit"/><text x="364.8402865391017" y="308.81186234532345" class="lab" text-anchor="start">gradient Γ=4</text></g>
+<g class="pt"><title>gradient law, tuned Γ: path RMS 0.0157, new-path RMS 0.112</title><line x1="292.64276811914215" y1="289.24230210816773" x2="292.64276811914215" y2="280.28322314853494" class="err"/><circle cx="292.64276811914215" cy="284.46873413038514" r="5"/><circle cx="292.64276811914215" cy="284.46873413038514" r="14" class="hit"/><text x="292.64276811914215" y="272.46873413038514" class="lab" text-anchor="middle">gradient tuned</text></g>
+<g class="pt"><title>gradient law + leak (survey Eq. 1): path RMS 0.0135, new-path RMS 0.098</title><line x1="275.89042314987375" y1="292.8814540324314" x2="275.89042314987375" y2="285.7971553334126" class="err"/><circle cx="275.89042314987375" cy="289.17265032073266" r="5"/><circle cx="275.89042314987375" cy="289.17265032073266" r="14" class="hit"/><text x="267.89042314987375" y="307.17265032073266" class="lab" text-anchor="end">gradient + leak</text></g>
+<g class="pt"><title>recursive least squares: path RMS 0.0027, new-path RMS 103</title><line x1="97.30079792456405" y1="75.44109528635641" x2="97.30079792456405" y2="38.948476406182465" class="err"/><circle cx="97.30079792456405" cy="52.520315902940126" r="5"/><circle cx="97.30079792456405" cy="52.520315902940126" r="14" class="hit"/><text x="107.30079792456405" y="56.520315902940126" class="lab" text-anchor="start">RLS</text></g>
+<g class="pt"><title>RLS, bounded covariance: path RMS 0.0246, new-path RMS 0.484</title><line x1="342.4751050483399" y1="237.05869975988935" x2="342.4751050483399" y2="232.56328933362818" class="err"/><circle cx="342.4751050483399" cy="234.7332938324489" r="5"/><circle cx="342.4751050483399" cy="234.7332938324489" r="14" class="hit"/><text x="352.4751050483399" y="238.7332938324489" class="lab" text-anchor="start">RLS bounded</text></g>
+<g class="pt"><title>periodic refit, replay all (mini arm A): path RMS 0.0581, new-path RMS 0.193</title><line x1="437.8396763621366" y1="268.87308831614473" x2="437.8396763621366" y2="263.5133737591761" class="err"/><circle cx="437.8396763621366" cy="266.0789799109558" r="5"/><circle cx="437.8396763621366" cy="266.0789799109558" r="14" class="hit"/><text x="437.8396763621366" y="254.0789799109558" class="lab" text-anchor="middle">refit + replay</text></g>
+</svg>
+
+<figcaption><b>Figure 1.</b> Each point is one learner, mean over 30 seeds, with 95% interval on the vertical axis (horizontal intervals are smaller than the dots). Left is more accurate on the path it learned; lower is safer when the path changes and learning is off. The dashed line is no learning at all. Hover a point for its values.</figcaption>
+</figure>
+
+<h4 id="stage1-gusts">How much a gate could matter here</h4>
+<p>Learn for 60 s with random gusts, then switch gusts and learning off and measure 10 s of tracking with the learned model. "Oracle" is a gate that simply knows when a gust is on: not a real method, but the ceiling for any gate that tries to ignore transients.</p>
+<div class="table-wrap"><table>
+<tr><th>Learner</th><th>No gusts in training</th><th>Gusts, gate always on</th><th>Gusts, error-sized gate</th><th>Gusts, oracle gate</th></tr>
+<tr><td>gradient law (tuned Γ = 16)</td><td>0.078 <span class="ci">[0.066, 0.089]</span></td><td>0.174 <span class="ci">[0.145, 0.203]</span></td><td>0.161 <span class="ci">[0.131, 0.191]</span></td><td>0.115 <span class="ci">[0.100, 0.130]</span></td></tr>
+<tr><td>RLS, bounded covariance</td><td>0.003 <span class="ci">[0.002, 0.003]</span></td><td>0.098 <span class="ci">[0.000, 0.257]</span></td><td>0.032 <span class="ci">[0.026, 0.037]</span></td><td>0.006 <span class="ci">[0.005, 0.007]</span></td></tr>
+
+</table></div>
+
+<div class="cell"><span class="tag">Stage 1 verdict</span>
+<p><b>The harness passes as a calibration.</b> It reproduces the three textbook behaviours (learning, drift without excitation and the leak that stops it, a residual for forces outside the features). One extra prediction of mine (T3b) failed, and the text that made it has been corrected.</p>
+<p><b>Three things we did not set out to show, but which shape the next stages:</b></p>
+<ol>
+<li><b>The survey's fast law is safe, not sharp.</b> Recursive least squares tracks five times better on the path, but builds a wind model that is wrong by about 160 units away from it, and when frozen it diverges in 9 of 30 runs even on the same path. The gradient-law learners (survey Eq. 1, with or without the leak) are the only ones here that stay better than no learning on a new path. That is the accuracy-for-robustness trade the survey attributed to adaptive control, now measured.</li>
+<li><b>Periodic refit with replay of everything is the weakest learner here.</b> It is slow to react (about 23 s to halve the error against 2 s) and, after three winds, its blended model is worse off the path than no learning (0.19 against 0.15). This is our miniature of the survey's arm A, and it says replay without knowing <em>which</em> condition a memory came from mixes conditions. That is the argument for Stage 2's context state. It is also a warning: arm A in Stage 4 must get a fair version (recent-window or per-context replay), or the ladder will beat a straw man.</li>
+<li><b>There is real room for a gate.</b> Gusts make the gradient law's learned model about twice as bad, and a perfect gate would recover about 60% of that. The error-sized gate recovers little, within the noise for the gradient law. For bounded RLS the stakes are larger: gusts make its model some thirty times worse (one run diverged, hence the wide interval), the error-sized gate recovers most of that, and the oracle nearly all. So Stage 3 is asking a question with a measurable answer in this world. Nothing here says the homeostatic gate will be the one that answers it.</li>
+</ol>
+<p>None of this is evidence for or against the direction yet. That begins in Stage 2.</p>
+</div>
 
 <h3 id="stage2">Stage 2 · Persistent state: does memory make returning conditions cheap?</h3>
 <p><b>Question.</b> When conditions come back (wind A, then B, then A again, then C, then B), does a field-like context state cut re-adaptation latency and keep old adaptations, compared with one head that simply re-adapts?</p>
@@ -131,7 +203,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <p><b>Setup.</b> Four "weeks" of sim time, each with scheduled changes from the testbed table, including returns to earlier conditions and a re-ordered station sequence. The slow prior is a small network pretrained offline over a distribution of conditions that deliberately leaves some changes out, to test the survey's claim that the fast layer can only reach what the slow one covered <sup class="cite"><a href="#ref-oconnell">[2]</a>,<a href="#ref-cully">[16]</a></sup>.</p>
 <div class="table-wrap"><table>
 <tr><th>Arm</th><th>What it has</th></tr>
-<tr><td>A</td><td>Prior, refit offline once per "week" with replay of everything seen</td></tr>
+<tr><td>A</td><td>Prior, refit offline once per "week" with replay. Stage 1 showed that replaying everything blends conditions and is a weak baseline, so A gets the better of replay-everything and a recent-window refit, tuned with the same budget.</td></tr>
 <tr><td>B</td><td>A + fast adapter</td></tr>
 <tr><td>C</td><td>B + persistent state</td></tr>
 <tr><td>D</td><td>C + gate</td></tr>
@@ -145,9 +217,9 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <p>After each stage the verdict is written here before the next stage starts. If Stage 3 kills the gate, Stage 4 still runs (layers i to iii may stand on their own) but without arm D, and the page says so. If Stage 2 and Stage 3 both fail, we stop: the direction reduces to adaptive control plus replay, which is known.</p>
 <div class="table-wrap"><table>
 <tr><th>Stage</th><th>Status</th><th>Verdict</th></tr>
-<tr><td>0 Harness</td><td>in progress</td><td>–</td></tr>
-<tr><td>1 Fast adapter</td><td>simulation live; sweeps not run</td><td>–</td></tr>
-<tr><td>2 Persistent state</td><td>not started</td><td>–</td></tr>
+<tr><td>0 Harness</td><td>done</td><td>Shared model file for page and sweeps; seeded runs repeat exactly.</td></tr>
+<tr><td>1 Fast adapter</td><td>done (Dec 4)</td><td>Passes as calibration (T0 to T3a); my extra prediction T3b failed. the gradient-law learners are the only ones that stay safe off their path; replay-everything refit is weakest; a perfect gate would recover about 60% of gust damage. <a href="#stage1-tests">Details</a>.</td></tr>
+<tr><td>2 Persistent state</td><td>in progress</td><td>–</td></tr>
 <tr><td>3 Gate</td><td>not started</td><td>–</td></tr>
 <tr><td>4 Ladder</td><td>not started</td><td>–</td></tr>
 </table></div>
@@ -182,6 +254,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="lib/nb.js"></script>
 <script src="lib/toc.js"></script>
+<script src="sims/adapter_model.js"></script>
 <script src="sims/adapter.js"></script>
 <script>
   addEventListener('load', () => window.renderMathInElement && renderMathInElement(document.body, {

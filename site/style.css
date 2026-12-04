@@ -105,3 +105,19 @@ sup.cite a { text-decoration: none; font-family: var(--sans); font-size: .8em; }
 
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 footer { font: 12px var(--sans); color: var(--muted); border-top: 1px solid var(--rule); margin-top: 3em; padding-top: 1em; }
+
+h4 { font-size: 1em; margin: 1.5em 0 .3em; font-weight: 600; font-style: italic; scroll-margin-top: 16px; }
+.ci { font-size: .85em; color: var(--muted); white-space: nowrap; }
+figure { margin: 1.5em 0; }
+figcaption { font: 13px/1.5 var(--sans); color: var(--muted); margin-top: .4em; }
+figcaption b { color: var(--ink); }
+svg.fig { width: 100%; height: auto; font-family: var(--sans); }
+svg.fig .grid { stroke: var(--rule); stroke-width: 1; }
+svg.fig .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+svg.fig .tick { fill: var(--muted); font-size: 11px; }
+svg.fig .axis { fill: var(--muted); font-size: 12px; }
+svg.fig .lab { fill: var(--ink); font-size: 12px; }
+svg.fig .pt circle { fill: var(--c2); stroke: var(--paper); stroke-width: 2; }
+svg.fig .pt circle.hit { fill: transparent; stroke: none; }
+svg.fig .pt:hover circle:not(.hit) { fill: var(--c1); }
+svg.fig .err { stroke: var(--c2); stroke-width: 2; stroke-linecap: round; opacity: .6; }

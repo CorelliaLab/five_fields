@@ -12,6 +12,8 @@ kill are written on the page before results.
 | `site/index.html` | The notebook page (deployed to GitHub Pages by `.github/workflows/pages.yml`) |
 | `site/sims/` | One plain-JavaScript file per simulation |
 | `site/lib/nb.js` | Shared helpers: sliders, strip charts, seeded RNG |
-| `tools/probe_adapter.js` | Headless check of Sim 1 using the page's own model code (Playwright) |
+| `site/sims/adapter_model.js` | Sim 1 model, shared by the page and the sweeps |
+| `tools/stage1.js` | Stage 1 sweeps (Node, no browser): `node tools/stage1.js` writes `site/data/stage1.json` |
+| `tools/stage1_html.js` | Prints the Stage 1 table rows and figure from the JSON |
 
 Local preview: `cd site && python3 -m http.server`, then open http://localhost:8000.
