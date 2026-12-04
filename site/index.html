@@ -297,7 +297,64 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <div class="cell box-kill"><span class="tag">Memory kill (2b), pre-registered</span>The paired interval of field minus single, on intake after a returning season, includes zero or favours the single table, in that condition.</div>
 <p class="note">Expectations going in, stated so they can be checked: per-channel surprise or IDBD will be the best non-homeostatic arm when the irrelevant channel is on, and the homeostatic gate will most likely not beat it, because nothing in a homeostatic signal says <em>which</em> prediction to update. A global surprise gate should be hurt by the irrelevant channel; the homeostatic gate should not be. Memory should pay here, because a season's good site takes many costly visits to rediscover; whether the field can pick the right table from sparse outcomes is the open part.</p>
 <p class="note"><b>Changes made while building, on tuning seeds only, before the evaluation run.</b> (1) The field's evidence is centred, so a table whose recent error equals a reference level gets zero input; without this every site stayed active or none could switch. Its evidence filter, self-excitation and reference level were set by hand on tuning seeds, and it still picked the right table only about half the time there; that is reported, not fixed. (2) <b>Added control:</b> on tuning seeds, larger learning rates kept helping (the best constant rate sat at the top of its grid), so any gate that raises \(g\) above 1 on average could win simply by learning faster. Each gate is therefore also compared against a constant whose rate equals that gate's average effective rate ("matched-rate constant"). A gate win that does not survive this control is reported as a learning-rate effect, not a gating effect. Code frozen in the commit "Stage 3: forage model and runner, frozen before evaluation seeds".</p>
-<div class="placeholder">Sim 3 and results go here.</div>
+<div class="sim" id="sim-forage"></div>
+<p class="sim-caption"><b>Sim 3. The forager.</b> Left: four food sites, each with its true food probability (green disc) and the agent's prediction (blue ring), the energy bar, and the current season. Right: the last four minutes of energy, food intake and the gate. Every 120 s the season moves the good site.</p>
+<div class="cell"><span class="tag">Things to try</span>
+<ol>
+<li><b>The cost of relearning.</b> With the constant gate and one table, watch a season change: the agent keeps returning to the old good site, energy falls, and it takes many visits to find the new one. This is the costly relearning Stage 2 lacked.</li>
+<li><b>Memory that knows the season.</b> Choose <em>oracle</em> memory: after a change the agent goes straight to the right site, and it almost never starves. That is the prize a memory layer could win.</li>
+<li><b>Memory that has to guess.</b> Choose <em>field bank</em>. It switches tables, but often to the wrong one, because a few visits of 0s and 1s are weak evidence about which season it is.</li>
+<li><b>The hunger gate.</b> Choose <em>homeostatic</em>: learning nearly stops while the agent is full (g near 0) and speeds up as it gets hungry. After a season change it keeps eating at the old site while full, and only starts relearning once hungry.</li>
+</ol></div>
+
+<h4 id="stage3-results">Stage 3 results: the gate</h4>
+<p>Tuning picked α = 0.4 for the constant gate, the top of its grid, and every gate then tuned one knob around it. Food intake per minute, mean over 30 evaluation seeds with 95% intervals; "g" is the gate's average value over learning events.</p>
+<div class="table-wrap"><table>
+<tr><th>Gate</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th></tr>
+<tr><td>constant</td><td>16.3 <span class="ci">[15.9, 16.6]</span> <span class="ci">g 1.00</span></td><td>14.9 <span class="ci">[14.6, 15.3]</span> <span class="ci">g 1.00</span></td><td>16.3 <span class="ci">[15.9, 16.6]</span> <span class="ci">g 1.00</span></td><td>14.9 <span class="ci">[14.6, 15.3]</span> <span class="ci">g 1.00</span></td></tr>
+<tr><td>dead zone</td><td>11.6 <span class="ci">[11.3, 12.0]</span> <span class="ci">g 0.66</span></td><td>10.7 <span class="ci">[10.4, 11.1]</span> <span class="ci">g 0.64</span></td><td>14.7 <span class="ci">[14.3, 15.0]</span> <span class="ci">g 1.38</span></td><td>13.5 <span class="ci">[13.1, 13.8]</span> <span class="ci">g 1.38</span></td></tr>
+<tr><td>surprise, global</td><td>16.1 <span class="ci">[15.7, 16.5]</span> <span class="ci">g 0.74</span></td><td>15.0 <span class="ci">[14.6, 15.5]</span> <span class="ci">g 0.73</span></td><td>16.0 <span class="ci">[15.6, 16.3]</span> <span class="ci">g 0.79</span></td><td>15.2 <span class="ci">[14.8, 15.7]</span> <span class="ci">g 0.79</span></td></tr>
+<tr><td>surprise, per channel</td><td>16.1 <span class="ci">[15.7, 16.5]</span> <span class="ci">g 0.74</span></td><td>15.0 <span class="ci">[14.6, 15.5]</span> <span class="ci">g 0.73</span></td><td>16.1 <span class="ci">[15.7, 16.5]</span> <span class="ci">g 0.74</span></td><td>15.0 <span class="ci">[14.6, 15.5]</span> <span class="ci">g 0.73</span></td></tr>
+<tr><td>IDBD, per prediction</td><td>16.5 <span class="ci">[16.1, 16.9]</span> <span class="ci">g 0.94</span></td><td>15.2 <span class="ci">[14.6, 15.7]</span> <span class="ci">g 0.95</span></td><td>16.5 <span class="ci">[16.1, 16.9]</span> <span class="ci">g 0.94</span></td><td>15.2 <span class="ci">[14.6, 15.7]</span> <span class="ci">g 0.95</span></td></tr>
+<tr><td>homeostatic</td><td>16.2 <span class="ci">[15.8, 16.5]</span> <span class="ci">g 0.70</span></td><td>14.5 <span class="ci">[14.1, 14.9]</span> <span class="ci">g 0.88</span></td><td>16.2 <span class="ci">[15.8, 16.5]</span> <span class="ci">g 0.70</span></td><td>14.5 <span class="ci">[14.1, 14.9]</span> <span class="ci">g 0.88</span></td></tr>
+<tr><td>homeostatic × surprise</td><td>16.0 <span class="ci">[15.5, 16.5]</span> <span class="ci">g 0.79</span></td><td>14.6 <span class="ci">[14.2, 14.9]</span> <span class="ci">g 0.92</span></td><td>15.7 <span class="ci">[15.3, 16.1]</span> <span class="ci">g 0.84</span></td><td>14.4 <span class="ci">[14.1, 14.7]</span> <span class="ci">g 0.97</span></td></tr>
+</table></div>
+<p>The pre-registered comparisons, as paired differences in food intake per minute (positive means the homeostatic gate ate more):</p>
+<div class="table-wrap"><table>
+<tr><th>Comparison</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th></tr>
+<tr><td>homeostatic − constant</td><td>-0.11 <span class="ci">[-0.51, 0.30]</span></td><td>-0.42 <span class="ci">[-0.91, 0.06]</span></td><td>-0.11 <span class="ci">[-0.51, 0.30]</span></td><td>-0.42 <span class="ci">[-0.91, 0.06]</span></td></tr>
+<tr><td>homeostatic − best classical</td><td>-0.32 <span class="ci">[-0.70, 0.07]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.63 <span class="ci">[-1.17, -0.09]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.32 <span class="ci">[-0.70, 0.07]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.70 <span class="ci">[-1.16, -0.25]</span> <span class="ci">(surprise, global)</span></td></tr>
+<tr><td>homeostatic × surprise − constant</td><td>-0.27 <span class="ci">[-0.79, 0.25]</span></td><td>-0.39 <span class="ci">[-0.85, 0.08]</span></td><td>-0.56 <span class="ci">[-0.99, -0.14]</span></td><td>-0.56 <span class="ci">[-0.98, -0.14]</span></td></tr>
+<tr><td>homeostatic × surprise − best classical</td><td>-0.48 <span class="ci">[-1.02, 0.06]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.59 <span class="ci">[-1.19, 0.01]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.77 <span class="ci">[-1.23, -0.32]</span> <span class="ci">(IDBD, per prediction)</span></td><td>-0.84 <span class="ci">[-1.36, -0.32]</span> <span class="ci">(surprise, global)</span></td></tr>
+</table></div>
+<p>The added control, each gate minus a constant learning rate set to that gate's average rate (positive means gating helped beyond its average rate):</p>
+<div class="table-wrap"><table>
+<tr><th>Gate − matched-rate constant</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th></tr>
+<tr><td>surprise, global</td><td>+0.07 <span class="ci">[-0.40, 0.54]</span></td><td>+0.13 <span class="ci">[-0.25, 0.51]</span></td><td>-0.10 <span class="ci">[-0.48, 0.28]</span></td><td>+0.56 <span class="ci">[0.13, 1.00]</span></td></tr>
+<tr><td>surprise, per channel</td><td>+0.07 <span class="ci">[-0.40, 0.54]</span></td><td>+0.13 <span class="ci">[-0.25, 0.51]</span></td><td>+0.07 <span class="ci">[-0.40, 0.54]</span></td><td>+0.13 <span class="ci">[-0.25, 0.51]</span></td></tr>
+<tr><td>IDBD, per prediction</td><td>+0.26 <span class="ci">[-0.13, 0.65]</span></td><td>+0.30 <span class="ci">[-0.17, 0.76]</span></td><td>+0.26 <span class="ci">[-0.13, 0.65]</span></td><td>+0.30 <span class="ci">[-0.17, 0.76]</span></td></tr>
+<tr><td>homeostatic</td><td>-0.02 <span class="ci">[-0.50, 0.46]</span></td><td>-0.20 <span class="ci">[-0.68, 0.28]</span></td><td>-0.02 <span class="ci">[-0.50, 0.46]</span></td><td>-0.20 <span class="ci">[-0.68, 0.28]</span></td></tr>
+<tr><td>homeostatic × surprise</td><td>-0.05 <span class="ci">[-0.60, 0.51]</span></td><td>-0.55 <span class="ci">[-1.07, -0.02]</span></td><td>-0.83 <span class="ci">[-1.35, -0.31]</span></td><td>-0.71 <span class="ci">[-1.23, -0.18]</span></td></tr>
+</table></div>
+
+<div class="cell box-kill"><span class="tag">Stage 3 verdict: kill for the homeostatic gate, in this world</span>
+<p><b>The pre-registered kill criterion is met.</b> In none of the four conditions did either homeostatic gate eat more than the tuned constant; the differences are small and mostly negative (about −0.1 to −0.6 per minute). Against the best classical gate in each condition, both homeostatic gates were worse, significantly so in two of the four conditions for each. No whiff.</p>
+<p><b>What the irrelevant channel did, which was the condition built to favour the homeostatic gate.</b> It did not hurt the global surprise gate the way I predicted; the per-prediction step sizes (IDBD) were the best classical arm in three conditions. The one gating effect that survived the matched-rate control was the <em>global surprise</em> gate with transients and the irrelevant channel both on (+0.57 per minute over its matched constant, interval 0.13 to 1.0). That is one of 20 such comparisons, so I would not lean on it.</p>
+<p><b>Why the hunger gate loses, as far as I can tell from the runs:</b> it shuts learning off when the agent is full, which is exactly when a season change happens unnoticed; it only starts relearning once energy has already dropped. Hunger says <em>that</em> things are going badly, late, and nothing about <em>which</em> prediction is wrong. My pre-registered expectation said the same.</p>
+</div>
+
+<h4 id="stage2b-results">Stage 2b results: memory, retested where relearning is costly</h4>
+<p>Food intake per minute in the first 60 s after a season <em>returns</em>, and the fraction of time starving in the plain condition:</p>
+<div class="table-wrap"><table>
+<tr><th>Memory</th><th>No transients, no z</th><th>Transients</th><th>Irrelevant z</th><th>Both</th><th>Starving (plain)</th></tr>
+<tr><td>one table</td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>0.154 <span class="ci">[0.142, 0.166]</span></td></tr>
+<tr><td>oracle (told the season)</td><td>19.9 <span class="ci">[19.6, 20.2]</span></td><td>17.9 <span class="ci">[17.5, 18.4]</span></td><td>19.9 <span class="ci">[19.6, 20.2]</span></td><td>17.9 <span class="ci">[17.5, 18.4]</span></td><td>0.035 <span class="ci">[0.030, 0.041]</span></td></tr>
+<tr><td>field bank</td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>12.4 <span class="ci">[11.8, 12.9]</span></td><td>11.5 <span class="ci">[11.1, 11.9]</span></td><td>0.154 <span class="ci">[0.142, 0.166]</span></td></tr>
+</table></div>
+<div class="cell box-kill"><span class="tag">Stage 2b verdict: kill for the field bank, but memory itself would pay</span>
+<p><b>The field bank met its kill criterion.</b> Tuning chose the novelty level at which the field never recruits a second table (every lower setting ate less on tuning seeds), so the field bank behaved exactly like one table.</p>
+<p><b>This time, memory was worth a lot.</b> An agent told the season eats 60% more in the minute after a season returns (19.9 against 12.4 per minute) and starves 3.5% of the time instead of 15%. Unlike Stage 2, relearning here is expensive, and a memory of each season would pay. What failed is <em>knowing which season it is</em> from a handful of 0/1 outcomes: the field, fed with recent prediction errors, switched too readily or not at all, and when it switched it was right about half the time on tuning seeds.</p>
+</div>
 
 <h3 id="stage4">Stage 4 · The ladder: a 2D version of the four-week test</h3>
 <p><b>Question.</b> Over one long lifetime with scheduled changes, does each layer pay for itself?</p>
@@ -321,7 +378,8 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <tr><td>0 Harness</td><td>done</td><td>Shared model file for page and sweeps; seeded runs repeat exactly.</td></tr>
 <tr><td>1 Fast adapter</td><td>done (Dec 4)</td><td>Passes as calibration (T0 to T3a); my extra prediction T3b failed. the gradient-law learners are the only ones that stay safe off their path; replay-everything refit is weakest; a perfect gate would recover about 60% of gust damage. <a href="#stage1-tests">Details</a>.</td></tr>
 <tr><td>2 Persistent state</td><td>done (Dec 4)</td><td><b>Kill in this world.</b> Field bank equals a single head (ratio 1.000); even perfect memory cuts return cost only 20 to 26% because relearning is nearly free, and the safe fast law makes heads too poor at prediction to tell winds apart. <a href="#stage2-results">Details</a>.</td></tr>
-<tr><td>3 Gate (+ 2b memory retest)</td><td>pre-registered</td><td>–</td></tr>
+<tr><td>3 Gate</td><td>done (Dec 4)</td><td><b>Kill.</b> The hunger gate never beat a tuned constant learning rate, and lost to the best classical rule. <a href="#stage3-results">Details</a>.</td></tr>
+<tr><td>2b Memory, costly world</td><td>done (Dec 4)</td><td><b>Kill for the field bank,</b> but perfect memory would raise post-return intake 60% and cut starvation from 15% to 3.5%. The missing piece is inferring the context. <a href="#stage2b-results">Details</a>.</td></tr>
 <tr><td>4 Ladder</td><td>not started</td><td>–</td></tr>
 </table></div>
 
@@ -360,6 +418,8 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <script src="sims/adapter.js"></script>
 <script src="sims/context_model.js"></script>
 <script src="sims/context.js"></script>
+<script src="sims/forage_model.js"></script>
+<script src="sims/forage.js"></script>
 <script>
   addEventListener('load', () => window.renderMathInElement && renderMathInElement(document.body, {
     delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] }));
