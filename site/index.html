@@ -356,6 +356,20 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <p><b>This time, memory was worth a lot.</b> An agent told the season eats 60% more in the minute after a season returns (19.9 against 12.4 per minute) and starves 3.5% of the time instead of 15%. Unlike Stage 2, relearning here is expensive, and a memory of each season would pay. What failed is <em>knowing which season it is</em> from a handful of 0/1 outcomes: the field, fed with recent prediction errors, switched too readily or not at all, and when it switched it was right about half the time on tuning seeds.</p>
 </div>
 
+<h3 id="stage2c">Stage 2c · Memory with proper context inference</h3>
+<p><b>Question.</b> Stage 2b showed that memory would pay in the foraging world if the agent knew the season, and that the field bank could not tell. Is that a limit of memory, or of the way the field infers the context? This stage was added after Stage 3, inside the approved plan's "retest memory" step.</p>
+<h4 id="stage2c-prereg">Stage 2c pre-registration</h4>
+<p class="note">Written and committed before any Stage 2c code. Same world, seeds, measures and conditions as Stage 2b; constant gate with the tuned α = 0.4.</p>
+<div class="cell"><span class="tag">Arms</span>
+<ol>
+<li><b>One table</b> and <b>oracle</b>, as in 2b (reused, not re-run).</li>
+<li><b>Bayesian bank.</b> Up to four tables plus a "new season" hypothesis. After each visit, the belief over hypotheses is updated by how likely each table made the observed outcome (a fresh table predicts 0.5), with a fixed chance per visit that the season changed (the hazard rate). The agent acts on the most probable table; every table learns in proportion to its probability. A simplified version of contextual inference models from motor learning <sup class="cite"><a href="#ref-coin">[18]</a></sup> and of change-point detection with a model bank <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>. One tuned knob: the hazard rate, over {1/10, 1/20, 1/40, 1/80} per visit.</li>
+<li><b>Field fed with the Bayesian belief.</b> The same dynamic neural field as before, but its input for each table is the log of that table's belief instead of its recent error. This asks whether the survey's field-like state can carry a good inference, or only gets in the way. It uses the Bayesian bank's tuned hazard and tunes nothing itself.</li>
+</ol></div>
+<div class="cell box-whiff"><span class="tag">Whiff for memory, pre-registered</span>In the plain condition, the Bayesian bank's intake in the first 60 s after a returning season recovers at least half of the oracle's advantage over one table, with the paired interval against one table above zero. If so, the field-fed arm is judged by the same test; if it passes too, the field is a workable carrier of the inference, and if not, the memory layer survives in a classical form only.</div>
+<div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The Bayesian bank's paired interval against one table includes zero or favours one table. Then memory does not pay even with proper inference from sparse outcomes, in this world.</div>
+<div class="placeholder">Stage 2c results go here.</div>
+
 <h3 id="stage4">Stage 4 · The ladder: a 2D version of the four-week test</h3>
 <p><b>Question.</b> Over one long lifetime with scheduled changes, does each layer pay for itself?</p>
 <p><b>Setup.</b> Four "weeks" of sim time, each with scheduled changes from the testbed table, including returns to earlier conditions and a re-ordered station sequence. The slow prior is a small network pretrained offline over a distribution of conditions that deliberately leaves some changes out, to test the survey's claim that the fast layer can only reach what the slow one covered <sup class="cite"><a href="#ref-oconnell">[2]</a>,<a href="#ref-cully">[16]</a></sup>.</p>
@@ -404,6 +418,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <li id="ref-savery">R. Savery and G. Weinberg. A survey of robotics and emotion: classifications and models of emotional interaction. 2020. <span class="rs">[survey]</span></li>
 <li id="ref-cully">A. Cully, J. Clune, D. Tarapore and J.-B. Mouret. Robots that can adapt like animals. <em>Nature</em>, 2015. <a href="https://doi.org/10.1038/nature14422">doi:10.1038/nature14422</a> <span class="rs">[survey]</span></li>
 <li id="ref-pearcehall">J. M. Pearce and G. Hall. A model for Pavlovian learning: variations in the effectiveness of conditioned but not of unconditioned stimuli. <em>Psychological Review</em> 87(6), 1980. <span class="rs">[memory]</span></li>
+<li id="ref-coin">J. B. Heald, M. Lengyel and D. M. Wolpert. Contextual inference underlies the learning of sensorimotor repertoires. <em>Nature</em> 600, 2021. <span class="rs">[memory]</span></li>
 </ol>
 </section>
 
