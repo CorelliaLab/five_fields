@@ -11,7 +11,7 @@
 Every new perspective must ship with this template, so the next one can be built the same way.
 
 1. Copy **this file** (`OPEN_PERSPECTIVE_TEMPLATE.md`) into the root of the new perspective's repo, unchanged except for the "Changes to the template" log at the bottom.
-2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`), the Pages workflow (`.github/workflows/pages.yml`) and the two licence files (update the copyright line). Replace the demo with your own sims, and keep the rest.
+2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, `site/lib/theme.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`), the Pages workflow (`.github/workflows/pages.yml`) and the two licence files (update the copyright line). Replace the demo with your own sims, and keep the rest.
 3. If you improve the format while building, change the template (this file and `template/`) in the new repo too, and add a line to "Changes to the template" at the bottom. Then the next perspective inherits the improvement.
 4. The page footer links to the template file in its repo.
 
@@ -137,6 +137,7 @@ The caption says how to read it and how the design compares with the standard on
 ## 8. Navigation and layout
 
 - **☰ menu, top right**, fixed and reachable from anywhere (`lib/toc.js`). Its first entry is **"In short"**, which scrolls to the very top of the page. Headings are numbered, and every simulation is listed and marked **▶** so readers can jump straight to it. The menu closes on a click, a click outside, or Escape.
+- **Light/dark toggle** fixed right under the ☰ button (`lib/theme.js`, loaded in `<head>`), with a pixel-art moon or sun icon showing the mode a click switches to. It defaults to the system setting and remembers the reader's choice in their browser. Draw every sim, legend and diagram with the colour tokens (`var(--ink)`, `--c1`, `--b-fast`, ...), never fixed colours, so both modes read well; sims read the tokens each frame, so they switch live.
 - **Side contents column** on wide screens (1180 px and up), with the section in view highlighted.
 - **Notebook feel:** prose, grey "cells" for boxed content, `details.more` for anything long, and figures with captions. Serif body text and sans-serif UI, a calm palette, and dark mode through the colour tokens in `style.css`.
 - **Phone check:** no sideways scrolling of the page at 390 px. Sims stack into one column.
@@ -155,6 +156,7 @@ The caption says how to read it and how the design compares with the standard on
 │   ├── index.html                 # the interactive perspective
 │   ├── style.css
 │   ├── lib/nb.js, lib/toc.js      # controls, legend, strip chart, seeded RNG; contents + ☰ menu
+│   ├── lib/theme.js               # light/dark toggle under the ☰ button
 │   ├── sims/<name>_model.js       # pure models, shared with the runners
 │   ├── sims/<name>.js             # one view per sim
 │   └── data/*.json                # results written by the runners
@@ -188,7 +190,7 @@ Push to `main` whenever a stage is ready, if the author allows it; the Pages dep
 - [ ] Every coloured sim or chart has a visible key; multi-agent sims have toggles with the main agent shown by default
 - [ ] Every number comes from a runner and a data file; evaluation ran after a frozen commit
 - [ ] The ☰ menu works from anywhere; "In short" goes to the very top; sims are marked ▶
-- [ ] No sideways page scroll at 390 px; no console errors; dark mode readable
+- [ ] No sideways page scroll at 390 px; no console errors; the light/dark toggle works and every sim, key and diagram reads well in both modes
 - [ ] References have DOIs or URLs and read-status tags; no invented entries
 - [ ] AI credit, date, licences and the issues link are in the footer and README
 - [ ] The Pages deploy for the last commit succeeded
@@ -198,5 +200,6 @@ Push to `main` whenever a stage is ready, if the author allows it; the Pages dep
 ## Changes to the template
 
 - 2026-12-04: First version, from *Five Fields in 2D* (Von Simmons with Claude Opus 5.5).
+- 2026-12-04: Added the light/dark toggle with a pixel-art icon under the ☰ button (`lib/theme.js`).
 
 *Template derived from Five Fields in 2D and Slugbot (Von Simmons and Claude Opus 5.5, 2026). CC BY 4.0.*
