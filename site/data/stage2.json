@@ -1,0 +1,426 @@
+{
+ "generated": "2026-12-04",
+ "tuning": {
+  "single": {
+   "best": 64,
+   "grid": [
+    {
+     "Gamma": 8,
+     "rms": 0.03002
+    },
+    {
+     "Gamma": 16,
+     "rms": 0.01605
+    },
+    {
+     "Gamma": 32,
+     "rms": 0.00827
+    },
+    {
+     "Gamma": 64,
+     "rms": 0.0046
+    }
+   ]
+  },
+  "field": {
+   "best": 0.15,
+   "grid": [
+    {
+     "novelty": 0.15,
+     "rms": 0.00462
+    },
+    {
+     "novelty": 0.3,
+     "rms": 0.00464
+    },
+    {
+     "novelty": 0.6,
+     "rms": 0.00462
+    },
+    {
+     "novelty": 1.2,
+     "rms": 0.00462
+    }
+   ]
+  },
+  "switch": {
+   "best": 0.1,
+   "grid": [
+    {
+     "margin": 0.1,
+     "rms": 0.00635
+    },
+    {
+     "margin": 0.25,
+     "rms": 0.00635
+    },
+    {
+     "margin": 0.5,
+     "rms": 0.00635
+    },
+    {
+     "margin": 0.75,
+     "rms": 0.00635
+    }
+   ]
+  }
+ },
+ "arms": {
+  "single": {
+   "arm": "single",
+   "Gamma": 64,
+   "sigma": 0.05
+  },
+  "oracle": {
+   "arm": "oracle",
+   "Gamma": 64,
+   "sigma": 0.05
+  },
+  "field": {
+   "arm": "field",
+   "Gamma": 64,
+   "sigma": 0.05,
+   "novelty": 0.15
+  },
+  "switch": {
+   "arm": "switch",
+   "Gamma": 64,
+   "sigma": 0.05,
+   "novelty": 0.15,
+   "margin": 0.1
+  }
+ },
+ "settings": {
+  "5": {
+   "summ": {
+    "single": {
+     "rms": {
+      "mean": 0.0059,
+      "lo": 0.0056,
+      "hi": 0.0061
+     },
+     "returnCost": {
+      "mean": 0.0069,
+      "lo": 0.0065,
+      "hi": 0.0073
+     },
+     "retention": {
+      "mean": 0.7126,
+      "lo": 0.6771,
+      "hi": 0.7481
+     },
+     "agree": {
+      "mean": 0.4111,
+      "lo": 0.3912,
+      "hi": 0.431
+     }
+    },
+    "oracle": {
+     "rms": {
+      "mean": 0.005,
+      "lo": 0.0048,
+      "hi": 0.0052
+     },
+     "returnCost": {
+      "mean": 0.0055,
+      "lo": 0.0052,
+      "hi": 0.0058
+     },
+     "retention": {
+      "mean": 0.8431,
+      "lo": 0.8201,
+      "hi": 0.866
+     },
+     "agree": {
+      "mean": 0.9995,
+      "lo": 0.9995,
+      "hi": 0.9995
+     }
+    },
+    "field": {
+     "rms": {
+      "mean": 0.006,
+      "lo": 0.0057,
+      "hi": 0.0062
+     },
+     "returnCost": {
+      "mean": 0.0069,
+      "lo": 0.0066,
+      "hi": 0.0073
+     },
+     "retention": {
+      "mean": 0.7149,
+      "lo": 0.6786,
+      "hi": 0.7511
+     },
+     "agree": {
+      "mean": 0.4284,
+      "lo": 0.4064,
+      "hi": 0.4505
+     }
+    },
+    "switch": {
+     "rms": {
+      "mean": 0.0072,
+      "lo": 0.0069,
+      "hi": 0.0075
+     },
+     "returnCost": {
+      "mean": 0.0079,
+      "lo": 0.0076,
+      "hi": 0.0083
+     },
+     "retention": {
+      "mean": 0.7975,
+      "lo": 0.7557,
+      "hi": 0.8393
+     },
+     "agree": {
+      "mean": 0.5241,
+      "lo": 0.5005,
+      "hi": 0.5476
+     }
+    }
+   },
+   "field_over_single_returnCost": {
+    "mean": 1.0015,
+    "lo": 0.9975,
+    "hi": 1.0055
+   },
+   "field_minus_single_returnCost": {
+    "mean": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "oracle_over_single_returnCost": {
+    "mean": 0.7985,
+    "lo": 0.7566,
+    "hi": 0.8404
+   },
+   "whiff": false,
+   "kill": true
+  },
+  "20": {
+   "summ": {
+    "single": {
+     "rms": {
+      "mean": 0.0048,
+      "lo": 0.0046,
+      "hi": 0.005
+     },
+     "returnCost": {
+      "mean": 0.0056,
+      "lo": 0.0053,
+      "hi": 0.0058
+     },
+     "retention": {
+      "mean": 0.7597,
+      "lo": 0.7241,
+      "hi": 0.7953
+     },
+     "agree": {
+      "mean": 0.4111,
+      "lo": 0.3912,
+      "hi": 0.431
+     }
+    },
+    "oracle": {
+     "rms": {
+      "mean": 0.0043,
+      "lo": 0.0041,
+      "hi": 0.0045
+     },
+     "returnCost": {
+      "mean": 0.0043,
+      "lo": 0.004,
+      "hi": 0.0045
+     },
+     "retention": {
+      "mean": 0.9461,
+      "lo": 0.9242,
+      "hi": 0.968
+     },
+     "agree": {
+      "mean": 0.9999,
+      "lo": 0.9999,
+      "hi": 0.9999
+     }
+    },
+    "field": {
+     "rms": {
+      "mean": 0.0048,
+      "lo": 0.0046,
+      "hi": 0.005
+     },
+     "returnCost": {
+      "mean": 0.0056,
+      "lo": 0.0053,
+      "hi": 0.0058
+     },
+     "retention": {
+      "mean": 0.7593,
+      "lo": 0.7237,
+      "hi": 0.7949
+     },
+     "agree": {
+      "mean": 0.4197,
+      "lo": 0.3975,
+      "hi": 0.4418
+     }
+    },
+    "switch": {
+     "rms": {
+      "mean": 0.0066,
+      "lo": 0.0062,
+      "hi": 0.007
+     },
+     "returnCost": {
+      "mean": 0.0072,
+      "lo": 0.0068,
+      "hi": 0.0075
+     },
+     "retention": {
+      "mean": 0.8431,
+      "lo": 0.7941,
+      "hi": 0.8921
+     },
+     "agree": {
+      "mean": 0.4748,
+      "lo": 0.4454,
+      "hi": 0.5042
+     }
+    }
+   },
+   "field_over_single_returnCost": {
+    "mean": 0.9998,
+    "lo": 0.9987,
+    "hi": 1.0009
+   },
+   "field_minus_single_returnCost": {
+    "mean": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "oracle_over_single_returnCost": {
+    "mean": 0.7682,
+    "lo": 0.74,
+    "hi": 0.7963
+   },
+   "whiff": false,
+   "kill": true
+  },
+  "60": {
+   "summ": {
+    "single": {
+     "rms": {
+      "mean": 0.0043,
+      "lo": 0.0041,
+      "hi": 0.0045
+     },
+     "returnCost": {
+      "mean": 0.0056,
+      "lo": 0.0053,
+      "hi": 0.0058
+     },
+     "retention": {
+      "mean": 0.7115,
+      "lo": 0.6817,
+      "hi": 0.7413
+     },
+     "agree": {
+      "mean": 0.4111,
+      "lo": 0.3912,
+      "hi": 0.431
+     }
+    },
+    "oracle": {
+     "rms": {
+      "mean": 0.0041,
+      "lo": 0.0039,
+      "hi": 0.0042
+     },
+     "returnCost": {
+      "mean": 0.0041,
+      "lo": 0.0039,
+      "hi": 0.0043
+     },
+     "retention": {
+      "mean": 0.9539,
+      "lo": 0.935,
+      "hi": 0.9728
+     },
+     "agree": {
+      "mean": 1,
+      "lo": 1,
+      "hi": 1
+     }
+    },
+    "field": {
+     "rms": {
+      "mean": 0.0043,
+      "lo": 0.0041,
+      "hi": 0.0045
+     },
+     "returnCost": {
+      "mean": 0.0056,
+      "lo": 0.0053,
+      "hi": 0.0058
+     },
+     "retention": {
+      "mean": 0.7109,
+      "lo": 0.6816,
+      "hi": 0.7402
+     },
+     "agree": {
+      "mean": 0.4251,
+      "lo": 0.403,
+      "hi": 0.4471
+     }
+    },
+    "switch": {
+     "rms": {
+      "mean": 0.0064,
+      "lo": 0.006,
+      "hi": 0.0068
+     },
+     "returnCost": {
+      "mean": 0.0071,
+      "lo": 0.0068,
+      "hi": 0.0075
+     },
+     "retention": {
+      "mean": 0.8428,
+      "lo": 0.7964,
+      "hi": 0.8892
+     },
+     "agree": {
+      "mean": 0.4575,
+      "lo": 0.4316,
+      "hi": 0.4833
+     }
+    }
+   },
+   "field_over_single_returnCost": {
+    "mean": 1.0008,
+    "lo": 0.9992,
+    "hi": 1.0024
+   },
+   "field_minus_single_returnCost": {
+    "mean": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "oracle_over_single_returnCost": {
+    "mean": 0.7387,
+    "lo": 0.7116,
+    "hi": 0.7657
+   },
+   "whiff": false,
+   "kill": true
+  }
+ },
+ "verdict": {
+  "whiff": false,
+  "kill": true
+ }
+}

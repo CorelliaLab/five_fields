@@ -16,13 +16,13 @@
   <h1>Five Fields in 2D</h1>
   <p class="sub">Can a layered plasticity design make a small agent learn online? A plan, and the first simulation.</p>
   <div class="meta">V.S. with Claude · notebook started December 4, 2026 · follows the perspective <em>Plastic Robots</em> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
-  <div class="status">Plan approved · Stage 1 done · Stage 2 in progress</div>
+  <div class="status">Stage 1 passes · Stage 2 killed in its world · next step awaiting decision</div>
 </header>
 
 <details id="toc-mobile"><summary>Contents</summary></details>
 
 <div class="abstract">
-<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Stage 1 (calibration) is done and passes; it carries no evidence for or against the direction yet.
+<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Stage 1 (calibration) passes. Stage 2 (memory) met its kill criterion: in a world where relearning is nearly free, memory cannot pay, and the safe fast law makes contexts hard to tell apart.
 </div>
 
 <h2 id="question">The question</h2>
@@ -206,7 +206,42 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <div class="cell box-whiff"><span class="tag">Whiff, pre-registered</span>In at least one recurrence setting: the field bank's mean return cost is at most half the tuned single head's, with the 95% interval of the paired ratio excluding 1; and its mean retention is at least 80% of the oracle bank's.</div>
 <div class="cell box-kill"><span class="tag">Kill for layer iii, pre-registered</span>In every recurrence setting, the paired difference in return cost between field bank and tuned single head has a 95% interval that includes zero or favours the single head.</div>
 <p class="note">Outcomes between these two are reported as they fall. The field is not required to beat the switching bank; if it does not, the verdict will say that the field is a workable memory but not a better one, here.</p>
-<div class="placeholder">Sim 2 and results go here.</div>
+<p class="note"><b>Changes made while building, on tuning seeds only, before the evaluation run:</b> the field reads each head's error on a log scale (like a log-likelihood), so it compares error ratios rather than differences; a freshly recruited head starts at the novelty level instead of at zero error, which otherwise made every unused head win in a cascade; the switching bank uses the field's tuned novelty level as its threshold and waits 2 s between decisions, without which it recruited a fresh head on every step. The code was then frozen (commit "Stage 2: context model and runner, frozen before evaluation seeds") and the 30 evaluation seeds were run once.</p>
+
+<div class="sim" id="sim-context"></div>
+<p class="sim-caption"><b>Sim 2. Three winds that keep coming back.</b> Left: the true wind (grey) and the estimate of the head in use (blue), on the path only, with each head's current prediction error as bars. Right: the last 60 s of tracking error, which wind is on, and which head is in use. If memory worked, the head line would step in time with the wind line, with a different head for each wind.</p>
+<div class="cell"><span class="tag">Things to try</span>
+<ol>
+<li><b>Default (Γ = 64, the tuned value):</b> the field keeps using one head. Each wind change shows as a blip in the error a fraction of a second long, because the head re-learns the new wind before the evidence of a change can build up.</li>
+<li><b>Switch to the oracle bank:</b> it is told the wind, so it always uses the right head. Its blips are smaller, but not by much.</li>
+<li><b>Lower Γ to 2 to 4:</b> relearning now takes seconds, so memory should matter more. Watch the bars: the dormant head that learned this wind before often does not fit it clearly better than the others, so the field still struggles to pick it.</li>
+</ol></div>
+
+<h4 id="stage2-results">Stage 2 results</h4>
+<p>Tuning picked Γ = 64 for the single head, the top of its grid (higher gain kept helping). The field's novelty level and the switching bank's margin made almost no difference to the objective (all four values within 0.5% of each other), because at this gain neither recruited extra heads often.</p>
+<div class="table-wrap"><table>
+<tr><th>Segment length</th><th>Return cost, single head</th><th>Oracle bank</th><th>Field bank</th><th>Switching bank</th><th>Field ÷ single (paired)</th><th>Oracle ÷ single</th></tr>
+<tr><td>5 s</td><td>0.0069 <span class="ci">[0.0065, 0.0073]</span></td><td>0.0055 <span class="ci">[0.0052, 0.0058]</span></td><td>0.0069 <span class="ci">[0.0066, 0.0073]</span></td><td>0.0079 <span class="ci">[0.0076, 0.0083]</span></td><td>1.002 <span class="ci">[0.998, 1.006]</span></td><td>0.80 <span class="ci">[0.76, 0.84]</span></td></tr>
+<tr><td>20 s</td><td>0.0056 <span class="ci">[0.0053, 0.0058]</span></td><td>0.0043 <span class="ci">[0.0040, 0.0045]</span></td><td>0.0056 <span class="ci">[0.0053, 0.0058]</span></td><td>0.0072 <span class="ci">[0.0068, 0.0075]</span></td><td>1.000 <span class="ci">[0.999, 1.001]</span></td><td>0.77 <span class="ci">[0.74, 0.80]</span></td></tr>
+<tr><td>60 s</td><td>0.0056 <span class="ci">[0.0053, 0.0058]</span></td><td>0.0041 <span class="ci">[0.0039, 0.0043]</span></td><td>0.0056 <span class="ci">[0.0053, 0.0058]</span></td><td>0.0071 <span class="ci">[0.0068, 0.0075]</span></td><td>1.001 <span class="ci">[0.999, 1.002]</span></td><td>0.74 <span class="ci">[0.71, 0.77]</span></td></tr>
+</table></div>
+<div class="table-wrap"><table>
+<tr><th>Segment length</th><th>Retention, single</th><th>Oracle</th><th>Field</th><th>Switching</th><th>Field: head matches wind</th><th>Switching: head matches wind</th></tr>
+<tr><td>5 s</td><td>0.71</td><td>0.84</td><td>0.71</td><td>0.80</td><td>0.43</td><td>0.52</td></tr>
+<tr><td>20 s</td><td>0.76</td><td>0.95</td><td>0.76</td><td>0.84</td><td>0.42</td><td>0.47</td></tr>
+<tr><td>60 s</td><td>0.71</td><td>0.95</td><td>0.71</td><td>0.84</td><td>0.43</td><td>0.46</td></tr>
+</table></div>
+<p class="note">Return cost is tracking RMS just after a wind returns (lower is better). Retention is 1 for perfect memory. "Head matches wind" is the fraction of time the head in use is the one most associated with the current wind; a single head scores 0.40 by construction, since one wind is on about 40% of the time.</p>
+
+<div class="cell box-kill"><span class="tag">Stage 2 verdict: kill, in this world</span>
+<p><b>The pre-registered kill criterion is met in all three settings.</b> The field bank's return cost equals the single head's to within 0.2% (paired ratio 1.000, interval 0.999 to 1.001 at 20 s). Its heads match the winds no better than one head would (0.42 to 0.43 against 0.40). The plain switching bank does worse than a single head. No whiff.</p>
+<p><b>Why, and why this is not yet a verdict on layer iii in general.</b> The oracle bank shows that even perfect memory would cut return cost by only 20 to 26%, so the pre-registered whiff (halving it) was out of reach for any memory in this world. Two things make memory nearly worthless here:</p>
+<ol>
+<li><b>Relearning is almost free.</b> The error signal is dense (a force error every 4 ms) and the wind only has to be learned along one circle, so a high-gain head re-learns a wind in well under a second. A fast learner also hides the change it is adapting to, so a memory has little evidence to switch on.</li>
+<li><b>The heads are poor predictors.</b> Stage 1 found that the gradient law tracks well without learning an accurate model of the force. Choosing among heads needs exactly that model. In an exploratory check (five tuning seeds, not pre-registered), lowering Γ to 2 made perfect memory worth more (oracle return cost 0.67× the single head's), but the field still picked the right head only about 56% of the time and cut return cost by only about 7%.</li>
+</ol>
+<p>So in this world the survey's layer iii does not pay, and the reason is informative: <b>memory can only pay where relearning is expensive, and choosing a memory needs a predictor good enough to tell contexts apart, which the safe fast law of Stage 1 is not.</b> That ties the two layers together in a way the survey did not anticipate.</p>
+</div>
 
 <h3 id="stage3">Stage 3 · The gate: the survey's central claim</h3>
 <p><b>Question.</b> Does a gate that reads the agent's internal state learn from the right errors at the right times better than the classical rules for when to learn?</p>
@@ -244,7 +279,7 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <tr><th>Stage</th><th>Status</th><th>Verdict</th></tr>
 <tr><td>0 Harness</td><td>done</td><td>Shared model file for page and sweeps; seeded runs repeat exactly.</td></tr>
 <tr><td>1 Fast adapter</td><td>done (Dec 4)</td><td>Passes as calibration (T0 to T3a); my extra prediction T3b failed. the gradient-law learners are the only ones that stay safe off their path; replay-everything refit is weakest; a perfect gate would recover about 60% of gust damage. <a href="#stage1-tests">Details</a>.</td></tr>
-<tr><td>2 Persistent state</td><td>in progress</td><td>–</td></tr>
+<tr><td>2 Persistent state</td><td>done (Dec 4)</td><td><b>Kill in this world.</b> Field bank equals a single head (ratio 1.000); even perfect memory cuts return cost only 20 to 26% because relearning is nearly free, and the safe fast law makes heads too poor at prediction to tell winds apart. <a href="#stage2-results">Details</a>.</td></tr>
 <tr><td>3 Gate</td><td>not started</td><td>–</td></tr>
 <tr><td>4 Ladder</td><td>not started</td><td>–</td></tr>
 </table></div>
@@ -281,6 +316,8 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <script src="lib/toc.js"></script>
 <script src="sims/adapter_model.js"></script>
 <script src="sims/adapter.js"></script>
+<script src="sims/context_model.js"></script>
+<script src="sims/context.js"></script>
 <script>
   addEventListener('load', () => window.renderMathInElement && renderMathInElement(document.body, {
     delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] }));
