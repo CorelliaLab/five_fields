@@ -181,7 +181,32 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <p><b>Baselines.</b> Single head; single head with leak; oracle context label (upper bound); model bank selected by Bayesian change-point detection <sup class="cite"><a href="#ref-bocpd">[10]</a></sup>.</p>
 <div class="cell box-whiff"><span class="tag">Whiff</span>On returning conditions, the field state halves re-adaptation latency against the best single head and reaches at least 80% of the oracle's retention, using no oracle labels. Matching the change-point bank is enough here; the field's argument is that it is a dynamical state usable by the rest of the agent, not that it is a better detector.</div>
 <div class="cell box-kill"><span class="tag">Kill for layer iii</span>A well-tuned single head matches it across the recurrence settings we pre-register. We would then report the narrow range, if any, where state pays.</div>
-<div class="placeholder">Sim 2 goes here once Stage 1 passes.</div>
+<h4 id="stage2-prereg">Stage 2 pre-registration</h4>
+<p class="note">Written and committed before any Stage 2 model existed. While building, only tuning seeds (101 to 110) may be run; evaluation seeds (1 to 30) are run once, after the code is frozen. Any later change to what is below is listed here with its reason.</p>
+<div class="cell"><span class="tag">World and schedule</span>
+<ul>
+<li>Sim 1's point mass on the circle (R = 0.6), sensor noise 0.02, no drag, no gusts. Each seed draws three winds (A, B, C) with Sim 1's wind generator.</li>
+<li>A schedule of 12 segments, each a wind drawn from {A, B, C} uniformly, never the same wind twice in a row. Switches are not announced.</li>
+<li>Three recurrence settings: segment length 5 s, 20 s, 60 s.</li>
+</ul></div>
+<div class="cell"><span class="tag">Arms (fast parameters always use the gradient law of Eq. 1)</span>
+<ol>
+<li><b>Single head.</b> One Θ, re-adapting at every switch. Its Γ is tuned over {8, 16, 32, 64} with σ = 0.05.</li>
+<li><b>Oracle bank.</b> Four heads; the true wind label picks the head. Upper bound, not a method.</li>
+<li><b>Field bank.</b> Four heads and a dynamic neural field with one site per head. Each site is driven by how well its head predicts the measured force (filtered as in Sim 1's least-squares baseline); sites excite themselves and inhibit each other, so the winning site holds until the evidence clearly turns. Unused sites receive a fixed "novelty" input, so a new wind recruits a fresh head. Only the winning head adapts. Its one tuned knob is the novelty level, four values.</li>
+<li><b>Switching bank.</b> The same four heads, chosen by a plain rule: switch to the head with the lowest filtered prediction error once it is lower than the current head's by a margin; take a fresh head if all exceed a threshold. A stand-in for change-point detection, not full Bayesian change-point detection. One tuned knob (the margin), four values.</li>
+</ol>
+Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for every arm: overall tracking RMS on the tuning seeds at segment length 20 s.</div>
+<div class="cell"><span class="tag">Measures</span>
+<ul>
+<li><b>Return cost:</b> tracking RMS over the first 5 s after a switch into a wind already seen in this schedule (first 2 s for the 5-s setting).</li>
+<li><b>Retention:</b> RMS in the last 2 s of the previous exposure to that wind, divided by its return cost. 1 is perfect memory.</li>
+<li><b>Overall RMS</b> across the whole schedule, and how often the field's chosen head disagrees with the true label (after matching heads to winds by majority).</li>
+</ul></div>
+<div class="cell box-whiff"><span class="tag">Whiff, pre-registered</span>In at least one recurrence setting: the field bank's mean return cost is at most half the tuned single head's, with the 95% interval of the paired ratio excluding 1; and its mean retention is at least 80% of the oracle bank's.</div>
+<div class="cell box-kill"><span class="tag">Kill for layer iii, pre-registered</span>In every recurrence setting, the paired difference in return cost between field bank and tuned single head has a 95% interval that includes zero or favours the single head.</div>
+<p class="note">Outcomes between these two are reported as they fall. The field is not required to beat the switching bank; if it does not, the verdict will say that the field is a workable memory but not a better one, here.</p>
+<div class="placeholder">Sim 2 and results go here.</div>
 
 <h3 id="stage3">Stage 3 · The gate: the survey's central claim</h3>
 <p><b>Question.</b> Does a gate that reads the agent's internal state learn from the right errors at the right times better than the classical rules for when to learn?</p>
