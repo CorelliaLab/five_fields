@@ -256,7 +256,47 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <div class="cell box-whiff"><span class="tag">Whiff</span>A gate that uses \(h\) beats the best of {tuned constant, surprise, uncertainty-weighted, IDBD, change-point} on a pre-registered score (latency and retention combined) by a margin outside the 95% interval, on held-out schedules, and the gain comes from the irrelevant-error or transient conditions, as the argument predicts.</div>
 <div class="cell box-kill"><span class="tag">Kill (the survey's own criterion)</span>No gate beats a tuned constant rate: the gate is dead in 2D. A weaker outcome is also informative: surprise-type gates beat the constant rate but \(h\) adds nothing. Then gating is real but it is classical statistics, and the emotion and neuromodulation framing adds nothing we could measure.</div>
 <p class="note">My expectation going in: the uncertainty-based baselines will be hard to beat on persistent shifts and transients. If the homeostatic gate has an edge anywhere, it is on irrelevant errors. That is one condition, and a win there could look built-in, so the irrelevant-error setups are fixed and published before the gate is tuned.</p>
-<div class="placeholder">Sim 3 goes here.</div>
+<h4 id="stage3-prereg">Stage 3 (and Stage 2b) pre-registration</h4>
+<p class="note">Written and committed before any Stage 3 code existed, after Stage 2 showed that memory cannot pay where relearning is cheap. As before: tuning seeds 101 to 110 while building, evaluation seeds 1 to 30 run once after the code is frozen, and later changes are listed here with reasons.</p>
+<div class="cell"><span class="tag">The foraging world</span>
+<ul>
+<li>Four food sites in the arena. The agent travels between them at fixed speed (no wind; the learning problem is now <em>where food is</em>, not how to fly). Each visit takes 1 s and yields 1 unit of food with the site's current probability, else nothing. Feedback is sparse: one outcome per visit, a visit every few seconds, so relearning is costly.</li>
+<li><b>Energy</b> \(h \in [0,1]\) drains at 0.02 per second and rises 0.3 per unit eaten. The deficit \(d = 1 - h\) is the homeostatic signal.</li>
+<li><b>Seasons:</b> three seasons (A, B, C), each a different assignment of food probabilities to sites (one good site at 0.8, the others at 0.2, the good site different in each season). Seasons last 120 s and recur in random order, never the same twice in a row; 20 seasons per lifetime.</li>
+<li><b>Transients</b> (condition switch): at random, about once a minute, one site yields nothing for 15 s ("blight"), then returns to normal. Learning from these is mostly harmful.</li>
+<li><b>Irrelevant channel</b> (condition switch): every visit also yields a reading \(z\) whose mean at each site jumps to a new random value about every 10 s, with noise. The agent predicts it like any other sensed quantity, but \(z\) never affects energy.</li>
+<li>Four conditions: transients off/on × irrelevant channel off/on.</li>
+</ul></div>
+<div class="cell"><span class="tag">The agent</span>
+<ul>
+<li>Fast parameters are per-site predictions \(Q_i\) (food) and \(Z_i\) (the irrelevant reading), updated after each visit by Eq. 1 in discrete form: \(Q_i \leftarrow Q_i + g\,lpha\,(r - Q_i) - \sigma\,(Q_i - 0.5)\), the same for \(Z_i\).</li>
+<li>Choice of the next site: softmax over \(Q_i\) minus a travel cost, with a fixed temperature for every arm (not tuned).</li>
+<li>The gate \(g \in [0, 2]\) is <b>global</b>: one value broadcast to all predictions, as a neuromodulator would be. Per-channel gates appear only as classical baselines.</li>
+</ul></div>
+<div class="cell"><span class="tag">Gates compared (Stage 3)</span>
+<ol>
+<li><b>Constant</b> \(g = 1\); \(lpha\) tuned over {0.05, 0.1, 0.2, 0.4}. Every other arm uses this \(lpha\) and tunes one knob of its own over four values.</li>
+<li><b>Dead zone</b> (global): \(g = 2\) when the visit's absolute prediction error exceeds a threshold, else 0.</li>
+<li><b>Surprise, global</b> (Pearce–Hall style associability <sup class="cite"><a href="#ref-pearcehall">[17]</a></sup>): \(g\) follows a running average of absolute prediction errors over all channels, scaled.</li>
+<li><b>Surprise, per channel</b>: the same, but food and \(z\) each get their own \(g\). A classical baseline that a neuromodulator could not implement.</li>
+<li><b>IDBD, per channel</b> <sup class="cite"><a href="#ref-idbd">[9]</a></sup>: meta-learned step size for each prediction.</li>
+<li><b>Homeostatic</b> (global): \(g = \min(2, d/d_0)\); knob \(d_0\).</li>
+<li><b>Homeostatic × surprise</b> (global): product of 6 and 3, clipped to [0, 2].</li>
+</ol>
+Dropped from the earlier list, with reasons: the Behrens-style volatility learner and Bayesian change-point reset. Both are heavier to implement fairly than the rest together; Pearce–Hall and IDBD stand in for the uncertainty-based family. If the homeostatic gate wins, these two are added before the result is called a whiff.</div>
+<div class="cell"><span class="tag">Memory arms (Stage 2b, constant gate)</span>Single table; oracle (told the season, one table per season); field bank (four tables, a dynamic neural field over them driven by each table's recent food prediction error on a log scale, as in Stage 2; one tuned knob, novelty).</div>
+<div class="cell"><span class="tag">Measures</span>
+<ul>
+<li><b>Primary: food intake</b> (units per minute over the lifetime). This is what keeps the agent alive.</li>
+<li>Secondary: fraction of time starving (\(h &lt; 0.1\)); intake in the first 60 s after a season change; for memory, intake in the first 60 s after a <em>returning</em> season.</li>
+<li>Tuning objective for every arm: food intake on the tuning seeds, averaged over the four conditions.</li>
+</ul></div>
+<div class="cell box-whiff"><span class="tag">Gate whiff, pre-registered</span>In at least one condition with the irrelevant channel on, a homeostatic gate (6 or 7) has higher food intake than the best of arms 1 to 5, with the 95% interval of the paired difference above zero, on evaluation seeds. If the best of arms 1 to 5 is the per-channel surprise or IDBD and the homeostatic gate does not beat it, the result is reported as "the homeostatic gate only beats a global surprise signal", not as a whiff.</div>
+<div class="cell box-kill"><span class="tag">Gate kill, pre-registered</span>In all four conditions, no homeostatic gate beats the tuned constant on food intake (paired 95% interval includes zero or favours the constant).</div>
+<div class="cell box-whiff"><span class="tag">Memory whiff (2b), pre-registered</span>In the condition with transients and irrelevant channel both off: the field bank's intake after a returning season recovers at least half of the oracle's advantage over the single table, and the paired interval of field minus single is above zero.</div>
+<div class="cell box-kill"><span class="tag">Memory kill (2b), pre-registered</span>The paired interval of field minus single, on intake after a returning season, includes zero or favours the single table, in that condition.</div>
+<p class="note">Expectations going in, stated so they can be checked: per-channel surprise or IDBD will be the best non-homeostatic arm when the irrelevant channel is on, and the homeostatic gate will most likely not beat it, because nothing in a homeostatic signal says <em>which</em> prediction to update. A global surprise gate should be hurt by the irrelevant channel; the homeostatic gate should not be. Memory should pay here, because a season's good site takes many costly visits to rediscover; whether the field can pick the right table from sparse outcomes is the open part.</p>
+<div class="placeholder">Sim 3 and results go here.</div>
 
 <h3 id="stage4">Stage 4 · The ladder: a 2D version of the four-week test</h3>
 <p><b>Question.</b> Over one long lifetime with scheduled changes, does each layer pay for itself?</p>
@@ -280,7 +320,7 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <tr><td>0 Harness</td><td>done</td><td>Shared model file for page and sweeps; seeded runs repeat exactly.</td></tr>
 <tr><td>1 Fast adapter</td><td>done (Dec 4)</td><td>Passes as calibration (T0 to T3a); my extra prediction T3b failed. the gradient-law learners are the only ones that stay safe off their path; replay-everything refit is weakest; a perfect gate would recover about 60% of gust damage. <a href="#stage1-tests">Details</a>.</td></tr>
 <tr><td>2 Persistent state</td><td>done (Dec 4)</td><td><b>Kill in this world.</b> Field bank equals a single head (ratio 1.000); even perfect memory cuts return cost only 20 to 26% because relearning is nearly free, and the safe fast law makes heads too poor at prediction to tell winds apart. <a href="#stage2-results">Details</a>.</td></tr>
-<tr><td>3 Gate</td><td>not started</td><td>–</td></tr>
+<tr><td>3 Gate (+ 2b memory retest)</td><td>pre-registered</td><td>–</td></tr>
 <tr><td>4 Ladder</td><td>not started</td><td>–</td></tr>
 </table></div>
 
@@ -304,6 +344,7 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <li id="ref-dohare">S. Dohare et al. Loss of plasticity in deep continual learning. <em>Nature</em>, 2024. <a href="https://doi.org/10.1038/s41586-024-07711-7">doi:10.1038/s41586-024-07711-7</a> <span class="rs">[survey]</span></li>
 <li id="ref-savery">R. Savery and G. Weinberg. A survey of robotics and emotion: classifications and models of emotional interaction. 2020. <span class="rs">[survey]</span></li>
 <li id="ref-cully">A. Cully, J. Clune, D. Tarapore and J.-B. Mouret. Robots that can adapt like animals. <em>Nature</em>, 2015. <a href="https://doi.org/10.1038/nature14422">doi:10.1038/nature14422</a> <span class="rs">[survey]</span></li>
+<li id="ref-pearcehall">J. M. Pearce and G. Hall. A model for Pavlovian learning: variations in the effectiveness of conditioned but not of unconditioned stimuli. <em>Psychological Review</em> 87(6), 1980. <span class="rs">[memory]</span></li>
 </ol>
 </section>
 
