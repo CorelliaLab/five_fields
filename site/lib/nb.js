@@ -72,8 +72,10 @@ const NB = (() => {
         const top = i * band, y0 = top + band - 4 * devicePixelRatio;
         ctx.strokeStyle = cs.getPropertyValue('--rule'); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, y0 + 0.5); ctx.lineTo(W, y0 + 0.5); ctx.stroke();
-        ctx.fillStyle = cs.getPropertyValue('--muted');
-        ctx.fillText(`${s.name}  (0 to ${s.max})`, 6 * devicePixelRatio, top + 14 * devicePixelRatio);
+        const d = devicePixelRatio;   // colour swatch, so each line's colour is named right beside it
+        ctx.strokeStyle = s.color; ctx.lineWidth = 3 * d; ctx.beginPath(); ctx.moveTo(6 * d, top + 10 * d); ctx.lineTo(20 * d, top + 10 * d); ctx.stroke();
+        ctx.fillStyle = cs.getPropertyValue('--ink');
+        ctx.fillText(`${s.name}  (0 to ${s.max})`, 26 * d, top + 14 * d);
         ctx.strokeStyle = s.color; ctx.lineWidth = 1.5 * devicePixelRatio; ctx.beginPath();
         const ys = this.ys[i], h = band - 20 * devicePixelRatio;
         for (let k = 0; k < ys.length; k++) {
@@ -84,6 +86,26 @@ const NB = (() => {
         ctx.stroke();
       });
     }
+  }
+
+  // Colour key for a sim: [[kind, cssVar, text], ...]. Kinds: dot, ring, line, trail, dash, arrow, disc, bar.
+  function legend(items, title = 'Key') {
+    const sw = (k, c) => {
+      const v = `var(${c})`, a = {
+        dot: `<circle cx="9" cy="6" r="4.5" fill="${v}"/>`,
+        ring: `<circle cx="9" cy="6" r="4.5" fill="none" stroke="${v}" stroke-width="1.6"/>`,
+        line: `<line x1="1" y1="6" x2="17" y2="6" stroke="${v}" stroke-width="3" stroke-linecap="round"/>`,
+        trail: `<line x1="1" y1="6" x2="17" y2="6" stroke="${v}" stroke-width="2" opacity=".45"/>`,
+        dash: `<line x1="1" y1="6" x2="17" y2="6" stroke="${v}" stroke-width="1.5" stroke-dasharray="3 3"/>`,
+        arrow: `<line x1="2" y1="9" x2="14" y2="3" stroke="${v}" stroke-width="1.5"/><circle cx="14" cy="3" r="2" fill="${v}"/>`,
+        disc: `<circle cx="9" cy="6" r="5.5" fill="${v}" opacity=".55"/>`,
+        bar: `<rect x="1" y="2" width="16" height="8" fill="${v}"/>`,
+      }[k];
+      return `<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">${a}</svg>`;
+    };
+    const box = el('div', { class: 'sim-key' });
+    box.innerHTML = `<b>${title}</b>` + items.map(([k, c, t]) => `<span>${sw(k, c)}${t}</span>`).join('');
+    return box;
   }
 
   // Match a canvas's backing store to its CSS size (sharp on HiDPI).
@@ -107,5 +129,5 @@ const NB = (() => {
     new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), { threshold: 0.05 }).observe(node);
   }
 
-  return { el, slider, select, check, button, StripChart, fit, rng, whenVisible };
+  return { el, slider, select, check, button, StripChart, legend, fit, rng, whenVisible };
 })();

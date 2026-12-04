@@ -3,14 +3,17 @@
 (function () {
   const root = document.getElementById('sim-compare');
   if (!root || !window.AdapterModel) return;
-  const { el, slider, select, check, button, fit, whenVisible } = NB;
+  const { el, slider, select, check, button, legend, fit, whenVisible } = NB;
 
   const world = el('canvas', { class: 'sim-world', 'aria-label': 'Three agents tracking the same target in the same wind' });
   const plot = el('canvas', { class: 'sim-strip', 'aria-label': 'Rolling tracking error of the three agents' });
   const panel = el('div', { class: 'sim-panel' });
-  const legend = el('div', { class: 'sim-legend' });
   const readout = el('div', { class: 'sim-readout' });
-  root.append(el('div', { class: 'sim-views' }, world, plot), legend, readout, panel);
+  const shapeKey = legend([['dot', '--ink', 'agent (its color says which one)'], ['trail', '--ink', 'its recent path'], ['ring', '--ink', 'target all three chase'],
+    ['dash', '--muted-2', 'path'], ['line', '--c3', '“gust!” = a gust is blowing']], 'Left panel');
+  const plotKey = legend([], 'Right panel');
+  plotKey.append(' each line is one agent’s tracking error over the last 60 s. Lower is better.');
+  root.append(el('div', { class: 'sim-key-colors' }), shapeKey, plotKey, el('div', { class: 'sim-views' }, world, plot), readout, panel);
 
   let seed = 1, speed = 2;
   const W = { R: 0.6, noise: 0.02, gusts: true, path: 'circle' };
@@ -25,7 +28,8 @@
     agents.forEach(a => { a.sim = AdapterModel.create(seed, { ...W, ...a.prm() }); a.hist = []; a.win = []; a.trail = []; });
   }
   const css = n => getComputedStyle(root).getPropertyValue(n).trim();
-  legend.innerHTML = agents.map((a, i) => `<span><i style="background:var(${a.col})"></i><span data-i="${i}">${a.name}</span></span>`).join('');
+  const colorKey = legend(agents.map(a => ['line', a.col, a.name]), 'Colors (both panels)');
+  root.querySelector('.sim-key-colors').replaceWith(colorKey);
 
   const g1 = el('div', { class: 'ctl-group' }), g2 = el('div', { class: 'ctl-group' });
   panel.append(g1, g2);
@@ -44,7 +48,7 @@
   button(btns, 'New seed', () => { seed++; build(); });
   function relabel() {
     agents[2].name = gatedKind === 'oracle' ? 'gated: oracle, off during gusts' : 'gated: error-sized';
-    legend.querySelector('[data-i="2"]').textContent = agents[2].name;
+    colorKey.querySelectorAll('span')[2].lastChild.textContent = agents[2].name;
   }
   relabel(); build();
 
@@ -77,6 +81,12 @@
       a.hist.forEach(([t, v], i) => { const x = 34 * d + (t - t0) / span * (Wd - 34 * d); i ? ctx.lineTo(x, Yv(v)) : ctx.moveTo(x, Yv(v)); });
       ctx.stroke();
     });
+    // name each line at its right end too
+    const ends = agents.filter(a => a.hist.length).map(a => ({ a, y: Yv(a.hist[a.hist.length - 1][1]) })).sort((p, q) => p.y - q.y);
+    for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 13 * d);
+    ctx.font = `600 ${11 * d}px system-ui`; ctx.textAlign = 'right';
+    ends.forEach(({ a, y }) => { ctx.fillStyle = css(a.col); ctx.fillText(a.name.split(' (')[0].split(':')[0], Wd - 4 * d, y - 4 * d); });
+    ctx.textAlign = 'left';
   }
 
   let raf = 0, running = false;

@@ -2,13 +2,16 @@
 (function () {
   const root = document.getElementById('sim-adapter');
   if (!root || !window.AdapterModel) return;
-  const { el, slider, select, check, button, StripChart, fit, whenVisible } = NB;
+  const { el, slider, select, check, button, StripChart, legend, fit, whenVisible } = NB;
 
   const world = el('canvas', { class: 'sim-world', 'aria-label': 'Point mass tracking a target in a wind field' });
   const strip = el('canvas', { class: 'sim-strip', 'aria-label': 'Tracking error, adapter size and gate over time' });
   const panel = el('div', { class: 'sim-panel' });
   const readout = el('div', { class: 'sim-readout' });
-  root.append(el('div', { class: 'sim-views' }, world, strip), readout, panel);
+  root.append(legend([['dot', '--c1', 'agent'], ['trail', '--c1', 'its recent path'], ['ring', '--ink', 'target it chases'],
+    ['dash', '--muted-2', 'path to follow'], ['arrow', '--muted-2', 'true wind'], ['arrow', '--c2', 'agent’s guess of the wind'],
+    ['line', '--c3', '“gust” = a gust is blowing']], 'Key, left panel'),
+    el('div', { class: 'sim-views' }, world, strip), readout, panel);
 
   let seed = 1;
   const sim = AdapterModel.create(seed);
@@ -81,8 +84,6 @@
     ctx.font = `${12 * d}px system-ui`;
     if (sim.gust[0] || sim.gust[1]) { ctx.fillStyle = css('--c3'); ctx.fillText('gust', X(p[0]) + 8 * d, Y(p[1]) - 8 * d); }
     if (Math.abs(p[0]) > 1.3 || Math.abs(p[1]) > 1.3) { ctx.fillStyle = css('--c1'); ctx.fillText('agent has left the arena (press Reset)', 8 * d, 18 * d); }
-    ctx.fillStyle = css('--muted'); ctx.font = `${11 * d}px system-ui`;
-    ctx.fillText('grey: true wind   blue: agent’s estimate Θᵀφ', 8 * d, H - 8 * d);
   }
 
   let raf = 0, running = false;

@@ -2,13 +2,16 @@
 (function () {
   const root = document.getElementById('sim-context');
   if (!root || !window.ContextModel) return;
-  const { el, slider, select, button, StripChart, fit, whenVisible } = NB;
+  const { el, slider, select, button, StripChart, legend, fit, whenVisible } = NB;
 
   const world = el('canvas', { class: 'sim-world', 'aria-label': 'Point mass in a wind that switches among three recurring winds' });
   const strip = el('canvas', { class: 'sim-strip', 'aria-label': 'Tracking error, true wind and chosen head over time' });
   const panel = el('div', { class: 'sim-panel' });
   const readout = el('div', { class: 'sim-readout' });
-  root.append(el('div', { class: 'sim-views' }, world, strip), readout, panel);
+  root.append(legend([['dot', '--c1', 'agent'], ['ring', '--ink', 'target it chases'], ['dash', '--muted-2', 'path'],
+    ['arrow', '--muted-2', 'true wind'], ['arrow', '--c2', 'wind guessed by the head in use'],
+    ['bar', '--c1', 'head in use: its error'], ['bar', '--muted-2', 'other heads: their error (shorter = better fit)']], 'Key, left panel'),
+    el('div', { class: 'sim-views' }, world, strip), readout, panel);
 
   let seed = 1, speed = 2;
   const prm = { arm: 'field', Gamma: 64, sigma: 0.05, novelty: 0.15, margin: 0.1, segLen: 10, nSeg: 1000 };
@@ -71,8 +74,7 @@
       ctx.fillStyle = i === sim.head ? css('--c1') : css('--muted-2'); ctx.fillRect(110 * d, y0, used[i] ? bw : 0, 10 * d);
     }
     ctx.fillStyle = css('--muted'); ctx.font = `${11 * d}px system-ui`;
-    ctx.fillText('bars: each head’s prediction error (shorter = fits the wind better)', 8 * d, H - 22 * d);
-    ctx.fillText('grey: true wind on the path   blue: the head in use', 8 * d, H - 8 * d);
+    ctx.fillText('bars: each head’s error', 8 * d, H - 8 * d);
   }
 
   let raf = 0, running = false;

@@ -2,13 +2,15 @@
 (function () {
   const root = document.getElementById('sim-forage');
   if (!root || !window.ForageModel) return;
-  const { el, slider, select, check, button, StripChart, fit, whenVisible } = NB;
+  const { el, slider, select, check, button, StripChart, legend, fit, whenVisible } = NB;
 
   const world = el('canvas', { class: 'sim-world', 'aria-label': 'Forager moving between four food sites' });
   const strip = el('canvas', { class: 'sim-strip', 'aria-label': 'Energy, food intake and gate over time' });
   const panel = el('div', { class: 'sim-panel' });
   const readout = el('div', { class: 'sim-readout' });
-  root.append(el('div', { class: 'sim-views' }, world, strip), readout, panel);
+  root.append(legend([['dot', '--c1', 'forager'], ['disc', '--c3', 'true chance of food at a site (bigger = more)'],
+    ['ring', '--c2', 'forager’s guess of that chance'], ['bar', '--c3', 'energy bar (turns red when starving)']], 'Key, left panel'),
+    el('div', { class: 'sim-views' }, world, strip), readout, panel);
 
   let seed = 1, speed = 4;
   const prm = { gate: 'const', mem: 'single', alpha: 0.4, A0: 0.5, d0: 0.3, metaRate: 0.02, theta: 0.3, novelty: 0.3, transients: false, irrelevant: false, nSeasons: 100000 };
@@ -62,8 +64,6 @@
     ctx.fillStyle = sim.h < 0.1 ? css('--c1') : css('--c3'); ctx.fillRect(8 * d, 8 * d, 120 * d * sim.h, 8 * d);
     ctx.fillStyle = css('--ink'); ctx.font = `${12 * d}px system-ui`;
     ctx.fillText(`energy${sim.h < 0.1 ? ' (starving)' : ''}   season ${'ABC'[sim.season]}${prm.mem !== 'single' ? `   table ${sim.table + 1}` : ''}`, 136 * d, 17 * d);
-    ctx.fillStyle = css('--muted'); ctx.font = `${11 * d}px system-ui`;
-    ctx.fillText('green disc: true food probability   blue ring: agent’s prediction', 8 * d, H - 8 * d);
   }
 
   let raf = 0, running = false;
