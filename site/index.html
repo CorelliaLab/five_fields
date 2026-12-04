@@ -19,7 +19,6 @@
   <div class="status">All planned tests run · no whiff for the direction as written · one lead</div>
 </header>
 
-<details id="toc-mobile"><summary>Contents</summary></details>
 
 <div class="abstract">
 <b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Results: Stage 1 (calibration) passes; the memory layer (Stages 2, 2b, 2c) and the hunger gate (Stage 3) met their kill criteria. The one robust positive is that memory would pay a lot if the agent knew its context, which points at context inference as the real bottleneck. See <a href="#verdicts">where the direction stands</a>.

@@ -1,29 +1,66 @@
-// Builds the side table of contents (and the collapsed one for narrow screens) from h2/h3, numbers the headings,
-// and highlights the section currently in view.
+// Table of contents: numbers the h2/h3 headings, lists them with every simulation marked, and shows the list
+// (1) in a menu behind a hamburger button fixed at the top right, reachable from anywhere on the page, and
+// (2) as a fixed side column on wide screens. Highlights the section in view.
 (function () {
-  const heads = [...document.querySelectorAll('main h2[id], main h3[id]')];
-  const toc = document.getElementById('toc'), mob = document.getElementById('toc-mobile');
-  const top = document.createElement('ol');
-  let n2 = 0, n3 = 0, sub = null;
-  const links = [];
-  for (const h of heads) {
-    const isRef = h.id === 'references';
+  const main = document.querySelector('main');
+  const nodes = [...main.querySelectorAll('h2[id], h3[id], .sim[id]')];
+  let n2 = 0, n3 = 0, simN = 0;
+  const items = []; // {level, text, id, sim, el}
+  for (const el of nodes) {
+    if (el.classList.contains('sim')) {
+      simN++;
+      const cap = el.nextElementSibling && el.nextElementSibling.querySelector('b');
+      const name = cap ? cap.textContent.replace(/^Sim \d+\.\s*/, '').replace(/\.$/, '') : '';
+      items.push({ level: 4, text: `Sim ${simN}${name ? ' · ' + name : ''}`, id: el.id, sim: true, el });
+      continue;
+    }
+    const isRef = el.id === 'references';
     let num = '';
-    if (h.tagName === 'H2') { if (!isRef) { n2++; n3 = 0; num = `${n2}`; } }
-    else { num = `${n2}.${n3++}`; }
-    const text = h.textContent;
-    if (num) h.insertAdjacentHTML('afterbegin', `<span class="num">${num}</span>`);
-    const li = document.createElement('li'), a = document.createElement('a');
-    a.href = '#' + h.id; a.textContent = num ? `${num}  ${text}` : text; li.append(a); links.push([a, h]);
-    if (h.tagName === 'H2') { top.append(li); sub = null; }
-    else { if (!sub) { sub = document.createElement('ol'); top.lastElementChild.append(sub); } sub.append(li); }
+    if (el.tagName === 'H2') { if (!isRef) { n2++; n3 = 0; num = `${n2}`; } }
+    else num = `${n2}.${n3++}`;
+    const text = el.textContent;
+    if (num) el.insertAdjacentHTML('afterbegin', `<span class="num">${num}</span>`);
+    items.push({ level: el.tagName === 'H2' ? 2 : 3, text: num ? `${num}  ${text}` : text, id: el.id, el });
   }
-  toc.innerHTML = '<div class="toc-head">Contents</div>'; toc.append(top);
-  mob.append(top.cloneNode(true));
+
+  function build() {
+    const ol = document.createElement('ol');
+    for (const it of items) {
+      const li = document.createElement('li'), a = document.createElement('a');
+      li.className = `toc-l${it.level}${it.sim ? ' toc-sim' : ''}`;
+      a.href = '#' + it.id; a.textContent = it.text; a.dataset.target = it.id;
+      li.append(a); ol.append(li);
+    }
+    return ol;
+  }
+
+  // side column (wide screens)
+  const side = document.getElementById('toc');
+  side.innerHTML = '<div class="toc-head">Contents</div>'; side.append(build());
+
+  // hamburger menu (all screens)
+  const btn = document.createElement('button');
+  btn.id = 'toc-button'; btn.type = 'button'; btn.setAttribute('aria-label', 'Contents'); btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const menu = document.createElement('nav');
+  menu.id = 'toc-menu'; menu.setAttribute('aria-label', 'Contents'); menu.hidden = true;
+  menu.innerHTML = '<div class="toc-head">Contents <span class="toc-key">▶ = simulation</span></div>';
+  menu.append(build());
+  document.body.append(btn, menu);
+  const setOpen = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) { const a = menu.querySelector('a.active'); a && a.scrollIntoView({ block: 'center' }); } };
+  btn.addEventListener('click', e => { e.stopPropagation(); setOpen(menu.hidden); });
+  menu.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  const old = document.getElementById('toc-mobile'); old && old.remove();
+
+  // highlight the section in view (headings only; sims stay marked by their icon)
+  const allLinks = [...document.querySelectorAll('#toc a, #toc-menu a')];
+  const heads = items.filter(i => !i.sim);
   const spy = () => {
-    let cur = links[0];
-    for (const l of links) if (l[1].getBoundingClientRect().top < 120) cur = l;
-    links.forEach(l => l[0].classList.toggle('active', l === cur));
+    let cur = heads[0];
+    for (const h of heads) if (h.el.getBoundingClientRect().top < 120) cur = h;
+    allLinks.forEach(a => a.classList.toggle('active', a.dataset.target === cur.id));
   };
   addEventListener('scroll', spy, { passive: true }); spy();
 })();
