@@ -21,7 +21,7 @@
   const colorKey = legend(agents.map(a => ['line', a.col, a.name]), 'Colors (both panels)');
   const syncKey = () => colorKey.querySelectorAll('span').forEach((sp, i) => { sp.style.display = agents[i].show ? '' : 'none'; });
   syncKey();
-  const shapeKey = legend([['dot', '--ink', 'agent (its color says which)'], ['trail', '--ink', 'its recent path'], ['ring', '--ink', 'target all three chase'],
+  const shapeKey = legend([['dot', '--ink', 'agent (its color says which)'], ['trail', '--ink', 'its recent path'], ['ring', '--ink', 'target they chase'],
     ['disc', '--muted', 'rock'], ['arrow', '--muted-2', 'wind (when on)']], 'Left panel');
   const bandKey = legend([['bar', BAND.wind, 'wind'], ['bar', BAND.rocks, 'rocks'], ['bar', BAND.both, 'both']], 'Right panel, shading = kind of world');
   bandKey.append(' Lines: each agent’s cost (distance from target, +0.5 while touching a rock), 2 s average.');
