@@ -1,0 +1,66 @@
+{
+ "generated": "2026-12-04",
+ "classic": {
+  "best": 16,
+  "grid": [
+   {
+    "Gamma": 2,
+    "cost": 0.1457
+   },
+   {
+    "Gamma": 4,
+    "cost": 0.1382
+   },
+   {
+    "Gamma": 8,
+    "cost": 0.1319
+   },
+   {
+    "Gamma": 16,
+    "cost": 0.1249
+   }
+  ]
+ },
+ "plastic": {
+  "best": 1,
+  "grid": [
+   {
+    "kappa": 0.5,
+    "cost": 0.1113
+   },
+   {
+    "kappa": 1,
+    "cost": 0.1062
+   },
+   {
+    "kappa": 2,
+    "cost": 0.119
+   },
+   {
+    "kappa": 4,
+    "cost": 0.137
+   }
+  ]
+ },
+ "bank": {
+  "best": 0.1,
+  "grid": [
+   {
+    "novelty": 0.06,
+    "cost": 0.1092
+   },
+   {
+    "novelty": 0.1,
+    "cost": 0.1081
+   },
+   {
+    "novelty": 0.15,
+    "cost": 0.1101
+   },
+   {
+    "novelty": 0.25,
+    "cost": 0.1083
+   }
+  ]
+ }
+}
