@@ -16,11 +16,11 @@
   <h1>Five Fields in 2D</h1>
   <p class="sub">Does a layered design for "learning on the job" beat the classic learners? An interactive paper with live simulations.</p>
   <div class="meta">Von Simmons with Claude · December 4, 2026 · follows the perspective <a href="survey/plasticity_survey.pdf"><em>Plastic Robots</em></a> <sup class="cite"><a href="#ref-survey">[1]</a></sup></div>
-  <div class="status">All planned tests run, plus one follow-up · no whiff for the idea as written</div>
+  <div class="status">All planned tests run, plus two follow-ups · no whiff for the survey's new layers · one pass for plasticity</div>
 </header>
 
 <div class="abstract">
-<b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. A follow-up that helped the agent recognise situations better still did not gain it food, because the cost lies in noticing the change at all. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
+<b>IN SHORT.</b> Our survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed a recipe for robots that keep learning while they work: a fast learner, a memory of past situations, and a "gate" that decides <em>when</em> to learn, possibly driven by an internal need such as hunger. We tested each ingredient in small 2D simulations against well-tuned classic learners. The classic learners already learn on the job, and the new ingredients never beat them. One result stands out: an agent that is <em>told</em> which situation it is in does far better. So the real missing piece seems to be <b>working out which situation you are in</b>. A follow-up that helped the agent recognise situations better still did not gain it food, because the cost lies in noticing the change at all. Last, a world that changes in kind (wind, then rocks to steer around): one model with plastic connections learned both and handled both together, a real plasticity result, but it came from the classic learning law given a bump sensor, not from the survey's new layers. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
 </div>
 
 <h2 id="design">The design at a glance</h2>
@@ -92,8 +92,8 @@
 <text x="700" y="372" class="lab">position</text>
 <text x="300" y="446" class="lab">measured position (feedback)</text>
 <!-- stage tags -->
-<text x="440" y="102" class="tag-s">layer iii · Stages 2, 2b, 2c, 5</text>
-<text x="455" y="300" class="tag-s">layer ii · Stage 1</text>
+<text x="440" y="102" class="tag-s">layer iii · Stages 2, 2b, 2c, 5, 6</text>
+<text x="455" y="300" class="tag-s">layer ii · Stages 1, 6</text>
 <text x="520" y="132" class="tag-s">layer iv · Stage 3</text>
 <text x="190" y="420" class="tag-s">layer i (fixed here)</text>
 </svg>
@@ -131,6 +131,7 @@
 <li><b>Fast learner:</b> works, exactly as classic adaptive control predicts (<a href="#stage1">Stage 1</a>). That is good news for the simulation, but it is not new.</li>
 <li><b>Memory:</b> did not help where re-learning is cheap (<a href="#stage2">Stage 2</a>). Where re-learning is expensive, memory <em>would</em> help a lot, but neither our field-based memory nor a textbook Bayesian memory could tell which situation the agent was in (<a href="#stage3">Stage 2b</a>, <a href="#stage2c">Stage 2c</a>). A slow memory used only for recognising seasons recognised them better, but too late to gain food (<a href="#stage5">Stage 5</a>).</li>
 <li><b>Hunger-driven gate:</b> never beat a well-chosen constant learning rate (<a href="#stage3">Stage 3</a>).</li>
+<li><b>A new kind of dynamics:</b> one model with plastic connections learned to steer around rocks, kept its wind skill and handled both together (<a href="#stage6">Stage 6</a>). That is the first pass on the page. It came from giving the classic law a bump sensor, not from the survey's memory or gate; memory again could not tell which world it was in.</li>
 </ul>
 <p><b>The lead.</b> In the foraging world, an agent told the season eats 60% more after a season returns and starves a quarter as often. Everything that failed, failed at one step: <b>working out which situation it is in, from its own sparse experience, while learning fast.</b> Learning fast makes each stored model noisy. And because the agent goes where it already expects food, it rarely collects the evidence that would correct it. That is a hypothesis drawn from these results, not a finding, and it is not what the survey proposed. <a href="#stage5">Stage 5</a> tested the most obvious fix for it and found the remaining cost sits in the first minute after a change: noticing it at all.</p>
 </div>
@@ -142,6 +143,7 @@
 <tr><td><a href="#stage2b-results">2b</a></td><td>Does memory help when re-learning is costly?</td><td><b>Kill</b> for our memory, but perfect memory would help a lot.</td></tr>
 <tr><td><a href="#stage2c">2c</a></td><td>Does a Bayesian memory do better?</td><td><b>Kill.</b> Slightly worse than no memory.</td></tr>
 <tr><td><a href="#stage5">5</a></td><td>Does a slow memory just for recognising seasons help?</td><td><b>Kill.</b> Recognition improves (50% → 68%), food barely does.</td></tr>
+<tr><td><a href="#stage6">6</a></td><td>Can one model learn wind, then rocks, then wind again?</td><td><b>Pass</b> for one plastic model with a bump sensor (70% fewer rock hits than classic control). <b>Kill</b> for memory.</td></tr>
 <tr><td><a href="#stage4">4</a></td><td>Do all layers together pay off?</td><td>Not run: the plan said to stop once memory and gate both failed.</td></tr>
 </table></div>
 
@@ -490,8 +492,17 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The two-speed bank's paired interval against one table includes zero in every condition (plain: +0.25 [−0.27, +0.77]). Separating "recognise" from "act" makes recognition clearly better, but not enough to pay in food. This line of tests stops here, as written in advance.</div>
 
 <h3 id="stage6">Stage 6 · Gusts, then rocks, then gusts again</h3>
-<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> can one model, changing only its plastic connections and with no built-in model of the world, learn a <em>new kind</em> of dynamics (rocks to steer around, not just wind to push against), keep it, and switch back when the wind returns? And does the survey's memory help it switch? <b>Answer:</b> pending. The rules below were written down before any code.</div>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> can one model, changing only its plastic connections and with no built-in model of the world, learn a <em>new kind</em> of dynamics (rocks to steer around, not just wind to push against), keep it, and switch back when the wind returns? And does the survey's memory help it switch? <b>Answer: a first pass, and a kill for memory.</b> One model, changing only its plastic connections, learned to steer around rocks it was never told about. It touched them 70% less than classic adaptive control, kept its skill with wind, and handled both at once. When a kind of world came back it had partly forgotten it, and a perfect memory would have helped. Our memory did not: it guessed the world right only 61% of the time and gained nothing. One caveat matters: the learner that passed is an old law (the classic one) given one extra signal, a bump sensor. So the new ability comes from <em>what it learns from</em>, not from the survey's new layers.</div>
 <p><b>Why this test.</b> Every earlier test changed the world in only one way: a different wind, or a different good food site. Here the world changes in <em>kind</em>. Wind needs the agent to push harder in some places. Rocks need it to change its path. A classic adaptive controller only knows how to push, so it should fail on rocks. That makes this a fairer test of whether the new ideas add anything.</p>
+<div class="sim" id="sim-regimes"></div>
+<p class="sim-caption"><b>Sim 6. Wind, rocks, or both.</b> Three agents live in the same world at once. Left: the arena (rocks and wind arrows appear when that kind of world is on). Right: each agent's cost over the last two minutes, on a background shaded by the kind of world.</p>
+<div class="cell"><span class="tag">Things to try</span>
+<ol>
+<li><b>Rocks are a new kind of problem.</b> Wait for the first rocks period (or press <em>Next world now</em>). Blue (classic) keeps bumping into the rocks every lap. Red and green bump at first, then start swinging around them. Nobody told them where the rocks are. They learned it from the bumps.</li>
+<li><b>Coming back.</b> When a kind of world returns, red starts out a little worse than it was when that world last left: part of the old skill has faded while it learned the other one, and it relearns within seconds. This is the forgetting that memory is meant to prevent.</li>
+<li><b>Both at once.</b> In "both" periods red and green handle wind and rocks together with one set of connections.</li>
+<li><b>No pattern to learn.</b> Keep the schedule on <em>random</em>: the next world and the time it starts are drawn at random, so the agents cannot learn the order. <em>Fixed</em> shows the story in order: wind, rocks, wind, both.</li>
+</ol></div>
 <details class="more"><summary>Stage 6 details: what was written down in advance</summary>
 <p class="note">Written and committed before any Stage 6 code. Tuning seeds 101 to 110, evaluation seeds 1 to 30, 95% paired intervals. Bounded: one stage, then stop and report.</p>
 <div class="cell"><span class="tag">The world</span>
@@ -519,6 +530,21 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <div class="cell box-kill"><span class="tag">Kill for memory, pre-registered</span>The layered agent's paired interval against the one plastic model includes zero or favours the one plastic model.</div>
 <p class="note">Also reported, not judged: forgetting (return cost compared with the cost at the end of the previous period of the same kind), and how often the layered agent's copy in use matches the world.</p>
 </details>
+<details class="more"><summary>Stage 6 results: the numbers</summary>
+<p class="note">Tuning picked Γ = 16 for classic control (the largest value tried), bump weight κ = 1 for the plastic model, and novelty 0.10 for the layered agent (all four novelty values scored within 2% of each other). Code frozen in the commit "Stage 6: model, runner, tuning on tuning seeds; frozen before evaluation seeds". Runner: <code>tools/stage6.js</code>; raw numbers in <code>site/data/stage6.json</code>.</p>
+<p>Mean over 30 seeds, each a lifetime of 16 randomly ordered periods. Cost = distance from the target, plus 0.5 while touching a rock.</p>
+<div class="table-wrap"><table>
+<tr><th>Agent</th><th>Wind: cost</th><th>Rocks: cost</th><th>Rocks: time touching</th><th>Both: cost</th><th>Both: time touching</th><th>Return cost (first 20 s)</th><th>Forgetting</th></tr>
+<tr><td>No learning</td><td>0.130</td><td>0.229</td><td>27%</td><td>0.211</td><td>13%</td><td>0.185</td><td>0.000</td></tr>
+<tr><td>Classic adaptive control</td><td>0.028</td><td>0.176</td><td>24%</td><td>0.174</td><td>23%</td><td>0.121</td><td>+0.002</td></tr>
+<tr><td>One plastic model</td><td>0.028</td><td>0.138</td><td>7.2%</td><td>0.164</td><td>7.0%</td><td>0.117</td><td>+0.019</td></tr>
+<tr><td>Layered (memory)</td><td>0.029</td><td>0.145</td><td>7.3%</td><td>0.168</td><td>7.0%</td><td>0.117</td><td>+0.015</td></tr>
+<tr><td>Oracle memory</td><td>0.026</td><td>0.130</td><td>7.1%</td><td>0.158</td><td>6.9%</td><td>0.098</td><td>0.000</td></tr>
+</table></div>
+<p class="note">Forgetting: return cost minus the cost in the last 20 s of the previous period of the same kind. The layered agent's copy in use matched the world 61% of the time (always-right would be 100%; one copy only is 100% by definition, since it has nothing to mismatch).</p>
+</details>
+<div class="cell box-whiff"><span class="tag">Test A, pre-registered: pass</span>In rocks periods the one plastic model touched rocks 30% as often as classic adaptive control (7.2% of the time against 24%; paired difference −16.9 points [−17.2, −16.7]). In wind periods its cost was 1% above classic's (limit 20%). It passed in "both" periods too (7.0% against 23%). One model, changing only its plastic connections, learned a different kind of dynamics without a model of it. Not new: the learning law is the classic one with a bump sensor added to its error.</div>
+<div class="cell box-kill"><span class="tag">Test B, pre-registered: kill for memory</span>Layered against one plastic model, return cost: −0.0005 [−0.0018, +0.0009], so no difference. A perfect memory would have cut the return cost by 0.019 [0.017, 0.020], about 16%, so there was something to win. Our memory picked the right copy only 61% of the time, the same failure as in the foraging world: it has to notice the world changed before it can switch, and by then the single model has nearly relearned.</div>
 
 <h3 id="stage4">Stage 4 · All layers together (not run)</h3>
 <p>The plan ended with a long test comparing four agents, each adding one layer: classic retraining, plus the fast learner, plus memory, plus the gate. The plan also said: if memory and the gate both fail, stop, because the combination then reduces to known methods. Both failed, so Stage 4 was not run. Its original design is in the <a href="#original-plan">original plan</a>.</p>
@@ -526,6 +552,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <h2 id="verdicts">What would come next</h2>
 <p>The one solid lead was that memory pays when the agent knows its situation. <a href="#stage5">Stage 5</a> tried the obvious fix (a slow memory used only for recognising seasons). Recognition got clearly better but food did not, because the cost sits in the first minute after a change, before the agent can tell anything changed. What remains open, none of it run or approved:</p>
 <ul>
+<li><b>Noticing change fast.</b> Stages 5 and 6 both failed at the same moment: right after the world changes. A memory that pays has to detect the change within a second or two, faster than the single model relearns.</li>
 <li><b>Looking on purpose.</b> The agent mostly visits the site it already believes in, so it learns little about the others. An agent that sometimes checks other sites to find out which season it is (active inference, or an information bonus) could notice changes sooner.</li>
 <li><b>Hunger as a drive to act.</b> Every test here used hunger only to set the learning rate. Letting hunger change <em>what</em> the agent does, for example exploring more when hungry, was never tested and connects to the point above.</li>
 <li><b>Worlds with richer cues.</b> Here a season shows itself only through food or no food. A world where situations leave a clearer trace (a smell, a colour) would make recognition cheap, and memory might then pay.</li>
@@ -646,6 +673,8 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <script src="sims/context.js"></script>
 <script src="sims/forage_model.js"></script>
 <script src="sims/forage.js"></script>
+<script src="sims/regimes_model.js"></script>
+<script src="sims/regimes.js"></script>
 <script>
   addEventListener('load', () => window.renderMathInElement && renderMathInElement(document.body, {
     delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] }));
