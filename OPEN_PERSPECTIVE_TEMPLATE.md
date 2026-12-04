@@ -11,7 +11,7 @@
 Every new perspective must ship with this template, so the next one can be built the same way.
 
 1. Copy **this file** (`OPEN_PERSPECTIVE_TEMPLATE.md`) into the root of the new perspective's repo, unchanged except for the "Changes to the template" log at the bottom.
-2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`) and the Pages workflow (`.github/workflows/pages.yml`). Replace the demo with your own sims, and keep the rest.
+2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`), the Pages workflow (`.github/workflows/pages.yml`) and the two licence files (update the copyright line). Replace the demo with your own sims, and keep the rest.
 3. If you improve the format while building, change the template (this file and `template/`) in the new repo too, and add a line to "Changes to the template" at the bottom. Then the next perspective inherits the improvement.
 4. The page footer links to the template file in its repo.
 
