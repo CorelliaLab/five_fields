@@ -21,7 +21,16 @@
 
 
 <div class="abstract">
-<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines, a result that would count as a <em>whiff</em> of evidence, and a result that kills that layer. Results: Stage 1 (calibration) passes; the memory layer (Stages 2, 2b, 2c) and the hunger gate (Stage 3) met their kill criteria. The one robust positive is that memory would pay a lot if the agent knew its context, which points at context inference as the real bottleneck. See <a href="#verdicts">where the direction stands</a>.
+<b>IN SHORT.</b> The survey <sup class="cite"><a href="#ref-survey">[1]</a></sup> proposed that online learning in robots needs four layers (a slow prior, a fast adapter with a leak, a persistent state, and a gate that decides <em>when</em> to learn) and said the idea is dead if a simpler baseline matches it, or if the gate does no better than a constant learning rate. This notebook plans how to run that test in 2D simulation, in four stages, each with its own baselines and two results fixed in advance: one that would count as weak but real evidence for a layer, and one that would rule the layer out. Results: Stage 1 (calibration) passes; the memory layer (Stages 2, 2b, 2c) and the hunger gate (Stage 3) met their kill criteria. The one robust positive is that memory would pay a lot if the agent knew its context, which points at context inference as the real bottleneck. See <a href="#verdicts">where the direction stands</a>.
+</div>
+
+<div class="cell"><span class="tag">Two words used throughout</span>
+<p>Before each stage, two outcomes are written down and committed, so the result cannot be reinterpreted afterwards:</p>
+<ul>
+<li>A <b>success criterion</b>: a result that would count as weak but real evidence that the layer helps. This page calls it a <b><em>whiff</em></b> (as in "a whiff of evidence"), because 2D can show no more than that.</li>
+<li>A <b>failure criterion</b>: a result that, if it happens, rules the layer out in this world. This page calls it a <b><em>kill</em></b> (as in "kill criterion": the idea is killed if it fails). "Kill" here has nothing to do with skills or with the agent; it means the idea failed its pre-set test.</li>
+</ul>
+<p>Results between the two are reported as they fall.</p>
 </div>
 
 <h2 id="question">The question</h2>
@@ -48,7 +57,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <tr><td>The conditions under which each layer pays off (how often contexts recur, how big and how lasting the changes are), mapped with sliders and sweeps.</td><td>The survey's "human minutes" measure. We replace it with an honest proxy (offline compute and oracle labels used), which is not the same thing.</td></tr>
 <tr><td>Hundreds of seeded lifetimes, cheaply, with confidence intervals.</td><td>That a win here transfers. A win in 2D is a reason to try a robot, not a finding about robots.</td></tr>
 </table></div>
-<p>So the most a 2D study can deliver is a <em>whiff</em>: evidence that the layered design does something the simple baselines do not, under conditions we can describe. It can also deliver a clean kill, which would be cheaper to learn here than on a robot.</p>
+<p>So the most a 2D study can deliver is a <em>whiff</em>: evidence that the layered design does something the simple baselines do not, under conditions we can describe. It can also deliver a clear failure (a <em>kill</em>, in the sense defined above), which would be cheaper to learn here than on a robot.</p>
 
 <h2 id="world">The testbed</h2>
 <p>One continuous 2D arena, one agent, and a schedule of changes that the agent is not told about. The agent is a point mass (later a unicycle) that must track targets, forage for food and carry items to a nest. It has an <b>energy reserve</b> that drains with time and effort and refills when it eats; this is the homeostatic variable \(h\) that the gate may read. The schedule draws from five kinds of change, chosen to mirror the survey's robot test:</p>
