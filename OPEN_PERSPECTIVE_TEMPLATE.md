@@ -11,7 +11,7 @@
 Every new perspective must ship with this template, so the next one can be built the same way.
 
 1. Copy **this file** (`OPEN_PERSPECTIVE_TEMPLATE.md`) into the root of the new perspective's repo, unchanged except for the "Changes to the template" log at the bottom.
-2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, `site/lib/theme.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`), the Pages workflow (`.github/workflows/pages.yml`) and the two licence files (update the copyright line). Replace the demo with your own sims, and keep the rest.
+2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, `site/lib/theme.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`), the text-version builder (`tools/page_to_md.py`), the Pages workflow (`.github/workflows/pages.yml`), the text-version check (`.github/workflows/text-version.yml`) and the two licence files (update the copyright line). Replace the demo with your own sims, and keep the rest.
 3. If you improve the format while building, change the template (this file and `template/`) in the new repo too, and add a line to "Changes to the template" at the bottom. Then the next perspective inherits the improvement.
 4. The page footer links to the template file in its repo.
 
@@ -134,7 +134,19 @@ The caption says how to read it and how the design compares with the standard on
 
 ---
 
-## 8. Navigation and layout
+## 8. The text version for agents (`PERSPECTIVE.md`, required)
+
+The page is built for people, and an agent reads it poorly: the sims are code, the numbers sit in fold-out boxes, and the diagram is a picture. So every perspective also ships **`PERSPECTIVE.md`** at the repo root: the whole perspective as plain markdown. An agent can fetch this one file by its link without cloning the repo.
+
+- **Generate it from the page; never write it by hand.** Run `python3 tools/page_to_md.py` after every change to `site/index.html`, and commit both together. The script uses only the Python standard library. It converts every section, table, folded-away box, verdict and reference. For each sim it writes a link to the live page and to the sim's source files.
+- **Mark up the page so the conversion is complete:**
+  - `<meta name="op:site">` and `<meta name="op:repo">` in `<head>` (the live URL and the repo URL);
+  - `data-src="sims/x.js sims/x_model.js"` on each `<div class="sim">`, naming its source files;
+  - a `<div class="md-only">` next to every figure, describing it in words (every block and every labeled arrow). It is hidden on the page and kept in the text version.
+- **CI checks it.** `.github/workflows/text-version.yml` runs `python3 tools/page_to_md.py --check` on every push and fails if `PERSPECTIVE.md` is out of date. It does not block the Pages deploy.
+- Link it from the page footer ("Text version for agents and readers without a browser") and as the first row of the README's file table ("Agents: start here").
+
+## 9. Navigation and layout
 
 - **☰ menu, top right**, fixed and reachable from anywhere (`lib/toc.js`). Its first entry is **"In short"**, which scrolls to the very top of the page. Headings are numbered, and every simulation is listed and marked **▶** so readers can jump straight to it. The menu closes on a click, a click outside, or Escape.
 - **Light/dark toggle** fixed right under the ☰ button (`lib/theme.js`, loaded in `<head>`), with a pixel-art moon or sun icon showing the mode a click switches to. It defaults to the system setting and remembers the reader's choice in their browser. Draw every sim, legend and diagram with the colour tokens (`var(--ink)`, `--c1`, `--b-fast`, ...), never fixed colours, so both modes read well; sims read the tokens each frame, so they switch live.
@@ -144,12 +156,13 @@ The caption says how to read it and how the design compares with the standard on
 
 ---
 
-## 9. Repo layout
+## 10. Repo layout
 
 ```
 <project>/
 ├── OPEN_PERSPECTIVE_TEMPLATE.md   # this file (copied forward, required)
 ├── template/                      # the starter kit (copied forward, required)
+├── PERSPECTIVE.md                 # the text version for agents, generated from site/index.html (required)
 ├── README.md                      # one screen: what it is, live link, file table, credits
 ├── LICENSE, LICENSE-DOCS.md
 ├── site/                          # deployed to GitHub Pages as is
@@ -161,13 +174,14 @@ The caption says how to read it and how the design compares with the standard on
 │   ├── sims/<name>.js             # one view per sim
 │   └── data/*.json                # results written by the runners
 ├── tools/stageN.js                # one runner per stage: tune, then evaluate
+├── tools/page_to_md.py            # builds PERSPECTIVE.md from the page
 ├── paper/ or survey/              # companion paper, if any (source, bib, PDF, checker)
-└── .github/workflows/pages.yml    # deploys site/ on every push to main
+└── .github/workflows/             # pages.yml deploys site/ on every push to main; text-version.yml checks PERSPECTIVE.md
 ```
 
 ---
 
-## 10. Workflow (one human with an AI collaborator)
+## 11. Workflow (one human with an AI collaborator)
 
 | Step | What the agent does | What the human does |
 | --- | --- | --- |
@@ -177,13 +191,14 @@ The caption says how to read it and how the design compares with the standard on
 | 4. Wrap-up | Writes the key takeaways and "What we learned", and updates the status and short answer | Decides when to stop |
 | 5. Release | Checks phones and dark mode, checks the deploy, fills credits | Names, affiliations, release |
 
-Push to `main` whenever a stage is ready, if the author allows it; the Pages deploy is the check. After each push, confirm that the Actions run for that commit succeeded.
+Run `python3 tools/page_to_md.py` before every push so `PERSPECTIVE.md` matches the page. Push to `main` whenever a stage is ready, if the author allows it; the Pages deploy is the check. After each push, confirm that the Actions run for that commit succeeded.
 
 ---
 
-## 11. Release checklist
+## 12. Release checklist
 
 - [ ] `OPEN_PERSPECTIVE_TEMPLATE.md` and `template/` are in the repo
+- [ ] `PERSPECTIVE.md` is regenerated from the final page (`python3 tools/page_to_md.py --check` passes) and linked from the footer and README; every sim has `data-src` and every figure has an `md-only` description
 - [ ] Title is catchy and its subtitle is a plain question; tab title matches
 - [ ] In short, key takeaways, glossary, diagram, short answer and "What we learned" are present and agree with each other
 - [ ] Every stage has its "In one paragraph" box with an answer, a sim, things to try, folded details and a verdict box
@@ -201,5 +216,6 @@ Push to `main` whenever a stage is ready, if the author allows it; the Pages dep
 
 - 2026-12-04: First version, from *Five Fields in 2D* (Von Simmons with Claude Opus 5.5).
 - 2026-12-04: Added the light/dark toggle with a pixel-art icon under the ☰ button (`lib/theme.js`).
+- 2026-12-04: Added the required text version for agents, `PERSPECTIVE.md`, generated by `tools/page_to_md.py` and checked in CI.
 
 *Template derived from Five Fields in 2D and Slugbot (Von Simmons and Claude Opus 5.5, 2026). CC BY 4.0.*

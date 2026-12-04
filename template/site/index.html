@@ -7,6 +7,9 @@
 <title>TODO Short Catchy Title: TODO the question, in plain words?</title>
 <meta name="description" content="An interactive paper: TODO one sentence on what is tested and how.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<!-- Used by tools/page_to_md.py to build PERSPECTIVE.md (the text version for agents). -->
+<meta name="op:site" content="https://TODO-org.github.io/TODO-repo/">
+<meta name="op:repo" content="https://github.com/TODO-org/TODO-repo">
 <link rel="stylesheet" href="style.css">
 <script src="lib/theme.js"></script>
 </head>
@@ -55,6 +58,8 @@
 <span><i class="sw fast"></i>TODO role</span>
 <span><i class="sw world"></i>outside the agent</span>
 </div>
+<!-- md-only: hidden on the page, kept in PERSPECTIVE.md. Describe the diagram in words: every block, every arrow. -->
+<div class="md-only"><p><b>The diagram in words.</b> TODO every block and every labeled signal, in plain sentences.</p></div>
 <figcaption><b>Figure 0.</b> TODO how to read it, and how it compares with the standard design in the field.</figcaption>
 </figure>
 
@@ -85,7 +90,8 @@
 <h3 id="stage1">Stage 1 · TODO a plain title</h3>
 <div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> TODO. <b>Answer:</b> pending. The rules below were written down before any code.</div>
 <p>TODO why this test, in plain words.</p>
-<div class="sim" id="sim-demo"></div>
+<!-- data-src: the sim's source files, listed in PERSPECTIVE.md -->
+<div class="sim" id="sim-demo" data-src="sims/demo.js sims/demo_model.js"></div>
 <p class="sim-caption"><b>Sim 1. TODO short sim title.</b> Left: TODO. Right: TODO.</p>
 <div class="cell"><span class="tag">Things to try</span>
 <ol>
@@ -117,7 +123,7 @@
 <li id="ref-TODO">TODO Authors. Title. <em>Venue</em>, year. <a href="https://doi.org/TODO">doi:TODO</a> <span class="rs">[how we read it: full / partial / abstract / memory]</span></li>
 </ol></div>
 
-<footer>Von Simmons (independent researcher) with Claude TODO model (Anthropic), AI collaborator: TODO role, TODO reasoning effort. Perspective, TODO Month D, YYYY. Code MIT; text and figures CC BY 4.0. Simulations are plain JavaScript in <code>site/sims/</code>; every run is seeded and repeatable. Format: <a href="https://github.com/CorelliaLab/five_fields/blob/main/OPEN_PERSPECTIVE_TEMPLATE.md">Open Perspective, interactive</a>.</footer>
+<footer>Von Simmons (independent researcher) with Claude TODO model (Anthropic), AI collaborator: TODO role, TODO reasoning effort. Perspective, TODO Month D, YYYY. Code MIT; text and figures CC BY 4.0. Simulations are plain JavaScript in <code>site/sims/</code>; every run is seeded and repeatable. Text version for agents and readers without a browser: <a href="https://github.com/TODO-org/TODO-repo/blob/main/PERSPECTIVE.md">PERSPECTIVE.md</a>. Format: <a href="https://github.com/CorelliaLab/five_fields/blob/main/OPEN_PERSPECTIVE_TEMPLATE.md">Open Perspective, interactive</a>.</footer>
 </main>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

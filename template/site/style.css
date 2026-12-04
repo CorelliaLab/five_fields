@@ -177,3 +177,6 @@ svg.diag .tag-s { fill: var(--accent); font-size: 11px; font-style: italic; }
 :root { color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
 :root[data-theme="dark"] { color-scheme: dark; }
+
+/* content kept only in the markdown version (PERSPECTIVE.md) */
+.md-only { display: none; }

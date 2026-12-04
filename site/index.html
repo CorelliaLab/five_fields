@@ -6,6 +6,8 @@
 <title>Five Fields in 2D: how do robots keep learning after they ship?</title>
 <meta name="description" content="An interactive paper: testing in 2D simulation whether a layered design for online learning beats classical learners.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<meta name="op:site" content="https://corellialab.github.io/five_fields/">
+<meta name="op:repo" content="https://github.com/CorelliaLab/five_fields">
 <link rel="stylesheet" href="style.css">
 <script src="lib/theme.js"></script>
 </head>
@@ -119,6 +121,7 @@
 <span>⊗ compares (target − measured)</span>
 <span>⊕ adds</span>
 </div>
+<div class="md-only"><p><b>The diagram in words.</b> Inside the agent: (1) the <b>slow prior</b> (fixed here) turns the error between target and measured position into a base action u₀ and supplies features φ. (2) The <b>fast layer</b> holds one active head: a <b>fast adapter</b> adds a correction u_f = θᵀφ to the action, and an <b>update law</b> (Eq. 1, θ ← θ + g·Γ·φ·e − σ(θ − θ₀)) changes θ from the error e. (3) The <b>gate</b> sets g (0 to 2) from the agent's need h (energy) and the size of its error ‖e‖. (4) <b>Memory + context inference</b> stores several heads θ₁…θ_K, scores how well each fits from the error, and chooses which head is active. Outside the agent: the <b>body + world</b> (wind, food, rocks) takes the action u = u₀ + u_f and returns the measured position (feedback) and energy h. Tags: layer i fixed; layer ii tested in Stages 1 and 6; layer iii in Stages 2, 2b, 2c, 5 and 6; layer iv in Stage 3.</p></div>
 <figcaption><b>Figure 0.</b> How to read it: the bottom row is an ordinary feedback loop. The slow prior acts, the world responds, and the agent measures its error. The fast layer turns that error into small corrections. The gate decides how hard to learn right now, from the agent's need and the size of its error. The memory keeps one fast adapter per situation and picks which to use. θ₀ is the resting value the leak pulls back to. <b>Comparing with other designs:</b> classic adaptive control (model-reference adaptive control) is this picture with only the slow prior, update law and fast adapter, and the gate fixed at g = 1. That is the "classic learner" the tests compare against. The survey's new parts are the memory and the gate. In our 2D tests the slow prior is a fixed controller with fixed features, not a large pretrained model.</figcaption>
 </figure>
 
@@ -187,7 +190,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> does our fast learner behave as decades of adaptive-control theory say it should? <b>Answer:</b> yes. This was a check that the simulation is trustworthy, not a test of the new idea. Along the way it showed a trade-off that matters later: the most accurate learner is also the most fragile.</div>
 <p>A dot (the agent) chases a target around a circle while an invisible wind pushes it. The agent does not know the wind. It learns a map of the wind as it goes and pushes against it.</p>
 
-<div class="sim" id="sim-adapter"></div>
+<div class="sim" id="sim-adapter" data-src="sims/adapter.js sims/adapter_model.js"></div>
 <p class="sim-caption"><b>Sim 1. Fast adapter in a wind field.</b> Left: the arena. Grey arrows are the true wind; blue arrows are what the agent has learned; the dashed line is the target's path. Right: the last 20 s of tracking error (lower is better), the size of what the agent has learned, and the gate.</p>
 <div class="cell"><span class="tag">Things to try</span>
 <ol>
@@ -201,7 +204,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <h4 id="improving-is-not-the-test">Why "it gets better" is not the test</h4>
 <p>The agent in Sim 1 clearly gets better: it learns the wind and tracks closely within seconds. That is real online learning. But classic adaptive control has done exactly this since the 1980s, in adaptive autopilots and self-tuning controllers <sup class="cite"><a href="#ref-slotine">[3]</a>,<a href="#ref-ioannou">[4]</a></sup>. In fact our fast learner <em>is</em> that classic method. So every learner on this page can do this. The real question is whether the survey's <em>new</em> ingredients (the gate and the memory) do better than a well-tuned classic learner.</p>
 <p>The simulation below shows this directly. Three agents face exactly the same wind, noise and gusts. The only difference is how they learn.</p>
-<div class="sim" id="sim-compare"></div>
+<div class="sim" id="sim-compare" data-src="sims/compare.js sims/adapter_model.js"></div>
 <p class="sim-caption"><b>Sim 1b. Same gusts, three learners.</b> Left: three agents chasing the same target (black ring). Right: each agent's tracking error over the last 60 s. Grey never learns. Blue is the classic learner, always learning. Red uses a gate (you choose which).</p>
 <div class="cell"><span class="tag">What you will see (checked over 30 seeds, gain 8, gusts on)</span>
 <ol>
@@ -284,7 +287,7 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <h3 id="stage2">Stage 2 · Memory, when winds come back</h3>
 <div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> if the wind keeps switching among three patterns, does remembering each pattern help when it returns? <b>Answer: kill.</b> The fast learner re-learns a wind in under a second, so even a perfect memory reduces the error only about 25%, and our memory did not even manage that. <b>Why it matters:</b> memory can only pay where re-learning is costly. That is why Stage 3 moved to a different world.</div>
 <p>The world is Sim 1's, but the wind switches among three patterns (A, B, C) without warning. The agent has four stored models and a "field" that picks one. The field is a small set of competing units, one per stored model, as in the survey's layer 3 <sup class="cite"><a href="#ref-sandamirskaya">[11]</a></sup>. The best-predicting model's unit wins and holds on until the evidence clearly turns.</p>
-<div class="sim" id="sim-context"></div>
+<div class="sim" id="sim-context" data-src="sims/context.js sims/context_model.js"></div>
 <p class="sim-caption"><b>Sim 2. Three winds that keep coming back.</b> Left: the true wind (grey) and the stored model in use (blue), along the path, with bars showing how badly each stored model predicts right now. Right: the last 60 s of tracking error, which wind is on, and which model is in use. If memory worked, the model line would step in time with the wind line.</p>
 <div class="cell"><span class="tag">Things to try</span>
 <ol>
@@ -352,7 +355,7 @@ Heads in arms 2 to 4 use the single head's tuned Γ and σ. Tuning objective for
 <li><b>Blights</b>: a site briefly stops giving food for 15 s. Learning from these is mostly harmful.</li>
 <li><b>An irrelevant signal</b>: each visit also gives a reading that changes often but never affects energy. A gate driven by surprise might get distracted by it; a hunger gate should not.</li>
 </ul>
-<div class="sim" id="sim-forage"></div>
+<div class="sim" id="sim-forage" data-src="sims/forage.js sims/forage_model.js"></div>
 <p class="sim-caption"><b>Sim 3. The forager.</b> Left: four food sites. The green disc shows each site's true chance of food; the blue ring shows what the agent believes. Top: energy and season. Right: the last four minutes of energy, food intake and the gate.</p>
 <div class="cell"><span class="tag">Things to try</span>
 <ol>
@@ -506,7 +509,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <h3 id="stage6">Stage 6 · Gusts, then rocks, then gusts again</h3>
 <div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> can one model, changing only its plastic connections and with no built-in model of the world, learn a <em>new kind</em> of dynamics (rocks to steer around, not just wind to push against), keep it, and switch back when the wind returns? And does the survey's memory help it switch? <b>Answer: a first pass, and a kill for memory.</b> One model, changing only its plastic connections, learned to steer around rocks it was never told about. It touched them 70% less than classic adaptive control, kept its skill with wind, and handled both at once. When a kind of world came back it had partly forgotten it, and a perfect memory would have helped. Our memory did not: it guessed the world right only 61% of the time and gained nothing. One caveat matters: the learner that passed is an old law (the classic one) given one extra signal, a bump sensor. So the new ability comes from <em>what it learns from</em>, not from the survey's new layers.</div>
 <p><b>Why this test.</b> Every earlier test changed the world in only one way: a different wind, or a different good food site. Here the world changes in <em>kind</em>. Wind needs the agent to push harder in some places. Rocks need it to change its path. A classic adaptive controller only knows how to push, so it should fail on rocks. That makes this a fairer test of whether the new ideas add anything.</p>
-<div class="sim" id="sim-regimes"></div>
+<div class="sim" id="sim-regimes" data-src="sims/regimes.js sims/regimes_model.js"></div>
 <p class="sim-caption"><b>Sim 6. Wind, rocks, or both.</b> Three agents live in the same world at once; only the plastic model is shown at first, and the boxes under the sim show the others. Left: the arena (rocks and wind arrows appear when that kind of world is on). Right: each agent's cost over the last two minutes, on a background shaded by the kind of world.</p>
 <div class="cell"><span class="tag">Things to try</span>
 <ol>
@@ -707,7 +710,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 </ol>
 </section>
 
-<footer>Von Simmons (independent researcher; questions: <a href="https://github.com/CorelliaLab/five_fields/issues">open an issue</a>) with Claude Opus 5.5 (Anthropic), AI collaborator: simulations, sweeps, drafting and site. December 4, 2026. Code MIT; text and figures CC BY 4.0. Simulations are plain JavaScript in <code>site/sims/</code>; every run is seeded and repeatable. Format: <a href="https://github.com/CorelliaLab/five_fields/blob/main/OPEN_PERSPECTIVE_TEMPLATE.md">Open Perspective, interactive</a>.</footer>
+<footer>Von Simmons (independent researcher; questions: <a href="https://github.com/CorelliaLab/five_fields/issues">open an issue</a>) with Claude Opus 5.5 (Anthropic), AI collaborator: simulations, sweeps, drafting and site. December 4, 2026. Code MIT; text and figures CC BY 4.0. Simulations are plain JavaScript in <code>site/sims/</code>; every run is seeded and repeatable. Text version for agents and readers without a browser: <a href="https://github.com/CorelliaLab/five_fields/blob/main/PERSPECTIVE.md">PERSPECTIVE.md</a>. Format: <a href="https://github.com/CorelliaLab/five_fields/blob/main/OPEN_PERSPECTIVE_TEMPLATE.md">Open Perspective, interactive</a>.</footer>
 </main>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

@@ -9,6 +9,7 @@ kill are written on the page before results.
 
 | Path | What it is |
 | --- | --- |
+| `PERSPECTIVE.md` | **Agents: start here.** The whole perspective as plain text, generated from the page by `tools/page_to_md.py` (do not edit by hand) |
 | `OPEN_PERSPECTIVE_TEMPLATE.md` | How to make an interactive Open Perspective like this one (agents: read first; copy it and `template/` into every new perspective) |
 | `template/` | Starter kit: page skeleton, styles, helpers, demo sim and runner, Pages workflow |
 | `site/index.html` | The notebook page (deployed to GitHub Pages by `.github/workflows/pages.yml`) |
