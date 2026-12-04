@@ -10,6 +10,8 @@
 //   'homeoph' (d/d0)*(A/A0) clipped to [0, 2]
 // Memory (P.mem): 'single' one table | 'oracle' one table per season, told the season | 'field' four tables chosen by a
 //   dynamic neural field over their recent food prediction error (log scale), as in Stage 2.
+//   'bayes' / 'fieldbayes' Stage 2c Bayesian bank (field-carried) | 'twospeed' / 'fieldtwo' Stage 5: the belief uses a slow
+//   per-season summary S (rate max(betaS, 1/(n+2))) while the fast table (alpha) drives choices.
 
 (function (root) {
   function rng(seed) {
@@ -24,7 +26,7 @@
   const DEFAULTS = {
     gate: 'const', mem: 'single', alpha: 0.2, sigma: 0.01,
     theta: 0.5, A0: 0.3, etaA: 0.1, metaRate: 0.01, d0: 0.3,
-    hazard: 1 / 40,
+    hazard: 1 / 40, betaS: 0.1,
     novelty: 0.3, etaE: 0.3, kappa: 2, eps: 0.02, Eref: 0.3, tauU: 1, hRest: -0.5, wExc: 1, wInh: 1.5, beta: 4,
     transients: false, irrelevant: false,
     seasonLen: 120, nSeasons: 20, speed: 0.5, visitTime: 2, drain: 0.05, foodGain: 0.25,
@@ -35,7 +37,7 @@
     const P = Object.assign({}, DEFAULTS, params);
     let Rw, Rn, Rc, Rb, Rz;
     let goods, sched, season, t, pos, target, eating, eatT, h, intake, starveT;
-    let tables, used, E, u, cur, A, Af, Az, Zp, beta, htr, blight, zMu, log, curSeasonIdx = 0, lastG = 1, gSum = 0, gN = 0, bel, belNew;
+    let tables, S, Sn, used, E, u, cur, A, Af, Az, Zp, beta, htr, blight, zMu, log, curSeasonIdx = 0, lastG = 1, gSum = 0, gN = 0, bel, belNew;
 
     function reset(newSeed = seed) {
       seed = newSeed;
@@ -47,6 +49,7 @@
       h = 1; intake = 0; starveT = 0;
       const nT = P.mem === 'single' ? 1 : 4;
       tables = Array.from({ length: nT }, () => new Float64Array(4).fill(0.5));
+      S = Array.from({ length: nT }, () => new Float64Array(4).fill(0.5)); Sn = Array.from({ length: nT }, () => new Float64Array(4));
       used = new Array(nT).fill(false); used[0] = true; cur = 0;
       E = new Float64Array(nT).fill(P.novelty); u = new Float64Array(nT).fill(P.hRest); u[0] = 1;
       A = P.A0; Af = P.A0; Az = P.A0; Zp = new Float64Array(4).fill(1);
@@ -92,7 +95,7 @@
       }
       // memory evidence: every table's food prediction error at this site
       for (let k = 0; k < tables.length; k++) if (used[k]) E[k] += P.etaE * ((r - tables[k][i]) ** 2 - E[k]);
-      if (P.mem === 'bayes' || P.mem === 'fieldbayes') bayesUpdate(i, r, af);
+      if (P.mem === 'bayes' || P.mem === 'fieldbayes' || P.mem === 'twospeed' || P.mem === 'fieldtwo') bayesUpdate(i, r, af);
       else Q[i] += af * pef - P.sigma * (Q[i] - 0.5);
       if (P.irrelevant) Zp[i] += az * pez - P.sigma * (Zp[i] - 1);
       log.push({ t, site: i, r, g: (P.gate === 'idbd' ? af / P.alpha : gf) });
@@ -105,18 +108,20 @@
       const n = tables.length, U = []; for (let k = 0; k < n; k++) if (used[k]) U.push(k);
       const unif = P.hazard / (U.length + 1);
       let Z = 0;
-      for (const k of U) { const q = Math.min(0.95, Math.max(0.05, tables[k][i])); bel[k] = ((1 - P.hazard) * bel[k] + unif) * (r ? q : 1 - q); Z += bel[k]; }
+      const two = P.mem === 'twospeed' || P.mem === 'fieldtwo';
+      for (const k of U) { const q = Math.min(0.95, Math.max(0.05, (two ? S : tables)[k][i])); bel[k] = ((1 - P.hazard) * bel[k] + unif) * (r ? q : 1 - q); Z += bel[k]; }
       belNew = ((1 - P.hazard) * belNew + unif) * 0.5; Z += belNew;
       for (const k of U) bel[k] /= Z; belNew /= Z;
       // every stored table learns in proportion to its belief
       for (const k of U) { const T = tables[k]; T[i] += af * bel[k] * (r - T[i]) - P.sigma * (T[i] - 0.5); }
-      if (P.mem === 'bayes') {
+      if (two) for (const k of U) { Sn[k][i] += bel[k]; const b = Math.max(P.betaS, 1 / (Sn[k][i] + 2)); S[k][i] += b * bel[k] * (r - S[k][i]); }
+      if (P.mem === 'bayes' || P.mem === 'twospeed') {
         let best = U[0]; for (const k of U) if (bel[k] > bel[best]) best = k;
         if (belNew > bel[best]) { const k = recruit(); bel[k] = belNew; belNew = 0; T0fill(k, i, r); best = k; }
         cur = best;
       }
     }
-    function T0fill(k, i, r) { tables[k].fill(0.5); tables[k][i] += P.alpha * (r - 0.5); }
+    function T0fill(k, i, r) { tables[k].fill(0.5); tables[k][i] += P.alpha * (r - 0.5); S[k].fill(0.5); Sn[k].fill(0); Sn[k][i] = 1; S[k][i] += 0.5 * (r - 0.5); }
     function recruit() {
       let k = used.indexOf(false);
       if (k < 0) { k = 0; for (let j = 1; j < tables.length; j++) if (bel[j] < bel[k]) k = j; }
@@ -124,28 +129,28 @@
     }
 
     function updateMemory() {
-      if (P.mem === 'bayes') return;
-      if (P.mem === 'fieldbayes') { // field carries the choice; its input is the log belief (centred on a uniform belief)
+      if (P.mem === 'bayes' || P.mem === 'twospeed') return;
+      if (P.mem === 'fieldbayes' || P.mem === 'fieldtwo') { // field carries the choice; its input is the log belief (centred on a uniform belief)
         const n = tables.length; let nU = 0; for (let k = 0; k < n; k++) if (used[k]) nU++;
         const ref = Math.log(1 / (nU + 1));
-        let S = 0; for (let k = 0; k < n; k++) S += sg(u[k]);
+        let Su = 0; for (let k = 0; k < n; k++) Su += sg(u[k]);
         for (let k = 0; k < n; k++) {
           const inp = P.kappa * (Math.log((used[k] ? bel[k] : belNew) + 1e-3) - ref);
           const fk = sg(u[k]);
-          u[k] += dt / P.tauU * (-u[k] + P.hRest + P.wExc * fk - P.wInh * (S - fk) + inp);
+          u[k] += dt / P.tauU * (-u[k] + P.hRest + P.wExc * fk - P.wInh * (Su - fk) + inp);
         }
         let w = 0; for (let k = 1; k < n; k++) if (u[k] > u[w]) w = k;
-        if (!used[w]) { used[w] = true; tables[w].fill(0.5); bel[w] = belNew; belNew = 0; }
+        if (!used[w]) { used[w] = true; tables[w].fill(0.5); S[w].fill(0.5); Sn[w].fill(0); bel[w] = belNew; belNew = 0; }
         cur = w; return;
       }
       const n = tables.length;
       if (P.mem === 'single') { cur = 0; return; }
       if (P.mem === 'oracle') { cur = season; used[season] = true; return; }
-      let S = 0; for (let k = 0; k < n; k++) S += sg(u[k]);
+      let Su = 0; for (let k = 0; k < n; k++) Su += sg(u[k]);
       for (let k = 0; k < n; k++) {
         const inp = -P.kappa * Math.log(((used[k] ? E[k] : P.novelty) + P.eps) / P.Eref);   // centred: E = Eref gives zero input
         const fk = sg(u[k]);
-        u[k] += dt / P.tauU * (-u[k] + P.hRest + P.wExc * fk - P.wInh * (S - fk) + inp);
+        u[k] += dt / P.tauU * (-u[k] + P.hRest + P.wExc * fk - P.wInh * (Su - fk) + inp);
       }
       let w = 0; for (let k = 1; k < n; k++) if (u[k] > u[w]) w = k;
       if (!used[w]) { used[w] = true; tables[w].fill(0.5); E[w] = P.novelty; }
@@ -187,7 +192,7 @@
       P, step, reset, SITES,
       get t() { return t; }, get pos() { return pos; }, get h() { return h; }, get intake() { return intake; }, get starveT() { return starveT; },
       get season() { return season; }, get seasonIdx() { return curSeasonIdx; }, get sched() { return sched; }, get goods() { return goods; },
-      get Q() { return tables[cur]; }, get table() { return cur; }, get used() { return used; }, get E() { return E; }, get g() { return lastG; }, get meanG() { return gN ? gSum / gN : 1; },
+      get Q() { return tables[cur]; }, get S() { return S[cur]; }, get bel() { return bel; }, get table() { return cur; }, get used() { return used; }, get E() { return E; }, get g() { return lastG; }, get meanG() { return gN ? gSum / gN : 1; },
       get blight() { return blight; }, get target() { return target; }, get eating() { return eating; }, get Zp() { return Zp; }, get zMu() { return zMu; },
       pFood, get duration() { return P.seasonLen * P.nSeasons; },
     };
