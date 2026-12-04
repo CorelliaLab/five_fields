@@ -26,7 +26,7 @@
   function build() {
     const ol = document.createElement('ol');
     const top = document.createElement('li'), ta = document.createElement('a');
-    top.className = 'toc-top'; ta.href = '#top'; ta.textContent = '↑ Back to top';
+    top.className = 'toc-top'; ta.href = '#top'; ta.textContent = 'In short';
     ta.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); history.replaceState(null, '', location.pathname); });
     top.append(ta); ol.append(top);
     for (const it of items) {
