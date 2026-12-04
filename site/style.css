@@ -140,3 +140,27 @@ details.more[open] > summary { border-bottom: 1px solid var(--rule); margin-bott
 .sim-key b { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .sim-key span { display: inline-flex; align-items: center; gap: 5px; }
 .sim-key svg { flex: none; }
+
+/* block diagram */
+:root { --b-slow: #e3e1f4; --b-fast: #cfe6f5; --b-mem: #f6efc4; --b-gate: #f7d9de; --b-world: #d4eedb; --b-group: #f1efe9; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --b-slow: #34324a; --b-fast: #1f3a4d; --b-mem: #44401f; --b-gate: #4a2a30; --b-world: #23402c; --b-group: #1d1e21; } }
+:root[data-theme="dark"] { --b-slow: #34324a; --b-fast: #1f3a4d; --b-mem: #44401f; --b-gate: #4a2a30; --b-world: #23402c; --b-group: #1d1e21; }
+.diagram-wrap { overflow-x: auto; }
+.diagram-wrap svg.diag { min-width: 620px; }
+svg.diag .blk rect { stroke: var(--ink); stroke-width: 2; }
+svg.diag .slow rect, .sw.slow { fill: var(--b-slow); background: var(--b-slow); }
+svg.diag .fast rect, .sw.fast { fill: var(--b-fast); background: var(--b-fast); }
+svg.diag .mem rect, .sw.mem { fill: var(--b-mem); background: var(--b-mem); }
+svg.diag .gate rect, .sw.gate { fill: var(--b-gate); background: var(--b-gate); }
+svg.diag .world rect, .sw.world { fill: var(--b-world); background: var(--b-world); }
+svg.diag .bound { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 7 5; stroke-linejoin: round; }
+svg.diag .group { fill: var(--b-group); stroke: var(--muted-2); stroke-width: 1.5; }
+svg.diag .sig path { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+svg.diag .ahd { fill: var(--ink); }
+svg.diag .junc circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+svg.diag .junc path { stroke: var(--ink); stroke-width: 1.6; }
+svg.diag .bt { fill: var(--ink); font-size: 14px; font-weight: 600; }
+svg.diag .bs { fill: var(--ink); font-size: 12px; }
+svg.diag .lab { fill: var(--ink); font-size: 11.5px; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+svg.diag .tag-s { fill: var(--accent); font-size: 11px; font-style: italic; }
+.diag-key .sw { display: inline-block; width: 16px; height: 12px; border: 1.5px solid var(--ink); border-radius: 3px; }
