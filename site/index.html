@@ -460,6 +460,23 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 </table></div>
 </details>
 
+<h3 id="stage5">Stage 5 · Telling seasons apart with a slow memory</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> Stage 2c failed because the agent's stored tables kept changing too fast to be recognised. If each stored season keeps a second, <em>slow</em> summary used only for recognising it, while a fast table still drives action, does memory finally pay? <b>Answer:</b> pending. The test was written down before any code; results will appear here.</div>
+<p><b>The idea in plain words.</b> Think of recognising a friend's face versus guessing their mood. The face changes slowly and is good for recognising who it is; the mood changes fast and is good for deciding what to do now. Here each stored season gets both: a slow summary of how often each site gave food ("which season is this?") and a fast table ("where should I go next?"). One empty visit then barely moves the slow summary, so the season stays recognisable.</p>
+<details class="more"><summary>Stage 5 details: what was written down in advance</summary>
+<p class="note">Written and committed before any Stage 5 code. Same world, seeds (tuning 101 to 110, evaluation 1 to 30), measures and four conditions as Stages 2b and 2c. Constant gate with the tuned α = 0.4. Bounded: one stage, one tuned knob with four values, then stop and report.</p>
+<div class="cell"><span class="tag">Arms</span>
+<ol>
+<li><b>One table</b> and <b>oracle</b>, as in 2b and 2c (re-run with the same code).</li>
+<li><b>Two-speed bank.</b> The Stage 2c Bayesian bank (up to four seasons plus a "new season" hypothesis, hazard 1/40 per visit as tuned in 2c), with one change: the belief is updated from each season's <em>slow summary</em>, not from its fast table. The slow summary for a site is the belief-weighted average of outcomes there, learned at rate max(β, 1/(n+2)) where n is the belief-weighted number of visits. So it starts as a plain average and settles to a floor rate β. The fast table learns at α as before and is used to choose sites. A new season starts with both set to 0.5.</li>
+<li><b>Field fed with the two-speed belief.</b> As in 2c: the survey's field holds the choice of season, with the log belief as its input. Tunes nothing itself.</li>
+</ol>
+<p><b>Tuned knob:</b> the floor rate β ∈ {0.01, 0.03, 0.1, 0.3}, picked on tuning seeds by mean intake over the four conditions. Nothing else is tuned.</p></div>
+<div class="cell box-whiff"><span class="tag">Whiff for memory, pre-registered</span>In the plain condition, the two-speed bank's intake in the first 60 s after a returning season recovers at least half of the oracle's advantage over one table, with the paired 95% interval against one table above zero. The field-fed arm is then judged by the same test.</div>
+<div class="cell box-kill"><span class="tag">Kill, pre-registered</span>The two-speed bank's paired interval against one table includes zero or favours one table. Then separating "recognise" from "act" is not enough in this world, and this line of tests stops.</div>
+<p class="note">Also reported, not judged: how often the table in use matches the season, overall intake and time starving.</p>
+</details>
+
 <h3 id="stage4">Stage 4 · All layers together (not run)</h3>
 <p>The plan ended with a long test comparing four agents, each adding one layer: classic retraining, plus the fast learner, plus memory, plus the gate. The plan also said: if memory and the gate both fail, stop, because the combination then reduces to known methods. Both failed, so Stage 4 was not run. Its original design is in the <a href="#original-plan">original plan</a>.</p>
 
