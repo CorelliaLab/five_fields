@@ -10,8 +10,8 @@
     if (el.classList.contains('sim')) {
       simN++;
       const cap = el.nextElementSibling && el.nextElementSibling.querySelector('b');
-      const name = cap ? cap.textContent.replace(/^Sim \d+\.\s*/, '').replace(/\.$/, '') : '';
-      items.push({ level: 4, text: `Sim ${simN}${name ? ' · ' + name : ''}`, id: el.id, sim: true, el });
+      const m = cap ? cap.textContent.match(/^(Sim \w+)\.\s*(.*?)\.?$/) : null;   // label comes from the caption, e.g. "Sim 1b"
+      items.push({ level: 4, text: m ? `${m[1]} · ${m[2]}` : `Sim ${simN}`, id: el.id, sim: true, el });
       continue;
     }
     const isRef = el.id === 'references';

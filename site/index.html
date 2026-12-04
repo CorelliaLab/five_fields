@@ -108,6 +108,21 @@ $$\dot{\theta}_f = g(t)\,\Gamma\,\phi(x,z)\,e(t) \;-\; \sigma\,(\theta_f-\bar{\t
 <li><b>An error-sized gate cannot tell a gust from a change.</b> Turn on gusts and compare the gate settings. The error-sized gate opens widest during gusts, because gusts are large errors. The <em>oracle</em> gate, which simply knows when a gust is on, shows what a good gate could buy.</li>
 </ol></div>
 
+<h4 id="improving-is-not-the-test">Getting better is not the test</h4>
+<p>The agent in Sim 1 visibly gets better: it starts off the circle, learns the wind, and tracks closely within seconds. That is real online learning, and it is exactly what <b>classical adaptive control</b> has done on its own since the 1980s (adaptive autopilots, self-tuning regulators <sup class="cite"><a href="#ref-slotine">[3]</a>,<a href="#ref-ioannou">[4]</a></sup>). In fact the "fast adapter" here <em>is</em> that classical law: survey Eq. 1 with the gate always on. So "it learns online" is the floor every learner on this page stands on, not the question.</p>
+<p>The question is whether the survey's <em>new</em> ingredients, a gate that decides when to learn and a memory of past conditions, do better than a well-tuned classical learner in the same world. The simulation below runs three agents in exactly the same wind, sensor noise and gusts (same seed), so the only difference is how they learn.</p>
+<div class="sim" id="sim-compare"></div>
+<p class="sim-caption"><b>Sim 1b. Same gusts, three learners.</b> Left: the three agents chasing the same target (black ring). Right: each agent's tracking error over the last 60 s. Grey never learns; blue is the classical adaptive law, always learning; red is a gated learner (choose which gate).</p>
+<div class="cell"><span class="tag">What you will see (checked over 30 seeds, Γ = 8, gusts on)</span>
+<ol>
+<li><b>Grey stays bad</b> (error about 0.16 throughout). <b>Blue gets good almost at once</b>: about 0.058 in the first 10 s, then 0.053 and flat. That drop is the plasticity: it learned the <em>steady</em> wind.</li>
+<li><b>It does not keep getting better at gusts.</b> Gusts are random in timing and direction, so there is nothing about them to learn; each gust knocks every agent off by about the same amount at minute 3 as at minute 1. What improves is everything else.</li>
+<li><b>The error-sized gate (red) lands on top of blue</b> (0.055 against 0.053): it cannot tell a gust from a lasting change, so it behaves like "always learning".</li>
+<li><b>A surprise: the perfect gate tracks worse.</b> Switch red to <em>oracle</em>, which knows exactly when a gust is on and stops learning then: its error is about 0.069, worse than blue. Learning during a gust lets the classical law push back against that gust while it lasts, acting as extra feedback. Stage 1 found the other side of this: the oracle's learned wind model is better (see the gust table below). So "ignore transients" is not automatically right; it depends on whether you care about the model you keep or about the error right now.</li>
+<li>Press <em>Shift the wind</em>: blue and red re-adapt within a second or two. Again, classical.</li>
+</ol></div>
+<p>The same comparison was run in every stage, with the classical learners tuned as carefully as the new ingredients. That is why the page reports no whiff: the new ingredients never beat the classical ones by more than noise, and in Stage 3 the hunger gate did worse. The other fields can already do the "gets better online" part on their own; what nobody here, old or new, managed was the step on the decision-points list: knowing <em>which</em> situation you are in.</p>
+
 <div class="cell box-whiff"><span class="tag">Counts as working</span>Tracking error falls after a wind shift within a few target laps; with excitation near zero and sensor noise up, the leak keeps ‖Θ‖ bounded where σ = 0 lets it wander; unmodeled drag leaves a residual error no gain removes. Replicating these is the pass mark.</div>
 <div class="cell box-kill"><span class="tag">Stops the project</span>The simulation does not reproduce these textbook behaviours after debugging. Then the harness, not the idea, is at fault, and we fix it before going on.</div>
 
@@ -458,6 +473,7 @@ Dropped from the earlier list, with reasons: the Behrens-style volatility learne
 <script src="lib/toc.js"></script>
 <script src="sims/adapter_model.js"></script>
 <script src="sims/adapter.js"></script>
+<script src="sims/compare.js"></script>
 <script src="sims/context_model.js"></script>
 <script src="sims/context.js"></script>
 <script src="sims/forage_model.js"></script>
