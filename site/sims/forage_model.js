@@ -24,6 +24,7 @@
   const DEFAULTS = {
     gate: 'const', mem: 'single', alpha: 0.2, sigma: 0.01,
     theta: 0.5, A0: 0.3, etaA: 0.1, metaRate: 0.01, d0: 0.3,
+    hazard: 1 / 40,
     novelty: 0.3, etaE: 0.3, kappa: 2, eps: 0.02, Eref: 0.3, tauU: 1, hRest: -0.5, wExc: 1, wInh: 1.5, beta: 4,
     transients: false, irrelevant: false,
     seasonLen: 120, nSeasons: 20, speed: 0.5, visitTime: 2, drain: 0.05, foodGain: 0.25,
@@ -34,7 +35,7 @@
     const P = Object.assign({}, DEFAULTS, params);
     let Rw, Rn, Rc, Rb, Rz;
     let goods, sched, season, t, pos, target, eating, eatT, h, intake, starveT;
-    let tables, used, E, u, cur, A, Af, Az, Zp, beta, htr, blight, zMu, log, curSeasonIdx = 0, lastG = 1, gSum = 0, gN = 0;
+    let tables, used, E, u, cur, A, Af, Az, Zp, beta, htr, blight, zMu, log, curSeasonIdx = 0, lastG = 1, gSum = 0, gN = 0, bel, belNew;
 
     function reset(newSeed = seed) {
       seed = newSeed;
@@ -53,6 +54,7 @@
       beta = { f: new Float64Array(4).fill(b0), z: new Float64Array(4).fill(b0) }; htr = { f: new Float64Array(4), z: new Float64Array(4) };
       blight = new Float64Array(4); zMu = Float64Array.from({ length: 4 }, () => 2 * Rz.u());
       log = []; curSeasonIdx = 0; lastG = 1; gSum = 0; gN = 0;
+      bel = new Float64Array(nT); bel[0] = 1; belNew = 0;
     }
     const pFood = i => blight[i] > 0 ? 0 : (i === goods[season] ? P.pGood : P.pBad);
     const sg = x => 1 / (1 + Math.exp(-P.beta * x));
@@ -90,14 +92,52 @@
       }
       // memory evidence: every table's food prediction error at this site
       for (let k = 0; k < tables.length; k++) if (used[k]) E[k] += P.etaE * ((r - tables[k][i]) ** 2 - E[k]);
-      Q[i] += af * pef - P.sigma * (Q[i] - 0.5);
+      if (P.mem === 'bayes' || P.mem === 'fieldbayes') bayesUpdate(i, r, af);
+      else Q[i] += af * pef - P.sigma * (Q[i] - 0.5);
       if (P.irrelevant) Zp[i] += az * pez - P.sigma * (Zp[i] - 1);
       log.push({ t, site: i, r, g: (P.gate === 'idbd' ? af / P.alpha : gf) });
       if (log.length > 400) log.shift();
       lastG = P.gate === 'idbd' ? af / P.alpha : gf; gSum += lastG; gN++;
     }
 
+    // Bayesian bank (Stage 2c): belief over stored tables and a "new season" hypothesis, with a hazard rate per visit.
+    function bayesUpdate(i, r, af) {
+      const n = tables.length, U = []; for (let k = 0; k < n; k++) if (used[k]) U.push(k);
+      const unif = P.hazard / (U.length + 1);
+      let Z = 0;
+      for (const k of U) { const q = Math.min(0.95, Math.max(0.05, tables[k][i])); bel[k] = ((1 - P.hazard) * bel[k] + unif) * (r ? q : 1 - q); Z += bel[k]; }
+      belNew = ((1 - P.hazard) * belNew + unif) * 0.5; Z += belNew;
+      for (const k of U) bel[k] /= Z; belNew /= Z;
+      // every stored table learns in proportion to its belief
+      for (const k of U) { const T = tables[k]; T[i] += af * bel[k] * (r - T[i]) - P.sigma * (T[i] - 0.5); }
+      if (P.mem === 'bayes') {
+        let best = U[0]; for (const k of U) if (bel[k] > bel[best]) best = k;
+        if (belNew > bel[best]) { const k = recruit(); bel[k] = belNew; belNew = 0; T0fill(k, i, r); best = k; }
+        cur = best;
+      }
+    }
+    function T0fill(k, i, r) { tables[k].fill(0.5); tables[k][i] += P.alpha * (r - 0.5); }
+    function recruit() {
+      let k = used.indexOf(false);
+      if (k < 0) { k = 0; for (let j = 1; j < tables.length; j++) if (bel[j] < bel[k]) k = j; }
+      used[k] = true; return k;
+    }
+
     function updateMemory() {
+      if (P.mem === 'bayes') return;
+      if (P.mem === 'fieldbayes') { // field carries the choice; its input is the log belief (centred on a uniform belief)
+        const n = tables.length; let nU = 0; for (let k = 0; k < n; k++) if (used[k]) nU++;
+        const ref = Math.log(1 / (nU + 1));
+        let S = 0; for (let k = 0; k < n; k++) S += sg(u[k]);
+        for (let k = 0; k < n; k++) {
+          const inp = P.kappa * (Math.log((used[k] ? bel[k] : belNew) + 1e-3) - ref);
+          const fk = sg(u[k]);
+          u[k] += dt / P.tauU * (-u[k] + P.hRest + P.wExc * fk - P.wInh * (S - fk) + inp);
+        }
+        let w = 0; for (let k = 1; k < n; k++) if (u[k] > u[w]) w = k;
+        if (!used[w]) { used[w] = true; tables[w].fill(0.5); bel[w] = belNew; belNew = 0; }
+        cur = w; return;
+      }
       const n = tables.length;
       if (P.mem === 'single') { cur = 0; return; }
       if (P.mem === 'oracle') { cur = season; used[season] = true; return; }
